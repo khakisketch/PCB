@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>기업 데이터가 없는 상황에서의 실전 개발 전략 및 진행 추천안</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 14mm;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-family: 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.54;
+      font-size: 10pt;
+      margin: 0;
+      padding: 0;
+    }
+    h1, h2, h3, h4 {
+      margin-top: 0;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .cover-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #059669 100%);
+      color: #ffffff;
+      padding: 22px 24px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .cover-badge {
+      display: inline-block;
+      background: #34d399;
+      color: #064e3b;
+      font-weight: 800;
+      font-size: 8.5pt;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .cover-banner h1 {
+      color: #ffffff;
+      font-size: 18.5pt;
+      margin-bottom: 7px;
+      line-height: 1.25;
+    }
+    .cover-banner p {
+      margin: 0;
+      color: #d1fae5;
+      font-size: 9.5pt;
+    }
+    .summary-box {
+      background: #ecfdf5;
+      border: 2px solid #10b981;
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      break-inside: avoid;
+    }
+    .summary-title {
+      font-weight: 800;
+      font-size: 11pt;
+      color: #065f46;
+      margin-bottom: 6px;
+    }
+    .summary-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .summary-list li {
+      margin-bottom: 4px;
+    }
+    .section-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 11.4pt;
+      font-weight: 800;
+      margin: 15px 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      break-after: avoid;
+    }
+    .section-header span.sub {
+      font-size: 8.2pt;
+      font-weight: 500;
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+    .sub-header {
+      font-size: 11pt;
+      font-weight: 800;
+      color: #1e3a8a;
+      border-left: 4px solid #2563eb;
+      padding-left: 9px;
+      margin: 12px 0 7px 0;
+      break-after: avoid;
+    }
+    .illust-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px;
+      margin: 8px 0 12px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .illust-card img {
+      width: 100%;
+      max-height: 225px;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    .illust-caption {
+      font-size: 8.6pt;
+      color: #475569;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      break-inside: avoid;
+    }
+    .card-green { background: #f0fdf4; border-color: #86efac; }
+    .card-amber { background: #fffbeb; border-color: #fde047; }
+    .card-red { background: #fef2f2; border-color: #fca5a5; }
+    .card-purple { background: #faf5ff; border-color: #d8b4fe; }
+    .card-blue { background: #eff6ff; border-color: #93c5fd; }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 10pt;
+      margin-bottom: 4px;
+      color: #0f172a;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 7.8pt;
+      font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-purple { background: #f3e8ff; color: #6d28d9; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 7px 0 12px 0;
+      font-size: 9pt;
+      break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 8.2pt;
+      padding: 10px 13px;
+      border-radius: 8px;
+      line-height: 1.4;
+      margin: 6px 0 10px 0;
+      white-space: pre-wrap;
+      break-inside: avoid;
+    }
+    ul.compact {
+      margin: 4px 0;
+      padding-left: 16px;
+    }
+    ul.compact li {
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 표지 배너 -->
+  <div class="cover-banner">
+    <div class="cover-badge">실전 개발 전략 가이드 · 카키스케치(KhakiSketch)팀 진행 추천안</div>
+    <h1>🚀 기업 데이터가 없는 상황에서의<br/>실전 개발 전략 및 프로젝트 진행 추천안</h1>
+    <p>공고문 2단계 구조 해부 · 4대 골든 시연 케이스 설계 · Mock-First 병렬 개발법 · 만능 CSV 깔때기 전략 (2026. 11. 16.)</p>
+  </div>
+
+  <!-- 핵심 결론 박스 -->
+  <div class="summary-box">
+    <div class="summary-title">💡 왜 지금 기업이 데이터를 안 줄까? — 판의 규칙부터 알면 답이 보입니다!</div>
+    <ul class="summary-list">
+      <li><b>원래 STEP 1(현재~11/30)은 기업 데이터 없이 하는 단계입니다:</b> 공고문(p.1, p.10)을 보면 STEP 1은 <b>"공개 이미지, 샘플 또는 가상·합성 데이터셋"</b>으로 웹 MVP를 먼저 만들고, 거기서 뽑힌 <b>우수 5개 팀만 STEP 2에서 실제 수요기업 데이터를 받아 현장 적용</b>을 합니다.</li>
+      <li><b>데이터가 없는 게 오히려 축복인 이유:</b> 진짜 공장의 지저분한 사진 수만 장을 받았으면 정제·라벨링하다가 2주가 끝납니다. 지금은 <b>우리가 보여주고 싶은 가장 극적인 4가지 상황(골든 시나리오)</b>을 직접 세팅해 두고 시연하면 100% 이기는 게임입니다!</li>
+    </ul>
+  </div>
+
+  <!-- 1장 -->
+  <div class="section-header">
+    <span>🎭 전략 1. 수천 장 데이터 대신 "4대 골든 시연 케이스"부터 만들어라!</span>
+    <span class="sub">시나리오 주도 개발법 (Scenario-Driven Development)</span>
+  </div>
+
+  <p style="margin: 0 0 6px 0;">발표장에서 심사위원에게 클릭해서 보여줄 <b>딱 4개의 결정적 장면(Case 1~4)</b>을 공개 PCB 데이터셋(<code>VisA</code> / <code>MVTec AD</code>) 사진 4장과 우리가 만든 가상 전압 CSV 표로 먼저 구성합니다.</p>
+
+  <div class="illust-card">
+    <img src="strategy_1_four_golden_cases.jpg" alt="4대 골든 시연 케이스 인포그래픽" />
+    <div class="illust-caption">▲ 그림 1. 심사위원과 수요기업을 1분 만에 설득하는 4대 골든 시연 케이스 (정상 / 단순 흠집 / 복합 불량 / 숨은 내부 불량)</div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card card-green">
+      <div class="card-title">🟢 Case 1. 완벽 정상 기판 <span class="badge badge-green">PASS</span></div>
+      • <b>외관(PatchCore):</b> 깨끗한 기판 (이상 점수 <code>0.12</code>)<br/>
+      • <b>전기(CSV/수동):</b> <code>TP1: 5.01V</code>, <code>TP2: 3.30V</code> (정상)<br/>
+      • <b>시연 효과:</b> 외관·전기 모두 통과하는 기본 정상 처리 흐름 시연
+    </div>
+    <div class="card card-amber">
+      <div class="card-title">🟡 Case 2. 겉만 살짝 긁힌 정상품 <span class="badge badge-amber">가성불량 방지 ⭐</span></div>
+      • <b>외관(PatchCore):</b> 표면 코팅 스크래치 (점수 <code>0.68</code> 🔴)<br/>
+      • <b>전기(CSV/수동):</b> <code>TP1: 4.98V</code>, <code>TP2: 3.29V</code> (정상 🟢)<br/>
+      • <b>시연 효과:</b> 카메라만 쓰는 타 팀은 불량으로 버리지만, 우리는 <b>전기 정상 확인 후 LLM이 "허용 흠집(정상)"으로 안내!</b>
+    </div>
+    <div class="card card-red">
+      <div class="card-title">🔴 Case 3. 배선 파손 + 전압 강하 <span class="badge badge-red">복합불량 추론 ⭐</span></div>
+      • <b>외관(PatchCore):</b> 배선 찍힘/탄 자국 (점수 <code>0.89</code> 🔴)<br/>
+      • <b>전기(CSV/수동):</b> <code>TP1: 5.00V</code>, <b><code>TP2: 0.15V</code> (전압 강하 🔴)</b><br/>
+      • <b>시연 효과:</b> <b>LLM이 "R12~TP2 배선 단선(Open) 유력 → 인접 TP3 저항 추가 측정 및 에칭 LOT 점검"</b> 능동 처방!
+    </div>
+    <div class="card card-purple">
+      <div class="card-title">🟣 Case 4. 겉은 깨끗한데 속이 고장 <span class="badge badge-purple">내부결함 포착 ⭐</span></div>
+      • <b>외관(PatchCore):</b> 겉보기 완벽 깨끗 (점수 <code>0.18</code> 🟢)<br/>
+      • <b>전기(CSV/수동):</b> <code>TP1: 5.02V</code>, <b><code>TP2: 0.00V</code> (출력 없음 🔴)</b><br/>
+      • <b>시연 효과:</b> 카메라만 쓰는 경쟁 팀은 절대 못 잡는 내부 소자 소손·냉납 불량을 전기 데이터 결합으로 완벽 포착!
+    </div>
+  </div>
+
+  <!-- 2장 -->
+  <div class="section-header">
+    <span>🔌 전략 2. AI 완성될 때까지 기다리지 마라! "Mock-First 병렬 개발법"</span>
+    <span class="sub">JSON 데이터 계약(Contract)으로 웹과 AI를 동시에 개발</span>
+  </div>
+
+  <div class="illust-card">
+    <img src="strategy_2_mock_first_pipeline.jpg" alt="Mock-First 병렬 개발 파이프라인" />
+    <div class="illust-caption">▲ 그림 2. 가운데 'JSON API 약속(황금 퍼즐)'을 먼저 정해두면, 웹/LLM 프로토타입(Phase 1)과 실제 PatchCore AI(Phase 2)를 기다림 없이 동시에 만들 수 있습니다!</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-blue">
+      <div class="card-title">⚡ Phase 1: 웹 UI + LLM 먼저 개통 (중간발표 필살기)</div>
+      <ul class="compact">
+        <li><b>담당:</b> 연승현 (웹 UI) + 송재찬 (LLM 프롬프트)</li>
+        <li>아직 PatchCore 파이썬 서버가 안 붙었어도, 아래 <code>cases.json</code> 샘플 데이터 4개만 읽어오면 <b>3-Pane 진단 화면, 대시보드 차트, 엑셀 출력이 오늘 당장 100% 작동</b>합니다.</li>
+        <li>여기에 <b>Upstage Solar API(무료 크레딧)</b>만 연결하면 LLM은 학습 데이터 없이도 위 숫자를 읽고 실시간 진단 리포트를 뽑아줍니다!</li>
+      </ul>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">🔬 Phase 2: 실제 PatchCore 추론기 갈아끼우기</div>
+      <ul class="compact">
+        <li><b>담당:</b> 정희태 (비전 AI &amp; 벤치마크)</li>
+        <li>공개 PCB 데이터셋(<code>VisA</code> / <code>MVTec AD</code>)으로 오픈소스 <code>anomalib</code>의 PatchCore를 돌려 히트맵 PNG와 이상 점수를 반환하는 함수 1개를 만듭니다.</li>
+        <li>완성되면 웹 화면은 한 줄도 고칠 필요 없이 JSON의 <code>visual_result</code> 칸만 실제 파이썬 출력으로 연결하면 끝납니다!</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sub-header">오늘 5분 만에 팀원끼리 고정할 JSON 데이터 약속 예시 (<code>cases.json</code>)</div>
+  <div class="code-box">{
+  "case_id": "CASE_03",  "pcb_model": "PCB_A (REV 1.0)",
+  "visual_result": { "raw_img": "/demo/c3_raw.jpg", "heatmap_img": "/demo/c3_heat.jpg", "score": 0.89, "threshold": 0.50, "region": "R12~TP2 배선" },
+  "electrical_result": [
+    { "tp": "TP1", "name": "VCC 전원", "val": 5.00, "min": 4.75, "max": 5.25, "unit": "V", "pass": true },
+    { "tp": "TP2", "name": "신호 출력", "val": 0.15, "min": 3.14, "max": 3.47, "unit": "V", "pass": false }
+  ],
+  "judgment": { "and_defect": true, "or_defect": true, "status": "DEFECT_LIKELY", "label": "불량 유력 (외관+전기 동시 이상)" }
+}</div>
+
+  <!-- 3장 -->
+  <div class="section-header">
+    <span>🗂️ 전략 3. 어떤 공장 엑셀이 와도 다 받는 "만능 CSV 깔때기(매퍼)"</span>
+    <span class="sub">서면평가 감점 요인('검사데이터 정형화 누락')을 최고 강점으로 역전!</span>
+  </div>
+
+  <div class="illust-card">
+    <img src="strategy_3_csv_mapper_funnel.jpg" alt="만능 CSV/엑셀 데이터 매퍼 깔때기" />
+    <div class="illust-caption">▲ 그림 3. 공장 A, 협력사 B, 장비 C마다 제각각인 CSV/엑셀 파일을 드롭다운 매핑 깔때기로 통과시켜 하나의 표준 DB로 합치는 구조</div>
+  </div>
+
+  <div class="card card-amber" style="margin-bottom: 12px;">
+    <div class="card-title">🎯 왜 이 기능이 기업 데이터가 없는 상황에서 최고의 무기인가?</div>
+    <ul class="compact">
+      <li>기업마다 열 이름이 다른 가짜 샘플 파일 2개(예: <code>어보브_라인1.csv</code>는 <code>BOARD_ID, VDD_5V</code> / <code>디엘_검사표.xlsx</code>는 <code>품번, TP1_전압</code>)를 우리가 미리 만들어 둡니다.</li>
+      <li>웹 화면에서 파일을 올린 뒤 드롭다운으로 <code>BOARD_ID ➔ [표준: 제품코드]</code>, <code>VDD_5V ➔ [표준: TP1 전압]</code>으로 연결하는 장면을 시연합니다.</li>
+      <li><b>발표 필살 멘트:</b> <i>"수요기업마다 장비와 엑셀 양식이 달라도 프로그램 수정 없이 웹에서 10초 만에 표준화(정형화)하여 비전 AI와 결합할 수 있습니다!"</i></li>
+    </ul>
+  </div>
+
+  <!-- 4장 -->
+  <div class="section-header">
+    <span>📅 전략 4. 팀원별·일자별 실전 진행 추천 로드맵 (11/16 ~ 12/04)</span>
+    <span class="sub">역할 충돌 없이 가장 빠르게 TOP 5 및 코엑스 전시회까지 가는 길</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 17%;">기간 / 단계</th>
+        <th style="width: 28%;">👨‍💻 연승현 (웹·백엔드·CSV 매퍼)</th>
+        <th style="width: 28%;">🧑‍🔬 정희태 (비전 AI·데이터셋·기획)</th>
+        <th style="width: 27%;">🧑‍💼 송재찬 (총괄·LLM 설계·발표)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>~ 11/19 (목)</b><br/><span class="badge badge-red">🔥 중간점검 돌파</span></td>
+        <td>• <code>cases.json</code> 기반 <b>3-Pane 메인 진단 화면</b> 프로토타입 구현<br/>• 대시보드 통계 차트 화면 목업 구현</td>
+        <td>• 공개 PCB 데이터셋(<code>VisA</code>/<code>MVTec</code>)에서 <b>4대 골든 케이스용 원본+히트맵 4세트</b> 추출<br/>• 중간발표용 기획 보완 정리</td>
+        <td>• 중간점검 발표 및 질의응답(서면평가 지적사항 방어)<br/>• Upstage Solar / Claude 진단 프롬프트 설계</td>
+      </tr>
+      <tr>
+        <td><b>11/20 ~ 11/24</b><br/><span class="badge badge-blue">⚡ 핵심 기능 조립</span></td>
+        <td>• <b>만능 CSV/엑셀 칼럼 매핑 화면</b> 구현<br/>• 검사원 판정 수정·사유 DB 저장 및 Excel 다운로드 구현</td>
+        <td>• <code>FastAPI</code> + <code>anomalib</code> 기반 <b>PatchCore 추론 API</b> 구축<br/>• 입력 이미지 품질 체크(흐림·반사) 함수 작성</td>
+        <td>• <b>LLM 능동 진단 API 연동</b> (외관+전기 결과 기반 원인 추론 및 다음 측정 지점 추천 카드)</td>
+      </tr>
+      <tr>
+        <td><b>11/25 ~ 11/29</b><br/><span class="badge badge-green">🛠️ 통합 &amp; 산출물</span></td>
+        <td>• 프론트엔드 ↔ 백엔드 전체 연동 및 오류 복구(운영 안정성) 점검</td>
+        <td>• <b>[산출물 1]</b> <code>YOLO11s</code> vs <code>RT-DETR-L</code> vs <code>PatchCore</code> <b>3종 모델 벤치마크 보고서</b> 작성</td>
+        <td>• <b>[산출물 3]</b> <b>5페이지 현장 운영·시연 매뉴얼</b> 작성 및 최종발표 리허설</td>
+      </tr>
+      <tr>
+        <td><b>11/30 ~ 12/04</b><br/><span class="badge badge-purple">🏆 최종발표 &amp; 전시</span></td>
+        <td>• 최종점검 라이브 데모 시연 지원 및 전시 부스용 UI 최적화</td>
+        <td>• 우수 5개 팀 선발 후 수요기업 실 데이터 테스트 지원</td>
+        <td>• 최종점검 피칭 및 <b>12/2~4 서울 코엑스 『SoftWave 2026』 부스 전시 총괄</b></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="summary-box" style="background:#eff6ff; border-color:#2563eb; margin-top:10px;">
+    <div class="summary-title" style="color:#1e40af;">✅ 오늘 바로 시작할 첫걸음 3가지 (Action Checklist)</div>
+    <ol class="summary-list">
+      <li><b>골든 케이스 4종 데이터 폴더(<code>demo_data/</code>) 생성:</b> 공개 PCB 사진 4세트(정상 / 스크래치 / 단선 / 내부불량)와 가짜 공장 CSV 파일 2개를 먼저 만듭니다.</li>
+      <li><b>프론트엔드 3-Pane 화면 먼저 띄우기:</b> AI 서버를 기다리지 말고 위 4개 케이스 버튼을 누르면 히트맵·전압표·LLM 진단 결과가 즉시 전환되는 웹 화면부터 코딩합니다.</li>
+      <li><b>엔진 밑바닥 개발 금지:</b> PatchCore 학습기나 복잡한 버전 관리기를 직접 짜는 데 시간을 쓰지 말고, <b>[외관 + 전기 CSV 정형화 + LLM 능동 진단]</b>의 화면 완성도에 올인합니다!</li>
+    </ol>
+  </div>
+
+</body>
+</html>
