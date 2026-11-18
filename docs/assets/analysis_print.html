@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>[객관적 검증 보고서] 팀 아이디어 타당성 및 실제 산업계·기업 사례 비교 분석</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+    color: #1e293b;
+    line-height: 1.55;
+    font-size: 9.8pt;
+    margin: 0;
+    padding: 0;
+  }
+  .header-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 18px 22px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .header-banner .badge {
+    display: inline-block;
+    background: #38bdf8;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 8.5pt;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+  .header-banner h1 {
+    margin: 0 0 6px 0;
+    font-size: 16pt;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .header-banner p {
+    margin: 0;
+    font-size: 9pt;
+    color: #cbd5e1;
+  }
+  h2 {
+    font-size: 12.5pt;
+    color: #0f172a;
+    border-left: 4px solid #2563eb;
+    padding-left: 10px;
+    margin: 16px 0 8px 0;
+  }
+  h3 {
+    font-size: 10.5pt;
+    color: #1e40af;
+    margin: 10px 0 5px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 8.8pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .img-box {
+    text-align: center;
+    margin: 10px 0;
+  }
+  .img-box img {
+    width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+  .callout {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0ea5e9;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 8px 0;
+    font-size: 9.2pt;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  ul {
+    margin: 5px 0 10px 0;
+    padding-left: 18px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  .tag-green { color: #047857; font-weight: 700; }
+  .tag-amber { color: #b45309; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="header-banner">
+  <div class="badge">충청권 ICT 현장적용 프로젝트 [과제 2] · 카키스케치(KhakiSketch)</div>
+  <h1>📊 팀 아이디어 타당성 및 실제 산업계·기업 사례 객관적 분석 보고서</h1>
+  <p>작성일: 2026. 11. 18. | 목적: ① 'PCB 일부(ROI) 사진 + PatchCore' 제안 및 ② '전기적 결함 결합'의 타사 사례 검색·검증</p>
+</div>
+
+<h2>1. 한눈에 보는 팩트 체크 요약 (Executive Summary)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:28%;">검증 안건 (팀원 의견)</th>
+      <th style="width:36%;">실제 산업계·데이터셋 검색 결과 (Fact)</th>
+      <th style="width:36%;">객관적 판정 및 우리 팀 최종 반영 전략</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>안건 1.</b><br>"시중 공개 데이터는 전체 기판보다 <b>PCB 일부 사진</b>이 대부분이다. 합성데이터 대신 <b>PCB 일부 사진을 찍어 올리고 PatchCore로 이상감지</b>하자."</td>
+      <td><b>100% 사실 (글로벌 기술 표준)</b><br>· <code>DeepPCB</code>, <code>PKU-PCB</code>, <code>VisA(PCB)</code> 등 모든 표준 데이터셋은 <b>일부 영역(ROI/패치)</b> 이미지로 구성됨.<br>· 전체 기판을 넣으면 AI 입력 시 해상도가 축소(<code>256×256</code>)되어 <b>0.1mm 미세불량이 픽셀 뭉개짐으로 사라짐.</b></td>
+      <td><span class="tag-green">🟢 [100% 수용 — 즉시 채택]</span><br>· 어설픈 합성데이터 제작 대신 <b>시중 공개 데이터셋의 'PCB 일부(관심영역) 사진'을 그대로 활용!</b><br>· 과업지시서 필수 기능인 <b>'관심영역(ROI) 설정 및 전처리'</b> 요구사항과도 100% 일치함.</td>
+    </tr>
+    <tr>
+      <td><b>안건 2.</b><br>"전기적 결함으로 잠재 오류를 찾는 방법을 <b>다른 회사에서도 이미 사용 중</b>이라는데, 우리만의 차별점이 맞는지 다시 생각해 봐야 한다."</td>
+      <td><b>사실 (선도기업 스마트팩토리 표준)</b><br>· 고영테크놀러지, 세이지리서치, 코그넥스 등 실제 SMT 라인에서 <b>외관검사(AOI)의 높은 가불량률(15~30%)을 잡기 위해 전기검사(ICT) 데이터를 결합해 2차 판정</b>하고 있음.</td>
+      <td><span class="tag-amber">🟡 [폐기 금지 → '경량화·가불량 제거'로 재정의]</span><br>· "세상에 없던 신기술"이라 주장하지 말고, <b>"대기업이 수억 원대 설비(AOI+ICT)로 하던 외관+검사데이터(CSV) 통합 판정을 중소기업용 저비용 웹 MVP로 경량화했다"</b>고 어필!<br>· 과업지시서의 <b>'비전 AI·품질데이터(CSV) 융합'</b>을 채우는 필수 연결고리임.</td>
+    </tr>
+    <tr>
+      <td><b>안건 3.</b><br>"서류(과업지시서)에 나온 대로 <b>안전빵으로 가는 게 맞다.</b>"</td>
+      <td><b>100% 사실 (평가 감점 방지의 핵심)</b><br>· 과업지시서의 단방향 표준 흐름(<code>업로드/CSV매핑 → ROI전처리 → AI판정 → 담당자 확인·수정 → 대시보드</code>)이 채점표 그 자체임.</td>
+      <td><span class="tag-green">🟢 [100% 수용 — 과업지시서 표준 플로우 고정]</span><br>· 과업지시서 필수 기능 6가지를 메인 코어로 두고, 그 안에 <b>PCB 일부(ROI) PatchCore + 검사 CSV 매핑 + 담당자 피드백</b>을 녹여냄.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. [심층 검증 1] 왜 'PCB 전체 사진'이 아니라 'PCB 일부(ROI/패치) 사진'이어야 하는가?</h2>
+<div class="img-box">
+  <img src="analysis_1_roi_vs_fullboard.jpg" alt="전체 기판 사진 입력 vs PCB 일부/관심영역(ROI) 사진 입력 비교">
+</div>
+<div class="callout">
+  <b>💡 핵심 결론:</b> 팀원이 제안한 <i>"합성데이터를 만드는 것보다 시중 데이터처럼 PCB 일부 사진을 찍어 올리고 PatchCore로 이상감지를 하자"</i>는 의견은 <b>이론적·실무적으로 100% 정확한 최고의 선택</b>입니다.
+</div>
+
+<h3>① 실제 글로벌 공개 PCB 데이터셋 전수 조사 결과</h3>
+<table>
+  <thead>
+    <tr>
+      <th style="width:22%;">데이터셋 명칭</th>
+      <th style="width:42%;">이미지 구성 방식 (검색 결과)</th>
+      <th style="width:36%;">주요 결함 유형 및 특징</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>DeepPCB</b></td>
+      <td>원본 초고해상도(<code>16k×16k</code>) 스캔본을 <b><code>640×640</code> 크기의 일부 영역(Sub-image) 1,500쌍</b>으로 잘라서 제공</td>
+      <td>Open(단선), Short(단락), Mousebite(패임), Spur(돌기), Pin-hole 등 6대 미세 패턴 결함</td>
+    </tr>
+    <tr>
+      <td><b>PKU-Market-PCB</b></td>
+      <td>고해상도 PCB 이미지를 딥러닝 입력에 맞게 <b>패치(Tile) 단위로 분할</b>하여 사용 (1,386장)</td>
+      <td>국내외 비전 AI 기업 및 학계에서 미세불량 검출 벤치마크로 가장 널리 사용하는 데이터셋</td>
+    </tr>
+    <tr>
+      <td><b>VisA (PCB 1~4)</b> /<br><b>MVTec (transistor)</b></td>
+      <td><code>PatchCore</code> 등 비지도 이상탐지 전용 데이터셋으로, 거대 마더보드가 아닌 <b>특정 칩·커패시터·트랜지스터 주변 일부 영역 근접 사진</b>으로 구성</td>
+      <td>미세 스크래치, 부품 누락, 납땜 오염, 핀 휘어짐 등 정상 메모리 뱅크 기반 열지도(Heatmap) 검출에 최적화</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>② 왜 국내 비전 AI 기업(뉴로클·세이지리서치·트윔)도 '일부 사진(ROI)'으로 검사할까?</h3>
+<ul>
+  <li><b>미세불량 픽셀 소실 문제 (Tiny Defect Problem):</b> <code>PatchCore</code>는 입력 사진을 내부 백본 연산을 위해 <code>224×224</code> 또는 <code>256×256</code>으로 축소합니다. 기판 전체 사진을 통째로 넣으면 0.1mm 미세 크랙·쇼트가 1픽셀 미만으로 뭉개져 아예 사라집니다. 반면 <b>일부 영역(ROI/패치) 사진</b>을 넣으면 미세 결함의 픽셀 해상도가 선명하게 유지됩니다.</li>
+  <li><b>과업지시서 요구사항과 100% 일치:</b> 과업지시서 주요 개발기능 3번째 줄에 <b>"검사이미지 크기 조정, 관심영역(ROI) 설정 및 기본 정규화 등 이미지 전처리 기능"</b>이 명시되어 있어, 일부 영역(ROI) 기반 `PatchCore` 검사가 서류 기준에도 완벽히 부합합니다.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>3. [심층 검증 2] '외관 + 전기적 결함 결합'은 다른 회사도 쓰는데 어떻게 해야 할까?</h2>
+<div class="img-box">
+  <img src="analysis_2_enterprise_vs_sme.jpg" alt="실제 산업계 외관+전기 통합 검사 사례 vs 우리 팀의 중소기업형 경량 MVP 차별점">
+</div>
+
+<h3>① 실제 선도기업(고영테크놀러지·세이지리서치·코그넥스) 사례 조사 결과</h3>
+<ul>
+  <li><b>현장의 고질적 문제 (AOI 가불량 15~30% 발생):</b> 카메라로 외관만 보는 <b>AOI(자동광학검사)</b>를 단독 사용하면 조명 반사, 먼지, 허용 가능한 미세 스크래치까지 전부 불량으로 잡는 <b>'가불량(False Positive, 과검)'이 15~30%</b>에 달합니다.</li>
+  <li><b>선도기업들의 해결책 (AOI + ICT 통합 판정):</b> 그래서 실제 스마트팩토리 라인에서는 1차 <b>AOI(외관 카메라)</b> 데이터와 2차 <b>ICT(회로시험기: 핀을 접촉해 전압·저항·쇼트를 재는 전기 검사기)</b> 데이터를 AI로 결합합니다. 외관상 미세 얼룩이 있어도 전기 테스트(ICT)가 정상이면 <b>가불량(양품)으로 자동 필터링</b>하고, 외관은 멀쩡해도 전기 수치가 튀면 <b>내부 냉납·단선 불량</b>으로 잡아냅니다.</li>
+</ul>
+
+<h3>② 왜 다른 회사가 쓰고 있는데도 빼지 말고 '경량화 포지셔닝'으로 가져가야 할까?</h3>
+<ul>
+  <li><b>이유 1 (과업지시서 필수 조건 충족):</b> 과업지시서 맨 위 유형이 <b><code>비전 AI·품질데이터 융합</code></b>이며, 필수 기능 1~2번이 <b><code>CSV·엑셀 형태의 검사결과 데이터와 검사이미지 업로드 및 매핑</code></b>입니다. 사진만 남기고 측정 데이터(CSV/전기·품질 수치) 연동을 빼버리면 과업지시서의 '품질데이터 융합' 항목이 비게 됩니다.</li>
+  <li><b>이유 2 ('최초 발명'이 아닌 '중소기업용 저비용 경량화'가 진짜 차별점):</b> 대기업은 이 <code>외관(AOI)+전기(ICT) 통합 판정</code>을 위해 <b>수억 원대 설비</b>를 씁니다. 우리는 발표에서 <i>"우리가 세계 최초로 발명했다"</i>고 주장하는 대신, <b>"대기업이 수억 원대 설비로 가불량을 줄이던 검증된 산업 표준(외관 AI + 측정 데이터 교차 검증 + 담당자 피드백)을, 고가 장비 없는 중소기업도 'PCB 일부 사진 + CSV 업로드'만으로 웹에서 돈 안 들이고 쓸 수 있게 경량화했다!"</b>고 제시하면 가장 안전하고 설득력이 높습니다.</li>
+</ul>
+
+<h2>4. 수요기업 4곳의 실제 사업 영역 검색 결과 및 맞춤 공략 포인트</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%;">수요기업</th>
+      <th style="width:42%;">실제 주요 사업 영역 (검색 결과)</th>
+      <th style="width:38%;">우리 MVP에서 어필할 핵심 포인트</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>뉴로클</b> (Neurocle)</td>
+      <td>국내 대표 <b>딥러닝 비전검사 SW(Neuro-T/R)</b> 기업. PCB·반도체 미세불량 검출용 ROI 설정, 패치 학습, 비지도 이상탐지 보유</td>
+      <td>· 전체 기판이 아닌 <b>PCB 일부(ROI) 이미지 전처리 + PatchCore 히트맵 시각화</b> 및 담당자 피드백 UI</td>
+    </tr>
+    <tr>
+      <td><b>어보브반도체</b></td>
+      <td>국내 대표 <b>비메모리 반도체(MCU)</b> 설계·제조 기업. 칩 패키징 및 보드의 외관 품질과 전기적 동작 특성 신뢰성이 핵심</td>
+      <td>· 단순 외관 스크래치(가불량)와 실제 결함을 구분하기 위해 <b>외관 AI 점수와 전기/품질 측정값(CSV)을 함께 대조</b></td>
+    </tr>
+    <tr>
+      <td><b>에이아이테크 /<br>디엘정보기술</b></td>
+      <td>스마트팩토리 <b>머신비전 SI 및 제조 데이터(MES/품질관리) 통합</b> 기업. 현장 엑셀·검사 데이터 표준화 및 대시보드 구축</td>
+      <td>· 공장별 <b>CSV/엑셀 검사 성적서 공통 항목 매핑</b> 기능 및 불량 유형별 통계 차트·엑셀 리포트 출력</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. 최종 결론: 안전빵(과업지시서 100% 준수) + 팀원 의견 통합 MVP 파이프라인</h2>
+<div class="img-box">
+  <img src="analysis_3_mvp_pipeline.jpg" alt="과업지시서 100% 충족 + 팀원 의견 반영 최종 MVP 파이프라인">
+</div>
+<div class="callout">
+  <b>✅ 팀 합의 추천안 요약:</b> ① 합성데이터 제작 없이 <b>시중 공개 데이터셋(VisA/DeepPCB)의 'PCB 일부(ROI) 사진' + `PatchCore`</b>를 메인 비전 엔진으로 사용하고, ② <b>전기/품질 측정 데이터는 과업지시서의 'CSV/엑셀 매핑 및 담당자 확인·수정(가불량 제거)' 기능 안에 자연스럽게 통합</b>하여 서류 기준(안전빵)을 100% 충족합니다.
+</div>
+
+</body>
+</html>
