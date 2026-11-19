@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "shadcn-ui-registries": {
+      "command": "npx",
+      "args": ["-y", "shadcn@latest", "mcp"]
+    },
+    "magic-21st-dev": {
+      "command": "npx",
+      "args": ["-y", "@21st-dev/magic@latest"]
+    },
+    "originkit-ui": {
+      "url": "https://mcp.originkit.dev/mcp"
+    }
+  }
+}

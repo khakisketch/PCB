@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <title>[완전 해설판] 팀 아이디어 타당성 및 실제 산업계·기업 사례 객관적 분석 보고서</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
     @page {
       size: A4 portrait;
-      margin: 11mm 13mm;
+      margin: 12mm 13mm;
     }
     * {
       box-sizing: border-box;
@@ -14,91 +16,112 @@
       print-color-adjust: exact !important;
     }
     body {
-      font-family: 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', sans-serif;
-      color: #1e293b;
-      line-height: 1.52;
-      font-size: 9.5pt;
+      font-family: 'Pretendard', 'Malgun Gothic', '맑은 고딕', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #0f172a;
+      line-height: 1.6;
+      font-size: 10pt;
       margin: 0;
       padding: 0;
       background: #ffffff;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre {
+      font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.94em;
     }
     .header-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      background: #0f172a;
+      border: 1px solid #1e293b;
       color: #ffffff;
-      padding: 18px 22px;
+      padding: 22px 26px;
       border-radius: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
     .header-badge {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.18);
-      color: #93c5fd;
-      font-size: 8.4pt;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      font-size: 0.88em;
       font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 7px;
-      letter-spacing: 0.3px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
     }
     .header-banner h1 {
-      margin: 0 0 6px 0;
-      font-size: 15.6pt;
+      margin: 0 0 8px 0;
+      font-size: 1.55em;
       font-weight: 800;
-      letter-spacing: -0.4px;
-      line-height: 1.28;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
     }
     .header-banner p {
       margin: 0;
-      font-size: 9pt;
-      color: #e2e8f0;
-      line-height: 1.42;
+      font-size: 0.95em;
+      color: #cbd5e1;
+      line-height: 1.55;
     }
     h2 {
-      font-size: 12.1pt;
+      font-size: 1.28em;
       font-weight: 800;
       color: #0f172a;
-      border-left: 5px solid #2563eb;
-      padding-left: 10px;
-      margin: 11px 0 7px 0;
+      border-left: 4px solid #2563eb;
+      padding-left: 12px;
+      margin: 20px 0 10px 0;
+      letter-spacing: -0.02em;
       page-break-after: avoid;
     }
     h3 {
-      font-size: 10.2pt;
-      font-weight: 700;
-      color: #1e40af;
-      margin: 8px 0 5px 0;
+      font-size: 1.08em;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin: 14px 0 8px 0;
       page-break-after: avoid;
     }
     p {
-      margin: 4px 0;
+      margin: 6px 0;
+      color: #1e293b;
     }
     .img-box {
       text-align: center;
-      margin: 7px 0 9px 0;
+      margin: 12px 0 14px 0;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 7px;
+      border-radius: 10px;
+      padding: 12px;
       page-break-inside: avoid;
     }
     .img-box img {
+      width: 100%;
       max-width: 100%;
-      max-height: 205px;
-      border-radius: 6px;
+      height: auto;
+      max-height: 320px !important;
+      object-fit: contain;
+      border-radius: 8px;
       display: block;
       margin: 0 auto;
     }
     .img-caption {
-      font-size: 8.2pt;
+      font-size: 0.9em;
       color: #475569;
-      margin-top: 4px;
-      font-weight: 600;
+      margin-top: 8px;
+      font-weight: 700;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 6px 0 9px 0;
-      font-size: 8.6pt;
+      margin: 10px 0 14px 0;
+      font-size: 0.95em;
+      line-height: 1.55;
       page-break-inside: auto;
     }
     tr {
@@ -106,18 +129,19 @@
       page-break-after: auto;
     }
     th {
-      background: #1e293b;
+      background: #0f172a;
       color: #ffffff;
       font-weight: 700;
-      padding: 5.5px 8px;
-      border: 1px solid #334155;
+      padding: 8px 11px;
+      border: 1px solid #1e293b;
       text-align: left;
     }
     td {
-      padding: 5px 8px;
+      padding: 8px 11px;
       border: 1px solid #cbd5e1;
       vertical-align: top;
       background: #ffffff;
+      color: #1e293b;
     }
     tr:nth-child(even) td {
       background: #f8fafc;
@@ -126,76 +150,130 @@
       display: inline-block;
       background: #dcfce7;
       color: #166534;
+      border: 1px solid #86efac;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 5px;
-      font-size: 7.9pt;
+      font-size: 0.9em;
+      margin-bottom: 3px;
     }
     .badge-yellow {
       display: inline-block;
       background: #fef9c3;
       color: #854d0e;
+      border: 1px solid #fde047;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 5px;
-      font-size: 7.9pt;
+      font-size: 0.9em;
+      margin-bottom: 3px;
     }
     .callout-green {
       background: #f0fdf4;
+      border: 1px solid #bbf7d0;
       border-left: 4px solid #16a34a;
-      border-radius: 6px;
-      padding: 10px 13px;
-      margin: 8px 0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px 0;
       page-break-inside: avoid;
     }
     .callout-green .callout-title {
       font-weight: 800;
       color: #166534;
-      margin-bottom: 5px;
-      font-size: 9.6pt;
+      margin-bottom: 6px;
+      font-size: 1.02em;
     }
     .callout-amber {
       background: #fffbeb;
+      border: 1px solid #fde68a;
       border-left: 4px solid #d97706;
-      border-radius: 6px;
-      padding: 9px 12px;
-      margin: 8px 0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px 0;
       page-break-inside: avoid;
     }
     .callout-amber .callout-title {
       font-weight: 800;
       color: #92400e;
-      margin-bottom: 4px;
-      font-size: 9.5pt;
+      margin-bottom: 6px;
+      font-size: 1.02em;
     }
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 6px 0;
+      gap: 12px;
+      margin: 10px 0;
       page-break-inside: avoid;
     }
     .card {
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 12px 14px;
       background: #ffffff;
-      font-size: 8.6pt;
+      font-size: 0.95em;
+      line-height: 1.55;
     }
     .card h4 {
-      margin: 0 0 4px 0;
-      font-size: 9.2pt;
+      margin: 0 0 6px 0;
+      font-size: 1.02em;
+      font-weight: 800;
       color: #0f172a;
     }
     ul, ol {
-      margin: 4px 0 8px 0;
-      padding-left: 18px;
+      margin: 6px 0 12px 0;
+      padding-left: 20px;
     }
     li {
-      margin-bottom: 3px;
+      margin-bottom: 5px;
     }
     .page-break {
       page-break-before: always;
+    }
+    /* 웹 브라우저(화면) 열람 시 최적화된 와이드 리더 레이아웃 & 대화면 이미지 */
+    @media screen {
+      html { background: #e2e8f0; }
+      body {
+        max-width: 1080px;
+        margin: 24px auto 48px auto;
+        padding: 40px 48px;
+        background: #ffffff;
+        border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+      .img-box {
+        padding: 16px;
+        margin: 16px 0 22px 0;
+      }
+      .img-box img {
+        max-height: 540px !important;
+        width: 100%;
+      }
+      th, td {
+        padding: 10px 13px;
+      }
+      .page-break {
+        border-top: 1.5px solid #e2e8f0;
+        margin: 36px 0;
+      }
+    }
+    /* A4 PDF 인쇄 시 8페이지에 빈 공간/고아 행 없이 100% 딱 맞게 들어가도록 정밀 조율 */
+    @media print {
+      @page { size: A4 portrait; margin: 10.5mm 12.5mm; }
+      body { font-size: 9.3pt; line-height: 1.48; }
+      .header-banner { padding: 15px 20px; margin-bottom: 12px; }
+      h2 { margin: 10px 0 6px 0; font-size: 12pt; }
+      h3 { margin: 8px 0 5px 0; font-size: 10.2pt; }
+      .img-box { padding: 8px; margin: 6px 0 8px 0; }
+      .img-box img { max-height: 238px !important; width: auto; max-width: 100%; }
+      table { margin: 6px 0 8px 0; font-size: 8.7pt; line-height: 1.44; }
+      th, td { padding: 5px 8px; }
+      .card { padding: 8px 10px; font-size: 8.7pt; line-height: 1.44; }
+      .grid-2 { gap: 8px; margin: 6px 0; }
+      .callout-green, .callout-amber { padding: 9px 12px; margin: 7px 0; }
+      ul, ol { margin: 4px 0 8px 0; }
+      li { margin-bottom: 2.5px; }
     }
   </style>
 </head>
@@ -469,7 +547,7 @@
 
   <h2>3. [심층 풀이 1] 왜 '전체 사진'이나 '합성데이터'가 아닌 'PCB 일부(ROI) 사진'인가?</h2>
   <div class="img-box">
-    <img src="analysis_1_roi_vs_fullboard.jpg" alt="전체 기판 사진 vs PCB 일부(ROI) 사진 입력 비교" style="max-height: 185px;" />
+    <img src="analysis_1_roi_vs_fullboard.jpg" alt="전체 기판 사진 vs PCB 일부(ROI) 사진 입력 비교" />
     <div class="img-caption">[그림 3] 전체 기판 사진 입력 시 발생하는 0.1mm 미세불량 픽셀 뭉개짐(소실) 문제 vs PCB 일부(ROI) 사진 입력 시의 선명한 검출</div>
   </div>
 
@@ -536,7 +614,7 @@
   </p>
 
   <div class="img-box">
-    <img src="analysis_6_demand_companies_map.jpg" alt="수요기업 4곳은 어떤 회사이고 우리 웹 MVP의 어디를 평가할까" style="max-height: 235px;" />
+    <img src="analysis_6_demand_companies_map.jpg" alt="수요기업 4곳은 어떤 회사이고 우리 웹 MVP의 어디를 평가할까" />
     <div class="img-caption">[그림 5] 공고문에 명시된 수요기업 4곳(뉴로클, 어보브반도체, 에이아이테크, 디엘정보기술)의 실제 업종과 우리 MVP의 맞춤 공략 포인트</div>
   </div>
 
@@ -581,7 +659,7 @@
   </p>
 
   <div class="img-box">
-    <img src="analysis_7_dual_databank_evolution.jpg" alt="쓸수록 똑똑해지는 AI : 담당자 피드백 기반 듀얼 데이터뱅크 자동 진화 구조" style="max-height: 225px;" />
+    <img src="analysis_7_dual_databank_evolution.jpg" alt="쓸수록 똑똑해지는 AI : 담당자 피드백 기반 듀얼 데이터뱅크 자동 진화 구조" />
     <div class="img-caption">[그림 6] 담당자의 원클릭 판정 피드백([정상 확정] / [불량 확정])에 따라 2개의 데이터뱅크가 자동으로 채워지며 진화하는 선순환 구조</div>
   </div>
 
@@ -632,7 +710,7 @@
   <!-- PAGE 8: 7. 최종 결론 -->
   <h2>7. 최종 결론: 과업지시서 100% 준수 + 팀 아이디어 통합 『4단계 안전빵 MVP 파이프라인』</h2>
   <div class="img-box">
-    <img src="analysis_3_mvp_pipeline.jpg" alt="과업지시서 100% 충족 + 팀원 의견 반영 최종 MVP 파이프라인" style="max-height: 235px;" />
+    <img src="analysis_3_mvp_pipeline.jpg" alt="과업지시서 100% 충족 + 팀원 의견 반영 최종 MVP 파이프라인" />
     <div class="img-caption">[그림 7] 과업지시서 6대 필수 개발기능을 100% 충족하면서 팀 핵심 아이디어를 완벽히 통합한 최종 4단계 단방향 웹 MVP 파이프라인</div>
   </div>
 
