@@ -58,6 +58,8 @@
 | **통계 분석 (SC-07)** | **데이터 관리 (SC-08)** |
 | <img src="./docs/assets/screenshots/10_stats_light.png" alt="통계 분석" /> | <img src="./docs/assets/screenshots/11_data_light.png" alt="데이터 관리" /> |
 
+> **샘플 이미지 출처**: 데모의 PCB 사진은 공개 데이터셋 **VisA PCB1**(CC BY 4.0, Zou et al., ECCV 2022)과 **DeepPCB**(연구용, Tang et al.)입니다. 의심 영역 박스는 두 데이터셋의 정답 위치로 표시한 시연 값이며 실제 AI 결과가 아닙니다. DeepPCB는 연구용으로만 쓸 수 있습니다. 자세한 내용은 [`docs/assets/samples/README.md`](./docs/assets/samples/README.md)를 보세요.
+
 
 ---
 
