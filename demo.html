@@ -846,7 +846,7 @@ function viewDashboard() {
     ${roleStrip}
     <div class="kpi-grid">${kpi('전체 검사', st.total, '', 'all')}${kpi('정상 확정', st.normal, 'good', 'NORMAL')}${kpi('불량 확정', st.defect, 'bad', 'DEFECT')}${kpi('검토 대기', st.pending, 'warn', 'PENDING')}</div>
     <div class="split">
-      <div class="card"><div class="card-title">시간대별 검사 건수</div>${hourlyChart()}</div>
+      <div class="card"><div class="card-title">시간대별 검사 건수</div>${hourlyChart()}<div class="divider"></div><div class="card-title">불량 유형별 분포 <span class="sp"></span><button class="btn sm" onclick="go('stats')">통계 분석</button></div>${defectDist(statsData(7).byType)}</div>
       <div class="card"><div class="card-title">검토 대기 <span class="pill orange">${st.pending}건</span><span class="sp"></span><button class="btn sm" onclick="go('review')">검토하기</button></div>
         ${pend.length ? pend.map(r => `<div class="ver-row"><div class="thumb" style="${thumbStyle(r)}"></div><div style="flex:1"><b>${r.id}</b><div class="small muted">${r.pcb} · 점수 ${r.score.toFixed(2)} · ${hhmm(r.at)}</div></div><button class="btn sm outline" onclick="openReview(${r.n})">판정</button></div>`).join('') : '<div class="empty">검토 대기 건이 없습니다.</div>'}
         <div class="divider"></div><div class="row between"><span class="muted">AI-검사원 판정 일치율</span><b style="font-size:20px">${st.match}%</b></div>
@@ -1170,6 +1170,12 @@ function donutChart(byType) {
   return `<svg viewBox="0 0 160 160" width="170" role="img" aria-label="불량 유형별 분포">${arcs}<text x="80" y="76" text-anchor="middle" font-size="11" fill="var(--text-3)">불량 건수</text><text x="80" y="98" text-anchor="middle" font-size="20" font-weight="800" fill="var(--text-1)">${total}</text></svg>`;
 }
 
+/** 불량 유형별 분포(도넛 + 범례). 통계 분석과 대시보드가 같은 모양을 공유한다. */
+function defectDist(byType) {
+  const tot = byType.reduce((a, t) => a + t.n, 0) || 1;
+  return `<div class="donut-wrap">${donutChart(byType)}<div>${byType.map(t => `<div class="legend-row"><i style="background:${t.c}"></i>${t.k} <b>${t.n}</b> <span class="muted">${(t.n / tot * 100).toFixed(1)}%</span></div>`).join('')}</div></div>`;
+}
+
 /**
  * 통계 분석 화면을 생성한다.
  * @returns {string} 본문 HTML
@@ -1183,7 +1189,7 @@ function viewStats() {
       <div class="seg-row"><button class="btn sm ${days === 7 ? 'primary' : 'outline'}" onclick="setStatDays(7)">7일</button><button class="btn sm ${days === 14 ? 'primary' : 'outline'}" onclick="setStatDays(14)">14일</button><button class="btn sm outline" onclick="exportStatsCsv()">${ic('download')}통계 CSV</button></div></div>
     <div class="kpi-grid">${kpi('기간 검사 건수', d.sum.toLocaleString(), `${days}일 합계`)}${kpi('불량·대기 비율', rate + '%', '불량 확정 + 검토 대기')}${kpi('AI-검사원 일치율', st.match + '%', '확정 건 기준')}${kpi('평균 응답 시간', avgMs + 'ms', 'PatchCore API')}</div>
     <div class="split"><div class="card"><div class="card-title">일별 검사 추이</div>${trendChart(d)}</div>
-      <div class="card"><div class="card-title">불량 유형별 분포</div><div class="donut-wrap">${donutChart(d.byType)}<div>${d.byType.map(t => `<div class="legend-row"><i style="background:${t.c}"></i>${t.k} <b>${t.n}</b> <span class="muted">${(t.n / tot * 100).toFixed(1)}%</span></div>`).join('')}</div></div></div></div>
+      <div class="card"><div class="card-title">불량 유형별 분포</div>${defectDist(d.byType)}</div></div>
     <div class="card"><div class="card-title">불량 유형 TOP 5</div>
       ${sorted.map((t, i) => `<div class="rank-row"><b>${i + 1}</b><span>${t.k}</span><div class="rank-bar"><i style="width:${t.n / top * 100}%;background:${t.c}"></i></div><span class="muted" style="text-align:right">${t.n}건</span></div>`).join('')}
       <div class="note">불량 유형은 데모용 분류입니다. 외부 PatchCore API는 정상/이상 점수만 반환하므로, 유형 분류는 검사원 입력(검사 관리) 또는 후속 확장으로 제공합니다.</div></div>`;
@@ -1327,7 +1333,7 @@ function viewModels() {
       ${S.model.versions.map(x => `<div class="ver-row"><div style="flex:1"><b>${x.v}</b> <span class="muted small">${x.date}</span><div class="small muted">${x.note}</div></div>${x.v === S.model.active ? '<span class="pill green">활성화</span>' : (adm ? `<button class="btn sm outline" onclick="activateVersion('${x.v}')">이 버전으로 전환</button>` : '<span class="pill">대기</span>')}</div>`).join('')}
       ${adm ? '' : '<div class="note">버전 전환 · 임계값 변경 · PCB 등록은 관리자 권한이 필요합니다.</div>'}</div>
     <div class="card"><div class="card-title">후속 확장 예정 (MVP 이후)</div>
-      <div class="road">${['촬영 품질 자동 검사 및 이미지 보정', 'Best Frame 선정', 'Heatmap, Mask, Overlay 제공 (API 연동)', '픽셀 직접 비교 기반 정밀 검사', '자체 Memory Bank 생성 및 관리', 'PCB 종류 자동 인식', '전기적 결함 검사'].map(t => `<div><span class="pill">예정</span>${t}</div>`).join('')}</div></div>`;
+      <div class="road">${['촬영 품질 자동 검사 및 이미지 보정', 'Best Frame 선정', 'Heatmap, Mask, Overlay 제공 (API 연동)', '픽셀 직접 비교 기반 정밀 검사', '자체 Memory Bank 생성 및 관리', 'PCB 종류 자동 인식', '전기적 결함 검사', '여러 장 한꺼번에 업로드 (배치 검사)'].map(t => `<div><span class="pill">예정</span>${t}</div>`).join('')}</div></div>`;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
