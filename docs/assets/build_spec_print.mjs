@@ -1,7 +1,7 @@
 /**
  * 상세 설계서(.md) → 인쇄용 HTML(dev_spec_print.html) 변환기.
  * 사용: node docs/assets/build_spec_print.mjs
- * 이후 Edge 헤드리스로 PDF 출력:
+ * 이후 Edge 헤드리스로 PDF 출력 (결과 PDF는 프로젝트 루트에 배치):
  *   msedge --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=<out.pdf> <dev_spec_print.html>
  * 지원 문법: # 제목, 표, 코드 펜스, 목록(*, 1.), 인용(>), --- 구분선, 원시 <img> 줄, **굵게**, `코드`, [링크](url)
  */
@@ -10,7 +10,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SRC = resolve(here, '../제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md');
+const SRC = resolve(here, '../../PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md');
 const OUT = resolve(here, 'dev_spec_print.html');
 
 /** HTML 이스케이프 */
@@ -24,7 +24,7 @@ function inline(s) {
   s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
   s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i].replace(/\.\.\/assets\//g, './'));
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i].replace(/\.\/docs\/assets\//g, './'));
 }
 
 /** 표 한 줄을 셀 배열로 분해한다 (`|` 기준, 코드 내부 파이프 없음 전제). */

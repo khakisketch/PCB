@@ -16,7 +16,7 @@
 ![Version](https://img.shields.io/badge/시안-v2.0-475569?style=flat-square)
 ![Status](https://img.shields.io/badge/단계-중간점검_→_MVP_통합-d97706?style=flat-square)
 
-[**웹 MVP 시안 실행**](./프로토타입_PCB_품질검사_웹MVP.html) · [상세 설계서 v2.0 (15p)](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) · [타당성 보고서 (8p)](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) · [패치 노트](./docs/패치노트_CHANGELOG.md)
+[**웹 MVP 시안 실행**](./프로토타입_PCB_품질검사_웹MVP.html) · [상세 설계서 v2.0 (15p)](./PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) · [타당성 보고서 (8p)](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) · [패치 노트](./docs/패치노트_CHANGELOG.md)
 
 </div>
 
@@ -246,9 +246,9 @@ flowchart LR
 | 구분 | 기술 |
 |---|---|
 | **Frontend** | `Next.js (React)` · `TypeScript` · `TailwindCSS` · `Recharts` · `Pretendard` |
-| **Backend** | `Python` · `FastAPI` · `Pandas` / `OpenPyXL` · `SQLite` / `PostgreSQL` · `SSE` |
-| **Vision AI** | `PyTorch` · `anomalib (PatchCore)` · `Ultralytics YOLO11s` · `RT-DETR-L` · `OpenCV` |
-| **확장 (능동 진단)** | `Upstage Solar API` · `Anthropic Claude API (MCP)` |
+| **Backend** | `Python 3.11` · `FastAPI` · `SQLAlchemy` · `Pydantic` · `httpx` · `SQLite` → `PostgreSQL` |
+| **Vision AI** | 외부 `Industrial Defect Inspection` API (`PatchCore`)를 `InferenceAdapter` 한 곳에서만 호출 (모델 직접 구현 없음) |
+| **확장 (후속)** | Heatmap·Mask·Overlay 실데이터, 자체 Memory Bank, `Upstage Solar API` · `Anthropic Claude API (MCP)` 등 능동 진단 |
 | **UI 리서치 · 도구** | `OriginKit` · `MotionSites` · `React Bits` · `Aceternity UI` · `21st.dev` · `Unicorn Studio` · shadcn MCP (`.mcp.json`, `components.json`) |
 | **Infra** | `NVIDIA DGX Spark` · `Git / GitHub` |
 
@@ -263,7 +263,7 @@ flowchart LR
 | **웹 시안** | [프로토타입_PCB_품질검사_웹MVP.html](./프로토타입_PCB_품질검사_웹MVP.html) | CircuitEye 인터랙티브 웹 MVP (6메뉴 + 로그인, 검사원/관리자 권한, 라이트/다크, 모바일 반응형) |
 | **패치 노트** | [패치노트_CHANGELOG.md](./docs/패치노트_CHANGELOG.md) | 버전별 변경 · 검증 이력 |
 | **필독** | [00_[필독]_PCB_프로젝트_완전정복.pdf](./docs/00_%5B필독%5D_PCB_프로젝트_완전정복.pdf) | 배경 · 용어 · 요구사항 입문 가이드 ([MD](./docs/00_%5B필독%5D_PCB_프로젝트_완전정복.md)) |
-| **설계서** | [화면기능정의서_및_개발상세기획서.pdf](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v2.0 · 15p — 6메뉴 · 18기능 · 14 API · DB DDL · 외부 API 어댑터 · 확장 로드맵 ([MD](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
+| **설계서** | [화면기능정의서_및_개발상세기획서.pdf](./PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v2.0 · 15p — 6메뉴 · 18기능 · 14 API · DB DDL · 외부 API 어댑터 · 확장 로드맵 ([MD](./PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
 | **제안 1** | [실전_개발전략_및_진행추천안.pdf](./docs/제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf) | 4대 골든 케이스 · Mock-First · 만능 CSV 매퍼 · 4p ([MD](./docs/제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.md)) |
 | **제안 2** | [타당성_및_기업사례_분석보고서.pdf](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) | 과업 해부 · 용어 그림 사전 · 기업 사례 · 듀얼 데이터뱅크 · 8p ([MD](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.md)) |
 | 원본 01 | [01_공고문_및_과업지시서(원본).pdf](./docs/01_공고문_및_과업지시서%28원본%29.pdf) | 모집 공고 · 과업지시서 (p.9~10 [과제 2]) |

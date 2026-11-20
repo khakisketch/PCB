@@ -149,7 +149,7 @@
 
 ### `SC-01` 대시보드 — "오늘의 검사 현황"
 
-<img src="../assets/screenshots/02_dashboard_light.png" alt="SC-01 대시보드" width="94%">
+<img src="./docs/assets/screenshots/02_dashboard_light.png" alt="SC-01 대시보드" width="94%">
 
 | 영역 | 구성 | 데이터 · 동작 |
 |---|---|---|
@@ -161,7 +161,7 @@
 
 ### `SC-02` PCB 검사 — "PCB 외관 검사"
 
-<img src="../assets/screenshots/03_inspect_light.png" alt="SC-02 PCB 검사" width="94%">
+<img src="./docs/assets/screenshots/03_inspect_light.png" alt="SC-02 PCB 검사" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -175,7 +175,7 @@
 
 ### `SC-03` 검토 관리
 
-<img src="../assets/screenshots/04_review_overlay_dark.png" alt="SC-03 검토 관리 (관리자 · AI 판단 근거 Overlay)" width="94%">
+<img src="./docs/assets/screenshots/04_review_overlay_dark.png" alt="SC-03 검토 관리 (관리자 · AI 판단 근거 Overlay)" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -188,7 +188,7 @@
 
 ### `SC-04` 검사 이력
 
-<img src="../assets/screenshots/05_history_light.png" alt="SC-04 검사 이력" width="94%">
+<img src="./docs/assets/screenshots/05_history_light.png" alt="SC-04 검사 이력" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -199,7 +199,7 @@
 
 ### `SC-05` PCB·모델 관리 — "PCB 및 모델 관리"
 
-<img src="../assets/screenshots/06_models_light.png" alt="SC-05 PCB·모델 관리" width="94%">
+<img src="./docs/assets/screenshots/06_models_light.png" alt="SC-05 PCB·모델 관리" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -229,7 +229,7 @@
 
 기본 진입은 **환경별 UI 데모 뷰어**입니다(기기 프레임 · 권한 · 테마 · 시작 화면 선택, `새 창으로 열기` 지원). 뷰어 없이 앱만 열려면 `?app=1` 또는 URL 해시를 사용합니다: `#dashboard` · `#inspect` · `#review` · `#history` · `#models` · `#settings` · `#login` (끝에 `-dark` 추가 시 다크 테마, `?role=inspector` 로 검사원 권한).
 
-<img src="../assets/screenshots/09_demo_viewer.png" alt="환경별 UI 데모 뷰어 (나란히 보기)" width="94%">
+<img src="./docs/assets/screenshots/09_demo_viewer.png" alt="환경별 UI 데모 뷰어 (나란히 보기)" width="94%">
 
 ---
 

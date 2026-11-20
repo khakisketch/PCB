@@ -73,6 +73,15 @@ button { cursor: pointer; border: 0; background: none; }
 button.pill { cursor: pointer; border: 1px solid transparent; }
 button.pill.active { background: var(--text-1); color: var(--bg-card); }
 button.pill:hover:not(.active) { border-color: var(--border-strong); }
+/* 버튼류 텍스트·아이콘 가운데 정렬 보정 (한 줄·여러 줄 모두) */
+.btn, .pill, .icon-btn, .vw-seg button, .pager .btn { text-align: center; line-height: 1.35; text-decoration: none; }
+.pill, .icon-btn { justify-content: center; }
+.btn { white-space: nowrap; }
+.btn.block { display: flex; }
+.nav-item { text-align: left; }
+.vw-seg button { display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 900px) { .nav-item { text-align: center; justify-content: center; } }
+.dragging, .dragging * { cursor: grabbing !important; user-select: none !important; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; border-radius: 10px; font-weight: 600; background: var(--bg-muted); color: var(--text-1); border: 1px solid transparent; transition: background .15s; }
 .btn:hover:not(:disabled) { background: var(--bg-hover); }
@@ -1018,6 +1027,36 @@ function initBoot() {
   else setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 400); }, 1000);
 }
 initBoot();
+
+/**
+ * 마우스로 꾹 누른 채 끌어서 스크롤하는 기능(드래그 스크롤).
+ * - 포인터 위치에서 위로 올라가며 실제로 스크롤 가능한 첫 컨테이너를 찾아 그 컨테이너를 움직인다.
+ * - 5px 이상 움직여야 드래그로 인정하며, 드래그 직후의 클릭은 막아 버튼 오작동을 방지한다.
+ * - 입력창·선택창·슬라이더·이미지 드래그는 제외한다. 터치는 브라우저 기본 스크롤을 그대로 사용한다.
+ */
+(function enableDragScroll() {
+  let d = null, moved = false;
+  const canScroll = (el, axis) => {
+    const cs = getComputedStyle(el), o = axis === 'x' ? cs.overflowX : cs.overflowY;
+    return /(auto|scroll)/.test(o) && (axis === 'x' ? el.scrollWidth > el.clientWidth : el.scrollHeight > el.clientHeight);
+  };
+  const findScroller = t => { for (let el = t; el && el !== document.documentElement; el = el.parentElement) if (canScroll(el, 'x') || canScroll(el, 'y')) return el; return null; };
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input,select,textarea,label,[contenteditable]')) return;
+    const el = findScroller(e.target); if (!el) return;
+    d = { el, x: e.clientX, y: e.clientY, sx: el.scrollLeft, sy: el.scrollTop }; moved = false;
+  });
+  document.addEventListener('pointermove', e => {
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!moved && Math.hypot(dx, dy) < 5) return;
+    if (!moved) { moved = true; document.body.classList.add('dragging'); }
+    d.el.scrollLeft = d.sx - dx; d.el.scrollTop = d.sy - dy;
+  });
+  const end = () => { if (d && moved) { document.body.classList.remove('dragging'); const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 0); } d = null; };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+})();
 </script>
 </body>
 </html>
