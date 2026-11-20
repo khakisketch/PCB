@@ -16,7 +16,7 @@
 ![Version](https://img.shields.io/badge/시안-v2.0-475569?style=flat-square)
 ![Status](https://img.shields.io/badge/단계-중간점검_→_MVP_통합-d97706?style=flat-square)
 
-[**웹 MVP 시안 실행**](./프로토타입_PCB_품질검사_웹MVP.html) · [상세 설계서 v2.0 (15p)](./PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) · [타당성 보고서 (8p)](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) · [패치 노트](./docs/패치노트_CHANGELOG.md)
+[**온라인 데모 (GitHub Pages)**](https://hy040504.github.io/pcb-demo/) · [웹 MVP 시안 실행](./프로토타입_PCB_품질검사_웹MVP.html) · [상세 설계서 v2.0 (15p)](./PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) · [타당성 보고서 (8p)](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) · [패치 노트](./docs/패치노트_CHANGELOG.md)
 
 </div>
 
@@ -61,7 +61,7 @@
 
 ## 2. 빠른 시작
 
-설치 없이 단일 HTML 파일로 동작합니다. `프로토타입_PCB_품질검사_웹MVP.html` 을 브라우저(Chrome · Edge)로 열면 됩니다.
+설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일로 동작합니다. `프로토타입_PCB_품질검사_웹MVP.html` 을 브라우저(Chrome · Edge)로 열면 됩니다.
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|
