@@ -10,7 +10,7 @@
 | 순서 | 문서 | 설명 |
 |:---:|---|---|
 | **00** | [00_[필독]_PCB_프로젝트_완전정복.pdf](./00_%5B필독%5D_PCB_프로젝트_완전정복.pdf) | 진행 상황, 핵심 용어, 과업 요구사항, 구현 방법을 그림과 비유로 정리한 입문 가이드 ([MD](./00_%5B필독%5D_PCB_프로젝트_완전정복.md)) |
-| **설계서** | [제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf](./제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | **v1.1 · 13p** — 대시보드(`S-01`) 설계, 12화면(`S-01`~`S-12`), 32기능, `FastAPI` 28 API + SSE, DB DDL, 8주 로드맵 + **부록: CircuitEye 브랜드 · `S-00` 로그인 · 라이트/다크 · 현장 모바일 5탭** ([MD](./제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
+| **설계서** | [제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf](./제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | **v2.0 · 15p** — 6메뉴(`SC-01`~`SC-06`), 18기능, `FastAPI` 14 API, DB DDL, 외부 PatchCore API 어댑터, 후속 확장 로드맵 ([MD](./제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
 | **제안 1** | [제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf](./제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf) | 4p — 4대 골든 시연 케이스, Mock-First 병렬 개발, 만능 CSV 매퍼 ([MD](./제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.md)) |
 | **제안 2** | [제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf](./제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) | 8p — 과업 요구사항 해부, 용어 그림 사전(`AOI` · `ICT` · `가불량` · `냉납` · `ROI` · `PatchCore`), 공개 데이터셋 · 선도기업 사례, 듀얼 데이터뱅크 ([MD](./제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.md)) |
 | **패치 노트** | [패치노트_CHANGELOG.md](./패치노트_CHANGELOG.md) | 웹 시안 · 문서 버전별 변경 및 검증 이력 |
@@ -37,17 +37,18 @@
 
 | 파일 | 화면 |
 |---|---|
-| `01_login_light.png` | `S-00` 단일 카드 로그인 (라이트) |
-| `02_console_light.png` · `03_console_dark.png` | `S-01` 통합 관제 대시보드 (라이트 / 다크) |
-| `04_workspace_dark.png` | `S-02`~`S-04` 검사 작업대 (다크) |
-| `05_mobile_inspect.png` · `06_mobile_home_dark.png` · `07_mobile_camera.png` | 현장 모바일 앱 `M-INSPECT` / `M-HOME` (다크) / `M-CAMERA` |
-| `08_mobile_bank_tablet_dark.png` | 산업용 태블릿 모드 `M-BANK` (다크) |
+| `01_login_light.png` | `SC-00` 단일 카드 로그인 (라이트) |
+| `02_dashboard_light.png` | `SC-01` 대시보드 (라이트) |
+| `03_inspect_light.png` | `SC-02` PCB 검사 — API 호출 결과 (라이트) |
+| `04_review_overlay_dark.png` | `SC-03` 검토 관리 + 관리자 AI 판단 근거 Overlay (다크) |
+| `05_history_light.png` · `06_models_light.png` | `SC-04` 검사 이력 / `SC-05` PCB·모델 관리 (라이트) |
+| `07_mobile_inspect.png` · `08_mobile_review_dark.png` | 모바일(420px) 하단 탭바 — PCB 검사 / 검토 관리 (다크) |
 
 ### PDF 렌더링 원본 (HTML)
 
 | 파일 | 출력 PDF |
 |---|---|
-| `dev_spec_print.html` | 상세 설계서 (13p) — `Pretendard`, 화면 열람 / 인쇄 레이아웃 분리 |
+| `dev_spec_print.html` | 상세 설계서 v2.0 (15p) — `build_spec_print.mjs`가 설계서 MD에서 생성 |
 | `analysis_print.html` | 타당성 분석보고서 (8p) |
 | `strategy_print.html` | 실전 개발전략 (4p) — 코드 박스 한글 폴백(`Malgun Gothic`) 지정 |
 | `guide_print.html` | 완전정복 가이드 |

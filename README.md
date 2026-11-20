@@ -13,17 +13,17 @@
 ![Vision](https://img.shields.io/badge/Vision-ROI_+_PatchCore-2563eb?style=flat-square)
 ![Data](https://img.shields.io/badge/Data-만능_CSV_매퍼-0d9488?style=flat-square)
 ![Loop](https://img.shields.io/badge/Active_Learning-듀얼_데이터뱅크-16a34a?style=flat-square)
-![Version](https://img.shields.io/badge/시안-v1.1.1-475569?style=flat-square)
+![Version](https://img.shields.io/badge/시안-v2.0-475569?style=flat-square)
 ![Status](https://img.shields.io/badge/단계-중간점검_→_MVP_통합-d97706?style=flat-square)
 
-[**웹 MVP 시안 실행**](./프로토타입_PCB_품질검사_웹MVP.html) · [상세 설계서 (13p)](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) · [타당성 보고서 (8p)](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) · [패치 노트](./docs/패치노트_CHANGELOG.md)
+[**웹 MVP 시안 실행**](./프로토타입_PCB_품질검사_웹MVP.html) · [상세 설계서 v2.0 (15p)](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) · [타당성 보고서 (8p)](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) · [패치 노트](./docs/패치노트_CHANGELOG.md)
 
 </div>
 
 <br/>
 
 <p align="center">
-  <img src="./docs/assets/screenshots/02_console_light.png" alt="CircuitEye 통합 관제 대시보드 (S-01, 라이트)" width="92%" />
+  <img src="./docs/assets/screenshots/02_dashboard_light.png" alt="CircuitEye 대시보드 (SC-01, 라이트)" width="92%" />
 </p>
 
 > 수억 원대 인라인 설비(AOI + ICT) 없이, 중소 제조기업이 **PCB 일부(ROI) 사진 + 기존 검사기 CSV + 담당자 원클릭 확인**만으로 웹에서 바로 쓰고, 쓸수록 정확해지는 AI 품질검사 체계를 만듭니다.
@@ -48,13 +48,14 @@
 
 ## 1. 화면 미리보기
 
-| 통합 관제 콘솔 · 다크 | 검사 작업대 (S-02 ~ S-04) · 다크 |
+| 대시보드 (SC-01) · 라이트 | 검토 관리 + AI 판단 근거 (SC-03) · 다크 · 관리자 |
 |:---:|:---:|
-| <img src="./docs/assets/screenshots/03_console_dark.png" alt="S-01 다크" /> | <img src="./docs/assets/screenshots/04_workspace_dark.png" alt="S-02 작업대 다크" /> |
-| **S-00 단일 카드 로그인** | **현장 모바일 앱 · M-INSPECT** |
-| <img src="./docs/assets/screenshots/01_login_light.png" alt="S-00 로그인" /> | <img src="./docs/assets/screenshots/05_mobile_inspect.png" alt="모바일 현장 판정" /> |
-| **현장 모바일 앱 · M-HOME (다크)** | **산업용 태블릿 · M-BANK (다크)** |
-| <img src="./docs/assets/screenshots/06_mobile_home_dark.png" alt="모바일 홈 다크" /> | <img src="./docs/assets/screenshots/08_mobile_bank_tablet_dark.png" alt="태블릿 데이터뱅크 다크" /> |
+| <img src="./docs/assets/screenshots/02_dashboard_light.png" alt="대시보드" /> | <img src="./docs/assets/screenshots/04_review_overlay_dark.png" alt="검토 관리 Overlay" /> |
+| **PCB 검사 (SC-02)** | **PCB·모델 관리 (SC-05)** |
+| <img src="./docs/assets/screenshots/03_inspect_light.png" alt="PCB 검사" /> | <img src="./docs/assets/screenshots/06_models_light.png" alt="PCB 모델 관리" /> |
+| **검사 이력 (SC-04)** | **모바일 · 하단 탭바** |
+| <img src="./docs/assets/screenshots/05_history_light.png" alt="검사 이력" /> | <img src="./docs/assets/screenshots/07_mobile_inspect.png" alt="모바일 검사" width="46%" /> <img src="./docs/assets/screenshots/08_mobile_review_dark.png" alt="모바일 검토 다크" width="46%" /> |
+
 
 ---
 
@@ -64,12 +65,12 @@
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|
-| 기본 | `…/프로토타입_PCB_품질검사_웹MVP.html` | 스플래시 → 통합 관제 콘솔 |
-| 해시 지정 | `#login` · `#console` · `#workspace` · `#spec` · `#doc` | 해당 화면으로 바로 진입 (스플래시 생략) |
-| 모바일 탭 | `#mobile-home` · `#mobile-inspect` · `#mobile-camera` · `#mobile-bank` · `#mobile-history` | 현장 모바일 앱 특정 탭 (`-tablet` 붙이면 태블릿 모드) |
-| 다크 테마 | 해시에 `-dark` 추가 (예: `#console-dark`) 또는 `?theme=dark` | 다크 테마로 시작 |
+| 기본 | `…/프로토타입_PCB_품질검사_웹MVP.html` | 스플래시 → 로그인 → 프리셋별 첫 화면 |
+| 해시 지정 | `#login` · `#dashboard` · `#inspect` · `#review` · `#history` · `#models` · `#settings` | 해당 화면으로 바로 진입 (스플래시 생략, 기본 관리자 권한) |
+| 다크 테마 | 해시에 `-dark` 추가 (예: `#review-dark`) 또는 `?theme=dark` | 다크 테마로 시작 |
+| 검사원 권한 | `?role=inspector` | AI 판단 근거 · 모델/PCB/사용자 편집이 잠긴 검사원 화면 |
 
-**시연 순서 추천:** 로그인 프리셋 선택 → `S-01` 대시보드 → 상단 `시연 케이스` 4종 → `S-02`에서 **[정상 확정]** / **[불량 확정]** → 대시보드 KPI · 데이터뱅크 실시간 반영 확인 → 현장 모바일 뷰에서 동일 흐름 확인.  
+**시연 순서 추천:** 로그인(`카키스케치 · 관리자`) → 대시보드 `120 / 108 / 7 / 5` → `PCB 검사`에서 `검사 시작`(이상 의심 0.72) → `검토 관리`에서 정상/불량 확정 → 관리자 `AI 판단 근거`(Heatmap · Mask · Overlay) → `검사 이력` 필터 · `CSV 다운로드` → 검사원 계정으로 권한 잠금 확인.  
 모달은 `Esc` 로 닫을 수 있습니다.
 
 ---
@@ -78,16 +79,14 @@
 
 전체 내역은 [**패치 노트 (CHANGELOG)**](./docs/패치노트_CHANGELOG.md)에 있습니다.
 
-| 영역 | v1.1 ~ v1.1.1 변경 내용 |
+| 영역 | v2.0 변경 내용 (2026-11-20) |
 |---|---|
-| **브랜드** | 서비스명 `CircuitEye (써킷아이)`, 플랫 기하 벡터 로고 · 파비콘 |
-| **UI 정리** | 이모지 0건(SVG 아이콘으로 대체), 파티클 · 무지개 테두리 등 장식 제거, 1px 구조선 중심 B2B 레이아웃 |
-| **타이포** | `Pretendard` + `tabular-nums` 단일화 — Consolas 사용 시 한글이 굴림체로 대체되던 문제 해결 |
-| **로그인 · 테마** | 396px 단일 카드 로그인(`S-00`) + 수요기업 4곳 프리셋, 시맨틱 토큰 기반 라이트/다크 |
-| **현장 모바일 앱** | 5탭(`M-HOME` · `M-INSPECT` · `M-CAMERA` · `M-BANK` · `M-HISTORY`), 폰/태블릿 전환, 실시간 동기화 모니터 |
-| **코드 품질** | 전체 51개 함수 한국어 JSDoc · 핵심 로직 인라인 주석, 배지 · 필터 · 레이저 스캔 공통 헬퍼 통합, SVG ID 충돌·`VISA_NORMAL` 분기·KPI 합계·CSV 이스케이프 수정, `Esc` 모달 닫기 · `aria-label`, 상단바 반응형 수정 |
-| **검증** | 구문 검사 + 헤드리스 런타임 스모크 테스트 40개 시나리오 통과, 라이트/다크 화면 캡처 점검 |
-| **문서** | 상세 설계서 v1.1 (부록 추가, 13p), 실전 개발전략 PDF 코드 박스 서체 수정, README 재구성 |
+| **구조 개편** | 담당자 피드백으로 12화면 → **6메뉴**(대시보드 · PCB 검사 · 검토 관리 · 검사 이력 · PCB·모델 관리 · 시스템 설정) |
+| **AI 연동 방식** | PatchCore **직접 구현 대신 외부 API 호출만**(`InferenceAdapter`), 자체 모델은 `Custom PatchCore (추후 지원)` |
+| **권한** | 검사원 / 관리자 분리 — Heatmap · Mask · Overlay(AI 판단 근거)는 **관리자 전용** |
+| **시스템 설정** | 추론 서버 항목 제외 → 카메라 · 저장소 · 사용자 관리 |
+| **검증** | 헤드리스 브라우저 스모크 테스트(KPI 120=108+7+5, 판정 불변, 스냅샷, 권한 잠금, 필터·CSV, 모달·테마) 통과 |
+| **문서** | 상세 설계서 **v2.0 (15p)** 전면 개편, 후속 확장 로드맵 7항목 분리, 과업지시서 대응 리스크 명시 |
 
 ---
 
@@ -197,30 +196,19 @@ flowchart LR
 
 <p align="center"><img src="./docs/assets/illust_4_lego_mvp.jpg" alt="모듈형 MVP 전략" width="72%" /></p>
 
-### 통합 관제 콘솔 (12화면 + 로그인)
+### 웹 콘솔 (6메뉴 + 로그인, 900px 이하는 하단 탭바)
 
-| 화면 ID | 화면 | 과업 기능 |
-|:---:|---|:---:|
-| `S-00` | 단일 카드 로그인 (수요기업 프리셋 4종) | — |
-| `S-01` | 통합 품질관제 대시보드 — 5대 KPI, 최근 검사 갤러리, 불량 분포, 7일 추이, TOP 5, 최근 내역 | ⑥ |
-| `S-02` ~ `S-04` | 검사 작업대 — ROI 히트맵 · 전기 측정 대조 · 담당자 피드백 · AI 원인 추론 | ④ ⑤ |
-| `S-05` | 이미지 업로드 · ROI 전처리 · 품질 게이트 | ① ③ |
-| `S-06` · `S-07` | 검사 이력 조회 · 엑셀 출력 · 스냅샷 성적서 | ⑥ |
-| `S-08` | 불량 유형 관리 (5대 유형) | — |
-| `S-09` · `S-10` | 만능 CSV 매퍼 · 듀얼 데이터뱅크 | ① ② ⑤ |
-| `S-11` | 3종 모델 벤치마크 · 임계값 시뮬레이터 | 산출물 ① |
-| `S-12` | 통계 분석 · 시스템 설정 | ⑥ |
+| 화면 ID | 메뉴 | MVP 핵심 기능 |
+|:---:|---|---|
+| `SC-00` | 로그인 | 단일 카드, 수요기업 프리셋 4종 (검사원 / 관리자) |
+| `SC-01` | 대시보드 | 검사 현황 · 정상/불량 통계 · 검토 대기 현황 |
+| `SC-02` | PCB 검사 | PCB 수동 선택 · 촬영/업로드 · PatchCore API 호출 |
+| `SC-03` | 검토 관리 | 검사원 최종 판정 · 판정 사유 · 피드백 (+ 관리자 AI 판단 근거) |
+| `SC-04` | 검사 이력 | 결과 조회 · 검색 · 이미지 및 CSV 다운로드 |
+| `SC-05` | PCB·모델 관리 | PCB 등록 · 모델 연결 · 모델 버전/임계값 관리 |
+| `SC-06` | 시스템 설정 | 카메라 · 저장소 · 사용자 관리 |
 
-### 현장 모바일 앱 (CircuitEye Mobile)
-
-| 탭 | 구성 | 콘솔 대응 |
-|:---:|---|:---:|
-| `M-HOME` | 2×2 KPI, 재검토 대기 큐, 데이터뱅크 요약, 불량 분포 | `S-01` |
-| `M-INSPECT` | 히트맵 투명도, TP1/TP2 실측 편집 · 재계산, 정상/불량 확정 | `S-02` ~ `S-04` |
-| `M-CAMERA` | 매크로 뷰파인더(1.0×/2.5×), 링 LED, ROI 선택, 품질 게이트 | `S-05` |
-| `M-BANK` | 정상 뱅크 · 불량 DB · 불량 기준 가이드 | `S-08` · `S-10` |
-| `M-HISTORY` | 이력 필터 카드, 스냅샷 성적서, CSV 출력 | `S-06` |
-
+**후속 확장 예정:** 촬영 품질 자동 검사·보정, Best Frame 선정, Heatmap·Mask·Overlay 실데이터, 픽셀 직접 비교 정밀 검사, 자체 Memory Bank, PCB 종류 자동 인식, 전기적 결함 검사.
 ### 단기간 완성도를 높이는 3가지 개발 기법
 
 <p align="center">
@@ -244,7 +232,7 @@ flowchart LR
 | 11/10 ~ 13 | 인터뷰 · 1차 멘토링 | `PatchCore` 이상탐지 · 데이터 융합 방향 설정 | 완료 |
 | 11/15 ~ 16 | 상위기획 · 개발전략 | 상위기획안 v1.0, 완전정복 가이드, 실전 개발전략 | 완료 |
 | 11/18 | 타당성 검증 · 사전조사 | 8p 분석보고서, 사전조사표 | 완료 |
-| 11/18 ~ 20 | **중간점검** · 시안 고도화 | 상세 설계서 v1.1, CircuitEye 웹 MVP 시안 v1.1.1 | **진행 중** |
+| 11/18 ~ 20 | **중간점검** · 시안 고도화 | 상세 설계서 v2.0(6메뉴 개편), CircuitEye 웹 MVP 시안 v2.0 | **진행 중** |
 | 11/20 ~ 26 | 2 · 3차 멘토링 · MVP 통합 | FastAPI + `PatchCore` ROI 추론 + CSV 매핑 + 데이터뱅크 통합 | 예정 |
 | 11/30 ~ 12/01 | **최종점검** | MVP 종합평가 · 필수 산출물 3종 제출 (우수 5팀 선발) | 예정 |
 | 12/02 ~ 04 | **SoftWave 2026** | 우수팀 기업 현장적용 · 코엑스 A홀 전시 | 목표 |
@@ -270,10 +258,10 @@ flowchart LR
 
 | 구분 | 문서 | 내용 |
 |:---:|---|---|
-| **웹 시안** | [프로토타입_PCB_품질검사_웹MVP.html](./프로토타입_PCB_품질검사_웹MVP.html) | CircuitEye 인터랙티브 웹 MVP (콘솔 12화면 + 로그인 + 모바일 5탭, 라이트/다크) |
+| **웹 시안** | [프로토타입_PCB_품질검사_웹MVP.html](./프로토타입_PCB_품질검사_웹MVP.html) | CircuitEye 인터랙티브 웹 MVP (6메뉴 + 로그인, 검사원/관리자 권한, 라이트/다크, 모바일 반응형) |
 | **패치 노트** | [패치노트_CHANGELOG.md](./docs/패치노트_CHANGELOG.md) | 버전별 변경 · 검증 이력 |
 | **필독** | [00_[필독]_PCB_프로젝트_완전정복.pdf](./docs/00_%5B필독%5D_PCB_프로젝트_완전정복.pdf) | 배경 · 용어 · 요구사항 입문 가이드 ([MD](./docs/00_%5B필독%5D_PCB_프로젝트_완전정복.md)) |
-| **설계서** | [화면기능정의서_및_개발상세기획서.pdf](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v1.1 · 13p — 12화면 · 32기능 · 28 API · DB DDL · 로드맵 + UI·UX 개편 부록 ([MD](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
+| **설계서** | [화면기능정의서_및_개발상세기획서.pdf](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v2.0 · 15p — 6메뉴 · 18기능 · 14 API · DB DDL · 외부 API 어댑터 · 확장 로드맵 ([MD](./docs/제안안/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
 | **제안 1** | [실전_개발전략_및_진행추천안.pdf](./docs/제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf) | 4대 골든 케이스 · Mock-First · 만능 CSV 매퍼 · 4p ([MD](./docs/제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.md)) |
 | **제안 2** | [타당성_및_기업사례_분석보고서.pdf](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) | 과업 해부 · 용어 그림 사전 · 기업 사례 · 듀얼 데이터뱅크 · 8p ([MD](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.md)) |
 | 원본 01 | [01_공고문_및_과업지시서(원본).pdf](./docs/01_공고문_및_과업지시서%28원본%29.pdf) | 모집 공고 · 과업지시서 (p.9~10 [과제 2]) |
