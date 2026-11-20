@@ -43,6 +43,7 @@
 | `04_review_overlay_dark.png` | `SC-03` 검토 관리 + 관리자 AI 판단 근거 Overlay (다크) |
 | `05_history_light.png` · `06_models_light.png` | `SC-04` 검사 이력 / `SC-05` PCB·모델 관리 (라이트) |
 | `07_mobile_inspect.png` · `08_mobile_review_dark.png` | 모바일(420px) 하단 탭바 — PCB 검사 / 검토 관리 (다크) |
+| `09_demo_viewer.png` | 환경별 UI 데모 뷰어 (데스크톱 · 태블릿 · 스마트폰 나란히 보기) |
 
 ### PDF 렌더링 원본 (HTML)
 

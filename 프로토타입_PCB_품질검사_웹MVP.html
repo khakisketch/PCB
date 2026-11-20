@@ -162,6 +162,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
 .score-big { font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .thumb { width: 64px; height: 48px; border-radius: 8px; border: 1px solid var(--border); background-repeat: no-repeat; flex: none; }
+.split.rv { grid-template-columns: minmax(260px, .62fr) 1.6fr; }
 .rv-list { display: flex; flex-direction: column; gap: 8px; max-height: 640px; overflow-y: auto; padding-right: 2px; }
 .rv-item { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 12px; text-align: left; width: 100%; background: var(--bg-card); }
 .rv-item:hover { background: var(--bg-muted); }
@@ -189,7 +190,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 /* 반응형 — 현장 모바일/태블릿: 사이드 메뉴 → 하단 탭바 */
 @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 900px) {
-  .split, .grid2 { grid-template-columns: 1fr; }
+  .split, .split.rv, .grid2 { grid-template-columns: 1fr; }
   .body-wrap { flex-direction: column-reverse; }
   .side { width: 100%; flex-direction: row; padding: 6px 8px; gap: 4px; border-right: 0; border-top: 1px solid var(--border); overflow-x: auto; justify-content: space-around; }
   .nav-item { flex-direction: column; gap: 2px; padding: 6px 8px; font-size: 11px; background: none; flex: 1; align-items: center; min-width: 54px; box-shadow: none !important; }
@@ -201,6 +202,20 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
   .brand small, .role-label { display: none; }
   .road { grid-template-columns: 1fr; }
 }
+/* 환경별 UI 데모 뷰어 (기본 진입 화면) */
+#app { height: 100%; }
+.vw { display: flex; flex-direction: column; height: 100%; background: var(--bg-muted); }
+.vw-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 18px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+.vw-seg { display: inline-flex; background: var(--bg-muted); border-radius: 10px; padding: 3px; gap: 2px; }
+.vw-seg button { padding: 6px 13px; border-radius: 8px; font-weight: 600; color: var(--text-3); }
+.vw-seg button.on { background: var(--bg-card); color: var(--text-1); box-shadow: var(--shadow); }
+.vw-stage { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
+.vw-row { display: flex; gap: 28px; align-items: center; transform-origin: center center; }
+.vw-dev { flex: none; background: #1b1f1d; padding: 10px; border-radius: 18px; box-shadow: var(--shadow-float); }
+.vw-dev.phone { padding: 12px 8px; border-radius: 40px; }
+.vw-dev iframe { display: block; border: 0; background: var(--bg-app); border-radius: 10px; }
+.vw-dev.phone iframe { border-radius: 28px; }
+.vw-cap { color: var(--text-3); font-size: 12.5px; text-align: center; margin-top: 8px; }
 @media (max-width: 520px) { .api-txt { display: none; } .topbar { gap: 6px; } .main { padding: 14px 12px 20px; } .rv-list { max-height: 360px; } }
 </style>
 </head>
@@ -719,7 +734,7 @@ function viewReview() {
   }
   return `<div class="row between"><h1 class="page-title">검토 관리</h1><span class="pill orange lg">${st.pending}건 대기</span></div>
     <div class="row" style="margin:6px 0 14px">${chip('all', '전체')}${chip('pending', '검토 대기')}${chip('done', '검토 완료')}</div>
-    <div class="split" style="grid-template-columns:minmax(260px,.62fr) 1.6fr">
+    <div class="split rv">
       <div class="rv-list">${list.map(r => `<button class="rv-item ${r.n === U.rvSel ? 'sel' : ''}" onclick="U.rvSel=${r.n};U.rvMemo='';U.evMode='orig';render()"><div class="thumb" style="${thumbStyle(r)}"></div><div style="flex:1;min-width:0"><div class="t">${r.id}</div><div class="small muted">${r.pcb} · ${r.score.toFixed(2)} · ${hhmm(r.at)}</div></div>${finalBadge(r)}</button>`).join('') || '<div class="empty">항목이 없습니다.</div>'}</div>
       <div class="card">${detail}</div></div>`;
 }
@@ -940,6 +955,49 @@ function resetDemo() {
   U.img = SAMPLE_IMG; U.imgName = '샘플 촬영 이미지'; render(); toast('데모 데이터를 초기화했습니다');
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   12. 환경별 UI 데모 뷰어 — 데스크톱 · 태블릿 · 스마트폰 · 나란히 보기
+   (실제 웹은 별도 구현 예정, 이 파일은 환경별 UI 구조 시연용)
+   ═══════════════════════════════════════════════════════════════════════════ */
+/** 데모 뷰어 환경 정의 (해상도는 앱 내부 CSS 분기점 900px / 520px 과 대응) */
+const ENVS = { desktop: { w: 1280, h: 800, label: '데스크톱 콘솔', cap: '1280 × 800 · 좌측 6메뉴' },
+               tablet:  { w: 820, h: 1100, label: '태블릿', cap: '820 × 1100 · 하단 탭바' },
+               phone:   { w: 390, h: 800, label: '스마트폰', cap: '390 × 800 · 하단 탭바' } };
+/** 뷰어 선택 상태 (환경 · 권한 · 테마 · 시작 화면) */
+const V = { env: 'desktop', role: 'admin', theme: 'light', route: 'dashboard' };
+
+/**
+ * 임베드 앱의 URL을 만든다 (embed=1 은 뷰어 재진입 방지).
+ * @param {boolean} [embed] false 이면 새 창용 URL
+ * @returns {string} URL
+ */
+function viewerSrc(embed = true) {
+  return location.href.split(/[?#]/)[0] + `?${embed ? 'embed=1&' : ''}role=${V.role}&theme=${V.theme}#${V.route}`;
+}
+
+/** 뷰어 상단바 · 기기 프레임을 그린다. 옵션 변경 시 iframe을 새로 불러온다. */
+function renderViewer() {
+  const seg = (key, items) => `<div class="vw-seg">${items.map(([v, l]) => `<button class="${V[key] === v ? 'on' : ''}" onclick="V.${key}='${v}';renderViewer()">${l}</button>`).join('')}</div>`;
+  const dev = k => `<div><div class="vw-dev ${k === 'phone' ? 'phone' : ''}"><iframe title="${ENVS[k].label}" width="${ENVS[k].w}" height="${ENVS[k].h}" src="${viewerSrc()}"></iframe></div><div class="vw-cap">${ENVS[k].label} · ${ENVS[k].cap}</div></div>`;
+  const keys = V.env === 'all' ? ['desktop', 'tablet', 'phone'] : [V.env];
+  document.getElementById('app').innerHTML = `<div class="vw">
+    <div class="vw-bar"><div class="brand"><img src="./docs/assets/circuiteye_icon_256.png" alt="">CircuitEye<small>환경별 UI 데모</small></div>
+      ${seg('env', [['desktop', '데스크톱'], ['tablet', '태블릿'], ['phone', '스마트폰'], ['all', '나란히 보기']])}
+      ${seg('role', [['admin', '관리자'], ['inspector', '검사원']])}
+      <select class="inp" style="width:auto" onchange="V.route=this.value;renderViewer()">${[['login', '로그인'], ...MENUS.map(m => [m.id, m.label])].map(([v, l]) => `<option value="${v}" ${V.route === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      ${seg('theme', [['light', '라이트'], ['dark', '다크']])}
+      <span style="flex:1"></span><a class="btn sm outline" href="${viewerSrc(false)}" target="_blank" rel="noopener">새 창으로 열기</a></div>
+    <div class="vw-stage" id="vwStage"><div class="vw-row" id="vwRow">${keys.map(dev).join('')}</div></div></div>`;
+  fitViewer();
+}
+
+/** 기기 프레임 묶음을 스테이지 크기에 맞게 축소한다 (확대는 하지 않음). */
+function fitViewer() {
+  const st = document.getElementById('vwStage'), row = document.getElementById('vwRow'); if (!st || !row) return;
+  row.style.transform = 'none'; const w = row.offsetWidth + 40, h = row.offsetHeight + 40;
+  const s = Math.min(1, st.clientWidth / w, st.clientHeight / h); row.style.transform = `scale(${s})`;
+}
+
 /**
  * 진입 해시·쿼리를 해석해 초기 화면을 결정한다.
  * 해시: #login · #dashboard · #inspect · #review · #history · #models · #settings (+ '-dark')
@@ -948,6 +1006,8 @@ function resetDemo() {
 function initBoot() {
   const q = new URLSearchParams(location.search);
   let h = location.hash.replace('#', '');
+  // 파라미터 없이 열면 환경별 UI 데모 뷰어를 보여준다 (앱 직접 진입: ?app=1 · 해시 · ?embed=1)
+  if (!h && !q.get('app') && !q.get('embed') && !q.get('nosplash') && !q.get('theme') && !q.get('role')) { document.getElementById('splash').remove(); renderViewer(); window.addEventListener('resize', fitViewer); return; }
   if (h.endsWith('-dark') || q.get('theme') === 'dark') { applyTheme('dark'); h = h.replace('-dark', ''); }
   const legacy = { console: 'dashboard', workspace: 'review', mobile: 'inspect' };   // v1.1 해시 호환
   h = legacy[h] || h;

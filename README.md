@@ -53,8 +53,8 @@
 | <img src="./docs/assets/screenshots/02_dashboard_light.png" alt="대시보드" /> | <img src="./docs/assets/screenshots/04_review_overlay_dark.png" alt="검토 관리 Overlay" /> |
 | **PCB 검사 (SC-02)** | **PCB·모델 관리 (SC-05)** |
 | <img src="./docs/assets/screenshots/03_inspect_light.png" alt="PCB 검사" /> | <img src="./docs/assets/screenshots/06_models_light.png" alt="PCB 모델 관리" /> |
-| **검사 이력 (SC-04)** | **모바일 · 하단 탭바** |
-| <img src="./docs/assets/screenshots/05_history_light.png" alt="검사 이력" /> | <img src="./docs/assets/screenshots/07_mobile_inspect.png" alt="모바일 검사" width="46%" /> <img src="./docs/assets/screenshots/08_mobile_review_dark.png" alt="모바일 검토 다크" width="46%" /> |
+| **검사 이력 (SC-04)** | **환경별 UI 데모 뷰어 (기본 진입)** |
+| <img src="./docs/assets/screenshots/05_history_light.png" alt="검사 이력" /> | <img src="./docs/assets/screenshots/09_demo_viewer.png" alt="환경별 UI 데모 뷰어" /> |
 
 
 ---
@@ -65,7 +65,8 @@
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|
-| 기본 | `…/프로토타입_PCB_품질검사_웹MVP.html` | 스플래시 → 로그인 → 프리셋별 첫 화면 |
+| 기본 | `…/프로토타입_PCB_품질검사_웹MVP.html` | **환경별 UI 데모 뷰어** — 데스크톱 · 태블릿 · 스마트폰 · 나란히 보기, 권한(관리자/검사원) · 테마 · 시작 화면 선택 |
+| 앱 직접 진입 | `?app=1` | 뷰어 없이 스플래시 → 로그인 → 프리셋별 첫 화면 |
 | 해시 지정 | `#login` · `#dashboard` · `#inspect` · `#review` · `#history` · `#models` · `#settings` | 해당 화면으로 바로 진입 (스플래시 생략, 기본 관리자 권한) |
 | 다크 테마 | 해시에 `-dark` 추가 (예: `#review-dark`) 또는 `?theme=dark` | 다크 테마로 시작 |
 | 검사원 권한 | `?role=inspector` | AI 판단 근거 · 모델/PCB/사용자 편집이 잠긴 검사원 화면 |
@@ -81,6 +82,7 @@
 
 | 영역 | v2.0 변경 내용 (2026-11-20) |
 |---|---|
+| **환경별 데모 뷰어** | 시안 기본 화면을 데스크톱/태블릿/스마트폰 기기 프레임 뷰어로 유지 — 실제 웹은 별도 구현 예정 |
 | **구조 개편** | 담당자 피드백으로 12화면 → **6메뉴**(대시보드 · PCB 검사 · 검토 관리 · 검사 이력 · PCB·모델 관리 · 시스템 설정) |
 | **AI 연동 방식** | PatchCore **직접 구현 대신 외부 API 호출만**(`InferenceAdapter`), 자체 모델은 `Custom PatchCore (추후 지원)` |
 | **권한** | 검사원 / 관리자 분리 — Heatmap · Mask · Overlay(AI 판단 근거)는 **관리자 전용** |

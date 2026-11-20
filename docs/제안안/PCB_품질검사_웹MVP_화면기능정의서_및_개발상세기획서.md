@@ -34,7 +34,7 @@
 | 산출물 | 형식 | 용도 |
 |---|---|---|
 | **본 문서 (설계서)** | `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf` (`.md`) | 구현 계약서 — 화면·기능·DB·API·인수 기준 |
-| **웹 MVP 시안** | `프로토타입_PCB_품질검사_웹MVP.html` | 설계서와 1:1 대응하는 클릭 가능한 시안 (단일 HTML, 라이트/다크, 모바일 반응형) |
+| **웹 MVP 시안 (UI 데모)** | `프로토타입_PCB_품질검사_웹MVP.html` | 설계서와 1:1 대응하는 클릭 가능한 시안. **환경별 UI 데모 뷰어**(데스크톱·태블릿·스마트폰·나란히 보기)로 열리며, 실제 웹은 별도 구현 예정 |
 | **필수 산출물 ①** | 적용모델 선정 벤치마크 보고서 | 외부 API 후보 비교 근거 (자체 3종 모델 비교는 확장) |
 | **필수 산출물 ②** | 웹 기반 MVP 실행 패키지 (`Next.js` + `FastAPI` + `SQLite`) | 6메뉴 MVP |
 | **필수 산출물 ③** | 현장 실무자용 시연 매뉴얼 | 시연 시나리오 + 검토·이력 운영 방법 |
@@ -227,9 +227,9 @@
 | 뉴로클 · 비전 AI 엔지니어 | 관리자 | `SC-05` |
 | 카키스케치 · 시스템 관리자 | 관리자 | `SC-01` |
 
-URL 해시로 직접 진입할 수 있습니다: `#dashboard` · `#inspect` · `#review` · `#history` · `#models` · `#settings` · `#login` (끝에 `-dark` 추가 시 다크 테마, `?role=inspector` 로 검사원 권한).
+기본 진입은 **환경별 UI 데모 뷰어**입니다(기기 프레임 · 권한 · 테마 · 시작 화면 선택, `새 창으로 열기` 지원). 뷰어 없이 앱만 열려면 `?app=1` 또는 URL 해시를 사용합니다: `#dashboard` · `#inspect` · `#review` · `#history` · `#models` · `#settings` · `#login` (끝에 `-dark` 추가 시 다크 테마, `?role=inspector` 로 검사원 권한).
 
-<img src="../assets/screenshots/07_mobile_inspect.png" alt="모바일 PCB 검사" width="26%"> <img src="../assets/screenshots/08_mobile_review_dark.png" alt="모바일 검토 관리 (다크)" width="26%">
+<img src="../assets/screenshots/09_demo_viewer.png" alt="환경별 UI 데모 뷰어 (나란히 보기)" width="94%">
 
 ---
 
