@@ -78,5 +78,5 @@ tr { page-break-inside: avoid; }
 blockquote { margin: 8px 0; padding: 7px 11px; background: #fbf1e6; border-left: 4px solid #d49a5c; border-radius: 4px; color: #6a3f12; page-break-inside: avoid; }
 .fig { text-align: center; margin: 8px 0; page-break-inside: avoid; } .fig img { border: 1px solid #e4e7e4; border-radius: 6px; max-width: 94%; }
 `;
-writeFileSync(OUT, `<!DOCTYPE html>\n<html lang="ko"><head><meta charset="UTF-8"><title>PCB 외관검사 웹 MVP — 화면·기능 정의서 및 개발 상세 기획서 v2.0</title><style>${css}</style></head><body>\n${out.join('\n')}\n</body></html>\n`, 'utf8');
+writeFileSync(OUT, `<!DOCTYPE html>\n<html lang="ko"><head><meta charset="UTF-8"><title>PCB 외관검사 웹 MVP — 화면·기능 정의서 및 개발 상세 기획서 v2.2</title><style>${css}</style></head><body>\n${out.join('\n')}\n</body></html>\n`, 'utf8');
 console.log('written', OUT, out.length, 'blocks');

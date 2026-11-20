@@ -846,7 +846,7 @@ function viewDashboard() {
     ${roleStrip}
     <div class="kpi-grid">${kpi('전체 검사', st.total, '', 'all')}${kpi('정상 확정', st.normal, 'good', 'NORMAL')}${kpi('불량 확정', st.defect, 'bad', 'DEFECT')}${kpi('검토 대기', st.pending, 'warn', 'PENDING')}</div>
     <div class="split">
-      <div class="card"><div class="card-title">시간대별 검사 건수</div>${hourlyChart()}<div class="divider"></div><div class="card-title">불량 유형별 분포 <span class="sp"></span><button class="btn sm" onclick="go('stats')">통계 분석</button></div>${defectDist(statsData(7).byType)}</div>
+      <div class="card"><div class="card-title">시간대별 검사 건수</div>${hourlyChart()}<div class="divider"></div><div class="card-title">불량 유형별 분포 <span class="pill">최근 7일</span><span class="sp"></span><button class="btn sm" onclick="go('stats')">통계 분석</button></div>${defectDist(statsData(7).byType)}</div>
       <div class="card"><div class="card-title">검토 대기 <span class="pill orange">${st.pending}건</span><span class="sp"></span><button class="btn sm" onclick="go('review')">검토하기</button></div>
         ${pend.length ? pend.map(r => `<div class="ver-row"><div class="thumb" style="${thumbStyle(r)}"></div><div style="flex:1"><b>${r.id}</b><div class="small muted">${r.pcb} · 점수 ${r.score.toFixed(2)} · ${hhmm(r.at)}</div></div><button class="btn sm outline" onclick="openReview(${r.n})">판정</button></div>`).join('') : '<div class="empty">검토 대기 건이 없습니다.</div>'}
         <div class="divider"></div><div class="row between"><span class="muted">AI-검사원 판정 일치율</span><b style="font-size:20px">${st.match}%</b></div>
@@ -1170,7 +1170,11 @@ function donutChart(byType) {
   return `<svg viewBox="0 0 160 160" width="170" role="img" aria-label="불량 유형별 분포">${arcs}<text x="80" y="76" text-anchor="middle" font-size="11" fill="var(--text-3)">불량 건수</text><text x="80" y="98" text-anchor="middle" font-size="20" font-weight="800" fill="var(--text-1)">${total}</text></svg>`;
 }
 
-/** 불량 유형별 분포(도넛 + 범례). 통계 분석과 대시보드가 같은 모양을 공유한다. */
+/**
+ * 불량 유형별 분포(도넛 + 범례)를 생성한다. 통계 분석(SC-07)과 대시보드(SC-01)가 같은 마크업을 공유해 숫자·색이 어긋나지 않게 한다.
+ * @param {{k: string, c: string, n: number}[]} byType 유형명 · 색 · 건수 (statsData().byType)
+ * @returns {string} 도넛 SVG + 범례 HTML
+ */
 function defectDist(byType) {
   const tot = byType.reduce((a, t) => a + t.n, 0) || 1;
   return `<div class="donut-wrap">${donutChart(byType)}<div>${byType.map(t => `<div class="legend-row"><i style="background:${t.c}"></i>${t.k} <b>${t.n}</b> <span class="muted">${(t.n / tot * 100).toFixed(1)}%</span></div>`).join('')}</div></div>`;
@@ -1183,7 +1187,7 @@ function defectDist(byType) {
 function viewStats() {
   const days = U.statDays || 7, d = statsData(days), st = getStats();
   const rate = (d.badSum / d.sum * 100).toFixed(1), avgMs = Math.round(S.inspections.reduce((a, r) => a + r.ms, 0) / S.inspections.length);
-  const sorted = [...d.byType].sort((a, b) => b.n - a.n), tot = d.byType.reduce((a, t) => a + t.n, 0) || 1, top = sorted[0].n || 1;
+  const sorted = [...d.byType].sort((a, b) => b.n - a.n), top = sorted[0].n || 1;
   const kpi = (l, v, sub) => `<div class="kpi" style="cursor:default"><div class="l">${l}</div><div class="v">${v}</div>${sub ? `<div class="small muted" style="margin-top:4px">${sub}</div>` : ''}</div>`;
   return `<div class="row between"><div><h1 class="page-title">통계 분석</h1><p class="page-sub">기간별 검사 추이 · 불량 유형 분포 · 품질 지표 (시연용 합성 이력 포함)</p></div>
       <div class="seg-row"><button class="btn sm ${days === 7 ? 'primary' : 'outline'}" onclick="setStatDays(7)">7일</button><button class="btn sm ${days === 14 ? 'primary' : 'outline'}" onclick="setStatDays(14)">14일</button><button class="btn sm outline" onclick="exportStatsCsv()">${ic('download')}통계 CSV</button></div></div>
