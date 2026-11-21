@@ -58,7 +58,7 @@
 | **통계 분석 (SC-07)** | **데이터 관리 (SC-08)** |
 | <img src="./docs/assets/screenshots/10_stats_light.png" alt="통계 분석" /> | <img src="./docs/assets/screenshots/11_data_light.png" alt="데이터 관리" /> |
 
-> **샘플 이미지 출처**: 데모의 PCB 사진은 공개 데이터셋 **VisA PCB1**(CC BY 4.0, Zou et al., ECCV 2022)과 **DeepPCB**(연구용, Tang et al.)입니다. 의심 영역 박스는 두 데이터셋의 정답 위치로 표시한 시연 값이며 실제 AI 결과가 아닙니다. DeepPCB는 연구용으로만 쓸 수 있습니다. 자세한 내용은 [`docs/assets/samples/README.md`](./docs/assets/samples/README.md)를 보세요.
+> **샘플 이미지 출처**: 데모의 PCB 사진은 공개 데이터셋입니다 — 정상 기판은 **PCB-DSLR**(TU Wien, CC BY 4.0) · **Roboflow `pcb_component_detection_2`**(CC BY 4.0) · **PKU-Market-PCB 원본 기판**, 불량 시연은 **PKU-Market-PCB**(베이징대, 실제 기판 사진에 불량을 **합성**한 데이터셋). 의심 영역 박스는 PKU 정답 위치로 표시한 시연 값이며 실제 AI 결과가 아닙니다. **PKU-Market-PCB는 라이선스가 확인되지 않아 공개 배포 전 확인이 필요합니다.** 출처·라이선스는 [`docs/assets/demo_images/SOURCES.md`](./docs/assets/demo_images/SOURCES.md), 원본 데이터셋 목록은 [`docs/assets/samples/README.md`](./docs/assets/samples/README.md)를 보세요.
 
 
 ---
@@ -213,7 +213,7 @@ flowchart LR
 | `SC-04` | 검사 이력 | 결과 조회 · 검색 · 이미지 및 CSV 다운로드 |
 | `SC-05` | PCB·모델 관리 | PCB 종류 등록 · 모델 연결 · 모델 버전/임계값 관리 |
 | `SC-06` | 시스템 설정 | 카메라 · 저장소 · 사용자 관리 |
-| `SC-07` | 통계 분석 | 기간별 검사 추이 · 불량 유형 분포 · TOP 5 · 통계 CSV (시안은 시연용 합성 값) |
+| `SC-07` | 통계 분석 | 기간별 검사 추이 · 불량 유형 분포 · TOP 5 · 통계 CSV (유형 분포는 실제 이력 집계, 과거 일별 추이만 시연용 합성) |
 | `SC-08` | 데이터 관리 | 데이터 현황 · PCB 종류별 데이터뱅크 업로드(관리자) · CSV 가져오기(컬럼 매핑 시연) · 내보내기 · 만료 이미지 정리(관리자) |
 
 사이드바 좌측 하단에는 **시스템 상태**(AI 모델 · 데이터베이스 · 저장소 · 서버)와 **계정 프로필 · 로그아웃** 블록이 있습니다.

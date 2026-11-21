@@ -1,0 +1,7 @@
+# 대용량 공개 데이터셋은 저장소에 올리지 않는다(GitHub 파일 100MB 제한 · 저장소 용량). 출처 문서(SOURCE.md · README.md)와 라이선스 파일만 추적한다.
+*
+!*/
+!.gitignore
+!README.md
+!*/SOURCE.md
+!*/LICENSE*
