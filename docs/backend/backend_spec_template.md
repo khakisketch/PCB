@@ -3,10 +3,12 @@
 
 * **서비스명:** **CircuitEye (써킷아이)** — PCB 외관검사 웹 MVP의 서버(백엔드)
 * **버전:** **1.0** · 2026-11-21 (웹 MVP 시안 설계서 v2.2의 `FN-24` 서버 저장소 파일 관리자와 시스템 설정을 **실제 서버 API로 전환**하고, 서버 전체를 설계)
-* **구성 범위:** 서버 기능 `BE-01` ~ `BE-22` · REST API {{N:apis}}(시안 설계서 21 + 신규 10) · DB 테이블 {{N:tables}}(기존 7 + 신규 4) · 보안 규칙 {{N:security}} · 경로 테스트 벡터 {{N:pathtests}}
+* **구성 범위:** 서버 기능 `BE-01` ~ `BE-23` · REST API {{N:apis}}(시안 설계서 21 + 신규 13) · DB 테이블 {{N:tables}}(기존 7 + 신규 5) · 보안 규칙 {{N:security}} · 경로 테스트 벡터 {{N:pathtests}}
 * **기준 문서:** `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.2), 웹 MVP 시안 `demo.html`(서버 저장소 파일 관리자 `FN-24`), 문서 형식은 「VoteLab AI 민원 상세 기획안」(화면·기능 정의 + 개발 상세 설계 구조)을 참고
 * **수행 팀:** **KHAKISKETCH (카키스케치 — 송재찬 · 정희태 · 연승현)**
 * **자료 구분:** 설계 문서입니다. 아래의 **기간 · 성능 수치 · 임계값은 설계 목표(제안값)** 이며 측정 결과가 아닙니다. 참조 코드는 서버 환경에서 테스트하기 전의 **참조 구현**입니다.
+* **시연 환경:** 실제 시연은 **PostgreSQL**을 사용합니다. 일괄 검사의 **PatchCore API 동시 호출 수는 기본 100건**입니다.
+* **한도 정책:** 파일 크기·일괄 장수·시간 제한·페이지·스캔 같은 모든 한도는 **넉넉하게 잡은 기본값**이며, 서버를 보호하는 최후의 안전망으로만 둡니다. 전부 환경변수·설정으로 조정할 수 있고, 실제 사용량을 측정한 뒤 조입니다. (예외: 경로 길이 200자는 OS 한계 때문에 유지)
 
 ---
 
@@ -49,7 +51,7 @@
 5. **AI 최초 판정 불변:** `anomaly_score` · `ai_judgment` · `threshold_used` · `model_version_id`는 생성 후 바꾸지 않는다(DB 트리거로도 차단).
 6. **불완전 검사는 정상이 아님:** 외부 API 실패·타임아웃은 저장하지 않고, 어떤 경우에도 `NORMAL`로 만들지 않는다.
 7. **외부 의존 격리:** 외부 API 호출은 `InferenceAdapter` 한 곳에서만 하고, 장애 시에도 조회·검토·설정은 동작한다.
-8. **무거운 일은 비동기로:** 일괄 검사·썸네일·정리는 요청 스레드를 막지 않고, 상한(페이지·스캔·동시 호출)으로 서버를 보호한다.
+8. **무거운 일은 비동기로:** 일괄 검사·썸네일·정리는 요청 스레드를 막지 않고, 상한(페이지·스캔·PatchCore API 동시 호출 수)으로 서버를 보호한다.
 9. **재현 가능한 운영:** 설정은 환경변수·DB, 변경은 마이그레이션, 모든 중요한 행위는 감사 로그로 남긴다.
 
 ## 3. 용어
@@ -83,14 +85,14 @@
 ### 논리 구성
 
 ```
-[웹 콘솔 Next.js] --HTTPS--> [리버스 프록시 nginx(Linux) / IIS·Caddy(Windows)]
+[웹 콘솔 Next.js] --HTTP--> [리버스 프록시 nginx(Linux) / IIS·Caddy(Windows)]
                                     |
                             [FastAPI 서버 (uvicorn)]
         +---------------+-----------+------------+----------------+
         |               |           |            |                |
    [인증·RBAC]   [저장소 서비스]  [검사 서비스]  [잡 워커]     [배치 스케줄러]
         |          (경로 검증·       |         (일괄 검사,    (보관 정리·백업)
-        |           목록·썸네일)     |          동시 3건)
+        |           목록·썸네일)     |          PatchCore API 동시 100건)
         |               |           v            |
         |               |   [InferenceAdapter] --HTTPS--> [외부 PatchCore API]
         v               v
@@ -104,8 +106,8 @@
 | 웹 서버 | `Python 3.11+` · `FastAPI` · `uvicorn` | Linux는 `gunicorn -k uvicorn.workers.UvicornWorker`, Windows는 단일 `uvicorn` 서비스 |
 | 데이터 접근 | `SQLAlchemy 2.x` · `Alembic` · `Pydantic v2` | 개발 `SQLite`, 운영 `PostgreSQL 15+` — DDL 호환 유지 |
 | 파일 처리 | `pathlib` · `os.scandir` · `anyio.to_thread` · `Pillow` | 블로킹 파일 작업은 스레드 풀에서 실행 |
-| 외부 호출 | `httpx` (async) | 타임아웃 10초 · 5xx 1회 재시도 |
-| 인증 | `argon2-cffi` · `PyJWT` | 액세스 토큰 15분 + 리프레시 쿠키 |
+| 외부 호출 | `httpx` (async) | 타임아웃 60초 · 5xx 2회 재시도 |
+| 인증 | `argon2-cffi` · 서버 세션(DB) | 토큰 없이 **세션 쿠키 2시간** |
 | 백그라운드 | 프로세스 내 워커 + DB 기반 잡 테이블(후속: `arq`/`RQ`) | MVP는 단일 서버 전제 |
 | 관측성 | JSON 로그 · `/healthz` · `/readyz` · Prometheus 호환 `/metrics` | 요청 ID로 추적 |
 | 테스트 | `pytest` · `httpx.AsyncClient` · 경로 테스트 벡터 표 | Linux·Windows CI 매트릭스 |
@@ -139,18 +141,59 @@ server/
 | 항목 | Linux 서버 | Windows 서버 |
 |---|---|---|
 | 실행 | `systemd` 서비스 + `gunicorn`(워커 2~4) 또는 Docker | `NSSM` 등으로 Windows 서비스 등록 + `uvicorn`(단일 프로세스) |
-| 프록시·HTTPS | `nginx` + Let's Encrypt, `client_max_body_size` 설정 | `IIS`(ARR) 또는 `Caddy` |
+| 프록시(HTTP) | `nginx`(80번 포트). 업로드 크기·시간 제한은 아래 "프록시·업로드·시간 제한 설정". HTTPS는 후속 | `IIS`(ARR) 또는 `Caddy`. 요청 크기·시간 제한은 아래 설정 |
 | 저장소 루트 | `/srv/circuiteye/storage` (전용 계정 `circuiteye`, 권한 750) | `D:\circuiteye\storage` 또는 `\\NAS\공유` (서비스 계정에 읽기·쓰기 권한) |
 | DB | `PostgreSQL`(운영) 또는 `SQLite`(소규모, `data/app.db`) | 동일 (`PostgreSQL` Windows 설치판 또는 `SQLite`) |
 | 파일 잠금·삭제 | 열려 있는 파일도 삭제 가능(링크 해제) | 열려 있는 파일은 삭제 실패 → 정리 배치가 재시도 후 다음 실행으로 이월 |
 | 백업 | `pg_dump` / `sqlite3 .backup` + `rsync` | `pg_dump` / `.backup` + `robocopy /MIR` |
 | 줄바꿈·경로 | 로그·CSV는 UTF-8, 경로는 `/` 내부 표현 | 동일(표시만 `\`) |
 
+### 프록시·업로드·시간 제한 설정 (HTTP 기준, 최대한 느슨하게)
+
+원칙: **프록시는 크기·시간을 막지 않고, 실제 상한(이미지 100MB · 뱅크 파일 20GB · 장수)은 서버 앱이 강제**합니다. 큰 파일은 64MB 조각으로 나눠 보내므로(청크 업로드) 한 요청이 작고, 프록시·IIS의 요청 크기 한계(IIS는 최대 약 4GB)와 무관합니다.
+
+| 항목 | 값 | 이유 |
+|---|---|---|
+| `client_max_body_size` | `0` (검사 끔) | 업로드가 프록시에서 413으로 끊기지 않게 함. 100MB·20GB 상한은 앱이 스트리밍 중 바이트를 세어 초과 시 중단 |
+| `proxy_request_buffering` | `off` | 업로드를 프록시 임시 디스크에 한 번 더 쌓지 않고 바로 전달(디스크·시간 절약) |
+| `proxy_buffering` | `off` | 진행률 SSE와 큰 다운로드를 즉시 전달 |
+| `client_body_timeout` · `send_timeout` | `3600s` | 느린 회선의 대용량 전송 허용 |
+| `proxy_send_timeout` · `proxy_read_timeout` | `3600s` | 오래 걸리는 응답(CSV·일괄 검사 SSE) 유지 |
+| `proxy_connect_timeout` | `60s` | 앱 연결 대기 |
+| `keepalive_timeout` | `300s` | 연결 재사용 |
+| gunicorn | `--timeout 3600 --graceful-timeout 120 --keep-alive 75` | 워커가 긴 업로드 중 강제 종료되지 않게 함 |
+| uvicorn(Windows) | `--timeout-keep-alive 75` | 단일 프로세스 서비스 |
+| IIS/ARR(Windows) | `maxAllowedContentLength=4294967295`, ARR 시간 제한 `3600`초 | IIS 최대치. 조각(≤256MB) 단위라 문제없음 |
+
+```
+# /etc/nginx/conf.d/circuiteye.conf (HTTP, 80번 포트)
+server {
+  listen 80;
+  server_name _;                      # 시연: 서버 IP 또는 내부 이름
+  client_max_body_size 0;             # 크기 검사는 앱이 한다
+  client_body_timeout 3600s;  client_header_timeout 120s;  send_timeout 3600s;
+  keepalive_timeout 300s;
+  proxy_request_buffering off;  proxy_buffering off;
+  proxy_connect_timeout 60s;  proxy_send_timeout 3600s;  proxy_read_timeout 3600s;
+  location /api/ {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Connection "";
+  }
+  location / { proxy_pass http://127.0.0.1:3000; }   # 웹 콘솔(Next.js)
+}
+```
+
+웹 콘솔과 API를 **같은 주소**로 두는 위 구성이 기본입니다(같은 출처라 CORS 불필요). 업로드 전에는 저장소 여유 용량이 파일 크기의 1.1배 이상인지 확인합니다.
+
 ---
 
 # PART 02. 서버 기능 정의
 
-## 1. 기능 목록 (`BE-01` ~ `BE-22`)
+## 1. 기능 목록 (`BE-01` ~ `BE-23`)
 
 {{T:funcs}}
 
@@ -170,7 +213,7 @@ server/
 | 대상 | 상태 흐름 | 규칙 |
 |---|---|---|
 | 잡 `jobs.status` | `QUEUED` → `RUNNING` → `DONE` / `FAILED` / `CANCELED` | 건별 실패가 있어도 잡은 `DONE`(실패 수 표시). 외부 API가 계속 불가하면 `FAILED` |
-| 건 `job_items.status` | `PENDING` → `RUNNING` → `DONE` / `FAILED` | `INFERENCE_UNAVAILABLE`은 최대 2회 재시도. 서버 재시작 시 `RUNNING`은 `PENDING`으로 되돌려 재개 |
+| 건 `job_items.status` | `PENDING` → `RUNNING` → `DONE` / `FAILED` | `INFERENCE_UNAVAILABLE`은 최대 3회 재시도. 서버 재시작 시 `RUNNING`은 `PENDING`으로 되돌려 재개 |
 | 멱등 | `(job_id, seq)` UNIQUE | 같은 건을 두 번 저장하지 않는다(재개 시 `inspection_id`가 있으면 건너뜀) |
 | 재요청 | 실패한 경로만 새 잡으로 다시 요청 | 같은 경로를 다시 검사하는 것은 허용(재검사) |
 
@@ -198,12 +241,12 @@ server/
 | 저장소 밖 · `..` · 없는 폴더 거부 | `PATH_TRAVERSAL` · `PATH_OUTSIDE_ROOT` · `PATH_NOT_FOUND` |
 | 이미지가 아닌 파일 흐리게 | 응답의 `is_image`로 표시 결정 |
 | 목록/격자 보기 · 썸네일 | `GET /api/storage/thumb` (160/320px, 캐시) |
-| 이미 담긴 경로 제외 · 50장 상한 | 화면이 처리하고, 서버도 일괄 검사에서 상한(`MAX_BATCH`)과 중복 경로 제거를 재검증 |
+| 이미 담긴 경로 제외 · 50장 상한 | 화면이 처리하고, 서버도 일괄 검사에서 상한(`MAX_BATCH`, 기본 500)과 중복 경로 제거를 재검증 |
 | 서버 OS 표기 | `GET /api/storage/info`가 OS·표시 경로를 제공 (표시 경로는 관리자에게만) |
 
 ## 2. 경로 규칙과 정규화 순서
 
-1. 입력 문자열의 **널 문자·길이**(200자 상한) 검사 → `PATH_INVALID`.
+1. 입력 문자열의 **널 문자·길이**(200자 상한 — OS 경로 길이 한계 때문에 늘리지 않음) 검사 → `PATH_INVALID`.
 2. **유니코드 NFC 정규화**(macOS 유래 NFD 파일명 대응).
 3. `\`를 `/`로 바꾸고 `/`로 분해, 빈 조각과 `.` 제거.
 4. 각 조각 검사: `..` → `PATH_TRAVERSAL` / Windows 금지 문자(`< > : " | ? *`)·제어 문자·예약어(`CON` `PRN` `AUX` `NUL` `COM1~9` `LPT1~9`, 확장자 포함)·끝 점·끝 공백 → `PATH_INVALID` (**Linux에서도 동일 적용**).
@@ -218,10 +261,10 @@ server/
 | 항목 | 내용 |
 |---|---|
 | 권한 | 로그인한 모든 사용자 (`inspector` · `admin`) |
-| 쿼리 | `path`(기본 `/`) · `cursor`(이전 응답의 `next_cursor`) · `limit`(1~500, 기본 200) · `q`(이름 검색, 대소문자 무시, ≤100자) · `images_only`(기본 false) · `count_images`(기본 false: 폴더별 하위 이미지 수 계산, 깊이 3·5,000개 상한·30초 캐시) |
+| 쿼리 | `path`(기본 `/`) · `cursor`(이전 응답의 `next_cursor`) · `limit`(1~1000, 기본 200) · `q`(이름 검색, 대소문자 무시, ≤200자) · `images_only`(기본 false) · `count_images`(기본 false: 폴더별 하위 이미지 수 계산, 깊이 5·50,000개 상한·60초 캐시) |
 | 정렬 | 폴더 먼저, 이름(대소문자 무시) 오름차순. 커서는 마지막 항목의 정렬 키(키셋 방식 — 중간에 파일이 추가돼도 중복·누락이 적음) |
 | 제외 | 이름이 `.`으로 시작하는 숨김 항목 · 심볼릭 링크 · 이식성 없는 이름(`skipped`로 개수만 알림) |
-| 상한 | 폴더 한 곳의 스캔 20,000개 초과 시 `truncated: true` (이름 검색으로 좁히도록 안내) |
+| 상한 | 폴더 한 곳의 스캔 100,000개 초과 시 `truncated: true` (이름 검색으로 좁히도록 안내) |
 | 감사 | `PATH_TRAVERSAL` · `PATH_OUTSIDE_ROOT` 거부는 감사 로그에 기록 |
 
 **응답 예시 (200)**
@@ -262,7 +305,7 @@ from pathlib import Path
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 WIN_BAD = set('<>:"|?*')
 WIN_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
-MAX_REL_LEN, MAX_SCAN = 200, 20_000
+MAX_REL_LEN, MAX_SCAN = 200, 100_000
 
 
 class StorageError(Exception):
@@ -363,7 +406,7 @@ router = APIRouter()
 
 @router.get("/api/storage/list")
 async def storage_list(request: Request, path: str = "/", cursor: str | None = None,
-                       limit: int = Query(200, ge=1, le=500), q: str | None = Query(None, max_length=100),
+                       limit: int = Query(200, ge=1, le=1000), q: str | None = Query(None, max_length=200),
                        images_only: bool = False, user=Depends(current_user)):
     try:
         rel = parse_rel(path)
@@ -388,7 +431,7 @@ async def storage_list(request: Request, path: str = "/", cursor: str | None = N
 | 절대 경로 형태 | `/srv/…` | `D:\…` · `\\서버\공유` | API는 절대 경로를 받지 않음(상대 경로만). 루트 설정(`storage_root`)만 OS 규칙으로 검증 |
 | 금지 이름 | 거의 없음 | `< > : " ? *` · 세로선 문자 · 예약어 · 끝 점/공백 | **양 OS 동일하게 거부**해 이식성 확보 |
 | 심볼릭 링크 | 일반적 | 관리자 권한·정션 | `resolve()`로 탈출 검사 + 목록에서 링크 제외 |
-| 경로 길이 | 4096(PATH_MAX) | 260(기본, 긴 경로 설정 시 확장) | 앱에서 200자로 제한 |
+| 경로 길이 | 4096(PATH_MAX) | 260(기본, 긴 경로 설정 시 확장) | 앱에서 200자로 제한(OS 한계 때문에 늘리지 않는 유일한 한도) |
 | 열린 파일 삭제 | 가능 | 실패 가능 | 정리 배치가 실패 시 다음 실행으로 이월 |
 | 권한 | 사용자·그룹·모드 | ACL | 서비스 계정에 루트 읽기·쓰기만 부여(최소 권한) |
 | 파일명 인코딩 | UTF-8 바이트 | UTF-16 | NFC 정규화로 통일, 깨진 이름은 `skipped` |
@@ -397,10 +440,10 @@ async def storage_list(request: Request, path: str = "/", cursor: str | None = N
 
 ## 6. 연계 API
 
-* **`GET /api/storage/info`** — `{os, root_display, writable, free_bytes, total_bytes, retention_days}`. `root_display`(절대 경로)는 관리자에게만 포함하고 검사원에게는 생략합니다. 화면은 이 값으로 경로 입력칸·`서버 OS` 표시를 그립니다.
+* **`GET /api/storage/info`** — `{os, root_display, writable, free_bytes, total_bytes, free_level, retention_days}`. `free_level`은 여유 비율이 10% 초과면 `ok`, 10% 이하면 `caution`(주의), 5% 이하면 `warning`(경고)입니다. `root_display`(절대 경로)는 관리자에게만 포함하고 검사원에게는 생략합니다. 화면은 이 값으로 경로 입력칸·`서버 OS` 표시를 그립니다.
 * **`GET /api/storage/thumb?path=&w=160|320`** — 원본의 매직 바이트와 디코딩을 확인하고 `WebP`로 축소해 `STORAGE_ROOT/.cache/thumbs/{sha1(rel+mtime+w)}.webp`에 캐시, `ETag`·`Cache-Control: private, max-age=3600`을 붙입니다. 캐시 폴더는 목록에서 숨김(점으로 시작)입니다.
-* **`POST /api/inspections`** — JSON `{pcb_id, storage_path}`를 받으면 서버가 `to_abs()`로 파일을 열어 검사합니다(브라우저로 재업로드 없음). 파일은 허용 확장자·크기(20MB)·매직 바이트 검사를 통과해야 합니다. `inspections.source`는 `STORAGE`, `image_path`는 상대 경로입니다.
-* **`POST /api/inspections/batch`** — `{pcb_id, paths[≤50]}` → 중복 경로 제거·검증 후 `202 {job_id}`. 진행은 `GET /api/jobs/{id}`(주기 조회) 또는 SSE로 받습니다.
+* **`POST /api/inspections`** — JSON `{pcb_id, storage_path}`를 받으면 서버가 `to_abs()`로 파일을 열어 검사합니다(브라우저로 재업로드 없음). 파일은 허용 확장자·크기(100MB)·매직 바이트 검사를 통과해야 합니다. `inspections.source`는 `STORAGE`, `image_path`는 상대 경로입니다.
+* **`POST /api/inspections/batch`** — `{pcb_id, paths[≤500]}` → 중복 경로 제거·검증 후 `202 {job_id}`. 진행은 `GET /api/jobs/{id}`(주기 조회) 또는 SSE로 받습니다.
 * **설정 저장(`PUT /api/settings`)** — `storage_root` 변경 시 OS 규칙 검증, **존재·폴더·쓰기 가능 여부** 확인(임시 파일 생성 후 삭제), 실패하면 `422 SETTING_INVALID`. 변경은 새 검사부터 적용되며 기존 레코드의 상대 경로는 유지되므로, 루트를 옮길 때는 폴더 내용도 함께 옮겨야 한다는 안내를 응답과 감사 로그에 남깁니다.
 
 ## 7. 보안 규칙
@@ -417,12 +460,37 @@ async def storage_list(request: Request, path: str = "/", cursor: str | None = N
 
 | 항목 | 설계 목표 | 수단 |
 |---|---|---|
-| 폴더 목록(200건) | p95 300ms 이하 | `os.scandir`(항목당 stat 한 번), 페이지·상한, 스레드 풀 |
-| 2만 개 폴더 첫 응답 | 2초 이하(상한에서 `truncated`) | 스캔 상한, 이름 검색으로 좁히기 |
-| 썸네일(캐시 적중) | p95 100ms 이하 | 해시 키 파일 캐시 + ETag |
-| 썸네일(최초 생성) | 300ms 이하/장 | Pillow `draft` 모드로 JPEG 축소 디코딩 |
-| 일괄 검사 50장 | 모의 어댑터 60초 이하, 실제 API는 어댑터 응답 시간 × 50 ÷ 3 | 동시 호출 3건, 건별 저장 |
-| 이미지 개수 계산 | 폴더당 100ms 이하(상한 도달 시 `count_capped`) | 깊이 3 · 5,000개 상한 · 30초 캐시, 기본 꺼짐 |
+| 폴더 목록(200건) | p95 1초 이하 | `os.scandir`(항목당 stat 한 번), 페이지·상한, 스레드 풀 |
+| 10만 개 폴더 첫 응답 | 10초 이하(상한에서 `truncated`) | 스캔 상한, 이름 검색으로 좁히기 |
+| 썸네일(캐시 적중) | p95 300ms 이하 | 해시 키 파일 캐시 + ETag |
+| 썸네일(최초 생성) | 1초 이하/장 | Pillow `draft` 모드로 JPEG 축소 디코딩 |
+| 일괄 검사 50장 | 모의 어댑터 3분 이하, 실제 API는 어댑터 응답 시간 × ⌈50 ÷ 100⌉(50장이 한 번에 처리됨) | PatchCore API 동시 호출 100건, 건별 저장 |
+| 이미지 개수 계산 | 폴더당 1초 이하(상한 도달 시 `count_capped`) | 깊이 5 · 50,000개 상한 · 60초 캐시, 기본 꺼짐 |
+
+### 용어 풀이 — p50 · p95 · p99
+
+이 세 값은 **응답 시간을 재서 합격 여부를 가르는 기준**입니다. `p`는 퍼센타일(백분위수, percentile)의 첫 글자이고, 뒤의 숫자는 "빠른 순서로 줄 세웠을 때 몇 % 지점의 값인가"입니다.
+
+**비유:** 손님 100명이 주문하고 음식을 받기까지 걸린 시간을 빠른 순서로 줄 세웁니다. 50번째 손님의 시간이 p50, 95번째가 p95, 99번째가 p99입니다.
+
+| 값 | 읽는 법 | 의미 | 이 문서에서의 쓰임 |
+|---|---|---|---|
+| p50 | 중앙값 | 요청의 절반이 이 시간 안에 끝남. 보통 요청의 속도 | 설명용(목표로 쓰지 않음) |
+| p95 | 95번째 백분위수 | 100건 중 95건이 이 시간 안에 끝남. 가장 느린 5%는 제외 | **목표값으로 사용** — 폴더 목록 p95 1초 이하, 썸네일(캐시 적중) p95 300ms 이하, 인수 기준 AC-09 |
+| p99 | 99번째 백분위수 | 100건 중 99건이 이 시간 안에 끝남. 거의 최악의 경우까지 포함 | 설명용(목표로 쓰지 않음). 더 엄격한 기준이 필요할 때 후속으로 사용 |
+
+**왜 평균이 아니라 p값을 쓰나:** 99명이 1분 만에 받고 1명이 1시간을 기다리면 평균은 약 1분 36초라 괜찮아 보이지만, 그 한 명은 크게 불편합니다. 평균은 이런 느린 요청을 숨기고, p95·p99는 느린 쪽 사용자까지 포함해 "대부분의 사용자가 실제로 겪는 속도"를 보여 줍니다. p50은 너무 느슨하고 p99는 가끔 생기는 한 건 때문에 계속 불합격할 수 있어서, 가장 흔히 쓰는 p95를 목표로 골랐습니다.
+
+**p값은 한도가 아닙니다:**
+* 환경변수(`.env`)나 서버 설정 값이 **아니며**, 서버 코드가 이 값을 읽어 동작하지도 않습니다.
+* 요청을 막거나 속도를 제한하지 않습니다. "이 정도 속도면 쾌적하다"는 **성능 목표**일 뿐입니다.
+* 쓰임은 하나입니다. 서버를 만든 뒤 부하 시험으로 실제 응답 시간을 재서 **목표를 달성했는지 판정**하는 합격 기준선입니다. 못 미치면 서버를 개선합니다.
+
+**예 — 이 문서의 두 목표가 가리키는 것:**
+* *폴더 목록 p95 1초 이하:* 파일 관리자 팝업에서 폴더를 100번 열면 95번은 1초 안에 목록이 뜬다.
+* *썸네일(캐시 적중) p95 300ms 이하:* 한 번 만들어 저장해 둔 미리보기 그림을 다시 요청하면 100번 중 95번은 0.3초 안에 도착한다. 원본 회로 사진이 아니라 팝업 안의 작은 미리보기 그림의 속도이며, 속도를 제한하는 값이 아니다.
+
+> 위 수치는 모두 **넉넉하게 잡은 설계 목표(제안값)** 입니다. 측정 조건(서버 사양·동시 접속 수·저장소 종류)은 협의 후 확정하고, 측정 뒤에 조입니다.
 
 ---
 
@@ -477,10 +545,10 @@ CREATE TABLE audit_logs (
   actor_id INTEGER REFERENCES users(id), action TEXT NOT NULL, target TEXT,
   detail TEXT, ip TEXT, request_id TEXT
 );
-CREATE TABLE refresh_tokens (
+CREATE TABLE sessions (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
-  token_hash TEXT NOT NULL UNIQUE, expires_at TIMESTAMP NOT NULL, revoked_at TIMESTAMP,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, user_agent TEXT
+  session_hash TEXT NOT NULL UNIQUE, expires_at TIMESTAMP NOT NULL, revoked_at TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, ip TEXT, user_agent TEXT
 );
 CREATE INDEX idx_job_items_job ON job_items(job_id, status);
 CREATE INDEX idx_audit_at ON audit_logs(at DESC);
@@ -493,11 +561,33 @@ BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_FIELD'); END;
 
 ### 경로 저장 규칙
 
-`inspections.image_path` · `pcb_banks.storage_path` · `job_items.storage_path`는 모두 **저장소 루트 기준 상대 경로(`/`)** 입니다. 서버를 옮기면 `settings.storage_root`(또는 `STORAGE_ROOT`)만 바꾸고 저장소 폴더를 통째로 이동하면 됩니다. 업로드 이미지는 `/uploads/{YYYY}/{MM}/{sha256 앞 2자}/{sha256}.{ext}` 형태로 저장해 파일명 충돌·한글·금지 문자 문제를 피하고 중복을 줄입니다.
+`inspections.image_path` · `pcb_banks.storage_path` · `job_items.storage_path`는 모두 **저장소 루트 기준 상대 경로(`/`)** 입니다. 서버를 옮기면 `settings.storage_root`(또는 `STORAGE_ROOT`)만 바꾸고 저장소 폴더를 통째로 이동하면 됩니다. 업로드 파일은 **원래 이름을 유지**해 `/uploads/{YYYY}/{MM}/{이름}`(검사 이미지) 또는 `/banks/{pcb_id}/{이름}`(데이터뱅크)에 저장하고, 같은 이름은 아래 규칙으로 처리합니다. 내용이 같은 파일은 SHA-256으로 감지해 알려 주기만 하고 저장은 허용합니다.
+
+### 업로드 이름 충돌 규칙 (덮어쓰기 · 이름 바꿔 저장)
+
+| 단계 | 설계 |
+|---|---|
+| 이름 정리 | 경로 조각 제거, 유니코드 NFC, Windows 금지 문자는 `_`로 바꿈, 끝 점·공백 제거, 이름 200자 이내(확장자 보존) |
+| 충돌 판정 | 같은 폴더에서 이름이 같으면 충돌. 대소문자는 구분하지 않고 비교(Linux·Windows 동작 통일) |
+| 1. 확인 | 요청에 `on_conflict`가 없으면 충돌 시 **아무것도 저장하지 않고** `409 NAME_CONFLICT` + `conflicts[{name, suggested_name}]`을 돌려줌 |
+| 2. 질문 | 화면이 "덮어쓰기 / 이름 바꿔 저장" 선택창을 띄움(여러 파일이면 한 번에 묻고 선택을 충돌 파일 전체에 적용) |
+| 3. 재요청 | 같은 요청을 `on_conflict=overwrite` 또는 `rename`으로 다시 보냄 |
+| 이름 바꾸기 | `사진.jpg` → `사진 (1).jpg` → `사진 (2).jpg` … 확장자 앞에 번호를 붙임(확장자가 없으면 `메모 (1)`). 이미 `(숫자)`로 끝나면 그 부분을 뺀 이름 기준으로 **비어 있는 가장 작은 번호**를 사용. 같은 요청 안의 같은 이름끼리도 순서대로 번호 |
+| 번호 경쟁 방지 | 파일은 `open(경로, "xb")`(이미 있으면 실패)로 **원자적으로 생성**하고, 동시 업로드로 같은 번호를 잡으면 다음 번호로 재시도 |
+| 덮어쓰기 | 임시 파일에 다 쓴 뒤 `os.replace`로 교체(중간에 실패해도 기존 파일 유지). 그 파일을 쓰는 검사 이력이 있으면 `409 FILE_IN_USE`(이력 이미지 보호) — 이름 바꿔 저장만 허용 |
+| 기록 | 응답 `saved[{name, final_name, renamed, size, sha256}]`, 덮어쓰기·이름 바꾸기는 감사 로그에 남김 |
+
+### 큰 파일 청크 업로드 (데이터뱅크 20GB)
+
+1. `POST /api/uploads` — 파일 이름·크기·(선택) SHA-256을 보내 업로드를 시작합니다. 이때 이름 충돌 확인과 여유 용량 확인(`507`)을 먼저 하고, `upload_id`와 조각 크기(기본 64MB)를 받습니다.
+2. `PUT /api/uploads/{id}` — `Content-Range`와 함께 조각을 차례로 보냅니다. 조각은 `STORAGE_ROOT/.cache/uploads/{id}.part`(점으로 시작해 목록에서 숨김)에 이어 씁니다. 위치가 어긋나면 `409 OFFSET_MISMATCH`와 서버가 받은 `offset`을 돌려주므로, 연결이 끊겨도 그 위치부터 **이어받기**합니다(30일간 유효).
+3. `POST /api/uploads/{id}/complete` — 크기와 SHA-256을 검증(`422 CHECKSUM_MISMATCH`)하고, 최종 폴더에서 위 이름 충돌 규칙을 적용한 뒤 이동합니다.
+
+완료되지 않은 임시 파일은 정리 배치가 30일 뒤 삭제합니다. 작은 이미지(100MB 이하)는 `multipart`로 한 번에 보내도 됩니다.
 
 ## 3. REST API 전체 목록 ({{N:apis}}개)
 
-시안 설계서의 API #1~#21에 백엔드 운영에 필요한 신규 10개(#22~#31)를 더했습니다.
+시안 설계서의 API #1~#21에 백엔드 운영에 필요한 신규 13개(#22~#34)를 더했습니다.
 
 {{T:apis}}
 
@@ -506,13 +596,13 @@ BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_FIELD'); END;
 | 항목 | 규약 |
 |---|---|
 | 형식 | JSON(UTF-8) · 시각은 UTC ISO 8601 · 파일 업로드는 `multipart/form-data` · CSV는 UTF-8 BOM |
-| 인증 | `Authorization: Bearer <access_token>`, 갱신은 리프레시 쿠키 |
+| 인증 | 로그인 때 받은 **세션 쿠키**를 브라우저가 자동으로 보냄. 웹과 API를 같은 주소로 두면(nginx가 `/api`를 전달) CORS 설정이 필요 없고 `fetch` 기본값으로 충분함. 주소가 다르면(포트만 달라도) `credentials: include`와 `CORS_ORIGINS` 지정이 필요. 토큰·`Authorization` 헤더 없음 |
 | 오류 | `{code, message, request_id}` + 아래 오류 코드 표. 메시지는 한국어, 스택 트레이스는 응답에 넣지 않음 |
-| 페이지 | 이력·검토: `page`/`size`(최대 100). 폴더 목록: 커서(`cursor`/`limit`≤500) |
+| 페이지 | 이력·검토: `page`/`size`(최대 500). 폴더 목록: 커서(`cursor`/`limit`≤1000) |
 | 요청 ID | 모든 응답 헤더 `X-Request-ID`, 로그·감사에 같은 값 기록 |
 | 상태 변경 | 검토 확정은 `updated_at`을 함께 보내 서로 덮어쓰지 않게 하고(낙관적 잠금), 충돌은 `409 REVIEW_CONFLICT` |
 | 멱등 | 잡 건별 `(job_id, seq)`; 설정 저장은 같은 값 재전송도 성공 |
-| 제한 | 로그인 분당 10회/IP, 일반 API 사용자당 분당 300회(초과 `429`) |
+| 제한 | **요청 횟수 제한(rate limit)과 로그인 제한은 두지 않음.** 서버 보호는 페이지·스캔 상한과 PatchCore API 동시 호출 수로만 하고, 필요해지면 nginx(`limit_req`) 같은 앞단에서 추가 |
 | 캐시 | 목록·통계는 캐시하지 않음(통계 60초 서버 캐시), 썸네일은 ETag |
 
 ### 오류 코드
@@ -523,8 +613,8 @@ BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_FIELD'); END;
 
 1. `POST /api/inspections/batch` — 경로를 `parse_rel`로 검증하고 중복 제거, 파일 존재·이미지 여부를 **미리 확인**해 불가능한 경로는 `skipped[]`로 알립니다. 상한 초과는 `413`.
 2. `jobs`/`job_items`를 한 트랜잭션으로 저장하고 `202`로 즉시 응답합니다.
-3. 워커가 `QUEUED` 잡을 가져와 `INFER_CONCURRENCY`(기본 3)만큼 동시에 어댑터를 호출합니다. 건마다 결과(`inspections` 저장)와 `job_items` 상태를 **같은 트랜잭션**으로 갱신합니다.
-4. 외부 API 실패(`INFERENCE_UNAVAILABLE`)는 건을 `FAILED`로 두고 최대 2회 재시도하며 **검사 레코드를 만들지 않습니다.**
+3. 워커가 `QUEUED` 잡을 가져와 `PATCHCORE_CONCURRENCY`(기본 **100**)만큼 **PatchCore API를 동시에 호출**합니다(비동기 `httpx`라 100건이 스레드를 100개 쓰지는 않습니다). 이미지는 호출 직전에 파일에서 읽어 메모리에 오래 두지 않고, PatchCore API가 `429`·`503`으로 거절하면 PatchCore API 동시 호출 수를 절반으로 줄였다가 서서히 되돌립니다. 실제 시연은 **PostgreSQL**로 진행하므로 100건의 결과 저장이 병렬로 처리됩니다(SQLite는 개발 PC 전용이며 쓰기가 한 줄씩 처리됨). 남은 전제는 **PatchCore API가 동시 100건을 받아 주는지** 연동 스파이크에서 확인하는 것입니다. 건마다 결과(`inspections` 저장)와 `job_items` 상태를 **같은 트랜잭션**으로 갱신합니다.
+4. 외부 API 실패(`INFERENCE_UNAVAILABLE`)는 건을 `FAILED`로 두고 최대 3회 재시도하며 **검사 레코드를 만들지 않습니다.**
 5. 서버 재시작 시 `RUNNING` 건을 `PENDING`으로 되돌려 이어서 처리합니다(이미 `inspection_id`가 있으면 건너뜀).
 6. 화면은 `GET /api/jobs/{id}`를 2초 간격으로 조회하거나 SSE(`Last-Event-ID`로 이어받기)로 진행률을 갱신합니다. 시안의 진행 막대·건별 점수 표시와 같은 데이터를 제공합니다.
 7. 이상 의심 건은 `final_judgment = NULL`로 검토 대기에 들어가고, 정상은 자동 확정됩니다.
@@ -536,7 +626,7 @@ class InferenceAdapter(Protocol):
     async def predict(self, image: bytes, model_version: str) -> InferenceResult: ...   # {anomaly_score, elapsed_ms}
     async def health(self) -> tuple[bool, int]: ...                                     # (online, latency_ms)
 
-class ExternalPatchCoreAdapter:   # INFERENCE_MODE=external — httpx · 타임아웃 10초 · 5xx 1회 재시도 · 실패 시 InferenceError(저장 안 함)
+class ExternalPatchCoreAdapter:   # INFERENCE_MODE=external — httpx · 타임아웃 60초 · 5xx 2회 재시도 · 실패 시 InferenceError(저장 안 함)
 class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환(시안과 동일), 개발·시연·장애 시 즉시 전환
 ```
 
@@ -544,14 +634,14 @@ class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환
 |---|---|
 | 호출 | `POST {INFERENCE_API_URL}` — `{image: base64, model, version}` → `{anomaly_score, elapsed_ms}` (실제 형식은 연동 스파이크 후 어댑터 안에서만 수정) |
 | 오류 | 타임아웃·5xx·형식 오류 → `InferenceError` → API는 `502 INFERENCE_UNAVAILABLE`, 저장하지 않음 |
-| 헬스체크 | 3초 타임아웃, 결과는 `GET /api/health/inference`와 `/readyz`에 반영(실패해도 `online=false`로 200) |
+| 헬스체크 | 10초 타임아웃, 결과는 `GET /api/health/inference`와 `/readyz`에 반영(실패해도 `online=false`로 200) |
 | 개인정보 | 이미지가 외부로 나가므로 기업 실데이터는 사용 전 동의·마스킹, 전송 대상 주소는 환경변수의 허용 목록으로 제한, 전송 사실은 감사 로그 |
 
 ## 7. 인증과 권한
 
 * **계정:** `users`에 `password_hash`(argon2id) 추가. 시안의 4개 시연 계정을 시드로 이관하되 운영에서는 최초 로그인 시 비밀번호 변경을 강제합니다.
-* **토큰:** 액세스 15분(메모리 보관) + 리프레시 7일(httpOnly·Secure·SameSite=Lax 쿠키, 해시 저장·회전). 로그아웃은 리프레시 폐기.
-* **잠금:** 연속 5회 실패 시 15분 잠금(`423 ACCOUNT_LOCKED`), 관리자가 해제.
+* **로그인 쿠키(토큰 체계 없음):** 로그인에 성공하면 서버가 무작위 세션 값을 만들어 `sessions`에 **해시로 저장**하고, 같은 값을 `httpOnly`·`SameSite=Lax` 쿠키로 내려 줍니다(HTTP로 운영하므로 `Secure` 속성은 끔 — `COOKIE_SECURE=false`). 쿠키 유효 시간은 **로그인 후 2시간**(`SESSION_HOURS`)이며, 만료되면 다시 로그인합니다. 로그아웃하면 서버에서 세션을 폐기하고 쿠키를 지웁니다. 쿠키로 인증하므로 변경 요청의 `Origin` 검사로 CSRF를 막습니다(SEC-11). HTTP에서는 브라우저가 `Secure` 쿠키를 저장하지 않으므로 반드시 꺼야 하고, 비밀번호와 쿠키가 암호화되지 않고 오가므로 **내부망·시연망 전용**입니다(R-09). HTTPS로 바꿀 때는 `COOKIE_SECURE=true`만 켜면 됩니다.
+* **로그인 제한 없음:** 실패 횟수 제한·계정 잠금은 두지 않습니다. 대신 모든 로그인 실패를 감사 로그(IP·계정·시각)에 남기고, 비밀번호는 argon2id 해시로 저장합니다. 외부에 공개하는 운영 환경에서는 앞단(nginx·방화벽)의 제한을 권장합니다.
 * **권한 검증:** `require_role("admin")` 의존성을 모든 관리자 API에 선언하고, 잡·감사처럼 소유자가 있는 리소스는 소유자 또는 `admin`만 허용합니다.
 * **후속:** 기업 SSO(OIDC) 연동 시 `current_user`만 교체하면 되도록 의존성으로 분리합니다.
 
@@ -560,10 +650,10 @@ class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환
 | 주제 | 설계 |
 |---|---|
 | 보관 기간 | `settings.retention_days`: 30 · 90 · 180 · 365 · **0 = 무제한**. 무제한이면 정리 배치와 `POST /api/maintenance/purge`는 아무것도 삭제하지 않음(`409 RETENTION_UNLIMITED`) |
-| 정리 배치 | 매일 03:00. `created_at < now - retention_days`이고 `images_deleted_at IS NULL`인 건의 **원본 파일만** 삭제, 레코드·판정·점수는 유지, `images_deleted_at` 기록, 이후 이미지 요청은 `410 IMAGE_DELETED`. `dry_run`으로 대상·확보 용량을 먼저 확인. 삭제 실패(Windows 열린 파일 등)는 다음 실행으로 이월 |
+| 정리 배치 | 매일 03:00. 미완료 업로드 임시 파일(30일 초과)도 함께 삭제. `created_at < now - retention_days`이고 `images_deleted_at IS NULL`인 건의 **원본 파일만** 삭제, 레코드·판정·점수는 유지, `images_deleted_at` 기록, 이후 이미지 요청은 `410 IMAGE_DELETED`. `dry_run`으로 대상·확보 용량을 먼저 확인. 삭제 실패(Windows 열린 파일 등)는 다음 실행으로 이월 |
 | 마이그레이션 | Alembic 리비전으로만 스키마를 바꿈. SQLite는 `batch_alter_table`을 사용해 두 DB에서 같은 리비전이 동작하게 함 |
 | 시드 | 개발·시연용 120건(정상 108 · 불량 7 · 대기 5)을 시안과 같은 규칙으로 적재하는 스크립트(운영에서는 실행하지 않음) |
-| 백업 | DB: SQLite `.backup` / PostgreSQL `pg_dump`(일 1회, 7일 보관) · 저장소: `rsync`(Linux) / `robocopy`(Windows) 증분 · 복구 리허설을 인수 시험에 포함 |
+| 백업 | DB: SQLite `.backup` / PostgreSQL `pg_dump`(일 1회, 1년 보관) · 저장소: `rsync`(Linux) / `robocopy`(Windows) 증분 · 복구 리허설을 인수 시험에 포함 |
 
 ## 9. 환경변수
 
@@ -573,7 +663,7 @@ class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환
 
 * **로그:** JSON 구조화(시각 · 수준 · 요청 ID · 사용자 · 경로 · 지연). 비밀정보는 마스킹.
 * **헬스체크:** `/healthz`는 프로세스 생존만, `/readyz`는 DB 연결 · `STORAGE_ROOT` 접근/쓰기 · 어댑터 상태를 점검해 하나라도 실패하면 `503`.
-* **메트릭:** 요청 수·지연·오류율, 잡 큐 길이, 외부 API 지연·실패율, 저장소 여유 용량. 여유 용량 10% 미만 경고.
+* **메트릭:** 요청 수·지연·오류율, 잡 큐 길이, 외부 API 지연·실패율, 저장소 여유 용량. 여유 용량 **10% 이하는 "주의", 5% 이하는 "경고"** 로 두 단계 알림(주의는 화면 안내, 경고는 화면 안내와 관리자 알림 로그).
 * **알림(후속):** 저장소 용량·외부 API 장애·정리 배치 실패를 담당자에게 통지.
 
 ---
@@ -626,6 +716,8 @@ class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환
 5. **폴더 선택 시 하위 폴더 처리:** 화면 재귀 조회로 충분한지, 서버의 폴더 확장 API가 필요한지.
 6. **인증 방식:** 로컬 계정으로 시작하고 SSO는 후속인지.
 7. **공개 데이터셋(PKU 등) 라이선스:** 시안 문서의 미확인 조치를 유지하는지.
+8. **전송 구간:** 시연·운영 모두 HTTP(평문)로 진행하는지, 외부 접속이 생기는 시점에 HTTPS로 바꾸는지(R-09).
+9. **덮어쓰기 허용 범위:** 데이터뱅크 파일은 덮어쓰기를 허용하되, 검사 이력이 쓰는 이미지는 막는 정책(`FILE_IN_USE`)으로 충분한지.
 
 ## 6. 결론
 
