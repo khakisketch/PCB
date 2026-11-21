@@ -10,8 +10,10 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SRC = resolve(here, '../../PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md');
-const OUT = resolve(here, 'dev_spec_print.html');
+// 인자(선택): <원본.md> <출력.html> <문서 제목> — 없으면 기본 설계서(화면·기능 정의서)를 변환한다.
+const SRC = process.argv[2] ? resolve(process.argv[2]) : resolve(here, '../../PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md');
+const OUT = process.argv[3] ? resolve(process.argv[3]) : resolve(here, 'dev_spec_print.html');
+const TITLE = process.argv[4] || 'PCB 외관검사 웹 MVP — 화면·기능 정의서 및 개발 상세 기획서 v2.2';
 
 /** HTML 이스케이프 */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -78,5 +80,5 @@ tr { page-break-inside: avoid; }
 blockquote { margin: 8px 0; padding: 7px 11px; background: #fbf1e6; border-left: 4px solid #d49a5c; border-radius: 4px; color: #6a3f12; page-break-inside: avoid; }
 .fig { text-align: center; margin: 8px 0; page-break-inside: avoid; } .fig img { border: 1px solid #e4e7e4; border-radius: 6px; max-width: 94%; }
 `;
-writeFileSync(OUT, `<!DOCTYPE html>\n<html lang="ko"><head><meta charset="UTF-8"><title>PCB 외관검사 웹 MVP — 화면·기능 정의서 및 개발 상세 기획서 v2.2</title><style>${css}</style></head><body>\n${out.join('\n')}\n</body></html>\n`, 'utf8');
+writeFileSync(OUT, `<!DOCTYPE html>\n<html lang="ko"><head><meta charset="UTF-8"><title>${esc(TITLE)}</title><style>${css}</style></head><body>\n${out.join('\n')}\n</body></html>\n`, 'utf8');
 console.log('written', OUT, out.length, 'blocks');
