@@ -1,7 +1,7 @@
 /**
  * 상세 설계서(.md) → 인쇄용 HTML(dev_spec_print.html) 변환기.
  * 사용: node docs/assets/build_spec_print.mjs
- * 이후 Edge 헤드리스로 PDF 출력 (결과 PDF는 프로젝트 루트에 배치):
+ * 이후 Edge 헤드리스로 PDF 출력 (결과 PDF는 docs/설계서/ 에 배치):
  *   msedge --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=<out.pdf> <dev_spec_print.html>
  * 지원 문법: # 제목, 표, 코드 펜스, 목록(*, 1.), 인용(>), --- 구분선, 원시 <img> 줄, **굵게**, `코드`, [링크](url)
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // 인자(선택): <원본.md> <출력.html> <문서 제목> — 없으면 기본 설계서(화면·기능 정의서)를 변환한다.
-const SRC = process.argv[2] ? resolve(process.argv[2]) : resolve(here, '../../PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md');
+const SRC = process.argv[2] ? resolve(process.argv[2]) : resolve(here, '../설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md');
 const OUT = process.argv[3] ? resolve(process.argv[3]) : resolve(here, 'dev_spec_print.html');
 const TITLE = process.argv[4] || 'PCB 외관검사 웹 MVP — 화면·기능 정의서 및 개발 상세 기획서 v2.2';
 

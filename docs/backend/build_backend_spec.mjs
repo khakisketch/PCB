@@ -2,7 +2,7 @@
  * 백엔드 설계서 생성기.
  * 사용: node docs/backend/build_backend_spec.mjs
  * 입력: backend_spec_template.md (본문) + backend_spec_data.mjs (표 데이터 단일 출처)
- * 출력: 프로젝트 루트의
+ * 출력: docs/설계서/ 의
  *   - CircuitEye_백엔드_상세설계기획서.md  (템플릿의 {{T:표}} · {{N:개수}} 자리표시자를 채운 문서)
  *   - CircuitEye_백엔드_명세목록.csv       (같은 데이터를 한 장의 표로 — UTF-8 BOM, 엑셀 호환)
  * PDF는 이어서: node docs/assets/build_spec_print.mjs <md> docs/backend/backend_spec_print.html "<제목>"
@@ -15,8 +15,9 @@ import * as D from './backend_spec_data.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
-const MD = resolve(root, 'CircuitEye_백엔드_상세설계기획서.md');
-const CSV = resolve(root, 'CircuitEye_백엔드_명세목록.csv');
+const OUT_DIR = resolve(root, 'docs/설계서');
+const MD = resolve(OUT_DIR, 'CircuitEye_백엔드_상세설계기획서.md');
+const CSV = resolve(OUT_DIR, 'CircuitEye_백엔드_명세목록.csv');
 
 /** 표 정의: 키 → [머리글, 데이터] */
 const TABLES = {

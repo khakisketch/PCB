@@ -1,22 +1,27 @@
 <div align="center">
 
-<img src="./docs/assets/circuiteye_icon_256.png" alt="CircuitEye 로고" width="88" />
+<img src="./docs/assets/circuiteye_icon_256.png" alt="CircuitEye 로고" width="96" />
 
 # CircuitEye · 써킷아이
 
-**PCB 일부(ROI) 비전 AI × 검사데이터 정형화 × 듀얼 데이터뱅크 — 중소 제조기업용 웹 품질검사 MVP**
+### PCB 외관검사 웹 MVP — 업로드하면 대기열에서 AI가 1건씩 검사합니다
 
 충청권 특화산업연계 수요기반 ICT 현장적용 프로젝트 · **[과제 2] AI 기반 반도체·전자부품 외관불량 판정 및 검사데이터 정형화 MVP**  
 팀 **카키스케치 (KhakiSketch)**
 
 ![과제](https://img.shields.io/badge/과제_2-외관불량_판정·데이터_정형화-0f172a?style=flat-square)
-![Vision](https://img.shields.io/badge/Vision-ROI_+_PatchCore-2563eb?style=flat-square)
-![Data](https://img.shields.io/badge/Data-만능_CSV_매퍼-0d9488?style=flat-square)
-![Loop](https://img.shields.io/badge/Active_Learning-듀얼_데이터뱅크-16a34a?style=flat-square)
-![Version](https://img.shields.io/badge/시안-v2.0-475569?style=flat-square)
-![Status](https://img.shields.io/badge/단계-중간점검_→_MVP_통합-d97706?style=flat-square)
+![Vision](https://img.shields.io/badge/Vision-PatchCore_이상탐지-2563eb?style=flat-square)
+![Backend](https://img.shields.io/badge/Backend-FastAPI_·_PostgreSQL_·_MinIO-0d9488?style=flat-square)
+![Queue](https://img.shields.io/badge/검사-대기열_1건씩-16a34a?style=flat-square)
+![Demo](https://img.shields.io/badge/시안-v2.0-475569?style=flat-square)
+![Spec](https://img.shields.io/badge/백엔드_설계-v1.2-475569?style=flat-square)
+![Status](https://img.shields.io/badge/단계-MVP_통합-d97706?style=flat-square)
 
-[**온라인 데모 (GitHub Pages)**](https://hy040504.github.io/pcb-demo/) · [웹 MVP 시안 실행](./프로토타입_PCB_품질검사_웹MVP.html) · [상세 설계서 v2.2 (19p)](./PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) · [타당성 보고서 (8p)](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) · [패치 노트](./docs/패치노트_CHANGELOG.md)
+[**온라인 데모**](https://hy040504.github.io/pcb-demo/) &nbsp;·&nbsp;
+[**웹 시안 실행**](./demo.html) &nbsp;·&nbsp;
+[**화면·기능 설계서 (PDF)**](./docs/설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) &nbsp;·&nbsp;
+[**백엔드 설계서 (PDF)**](./docs/설계서/CircuitEye_백엔드_상세설계기획서.pdf) &nbsp;·&nbsp;
+[**패치 노트**](./docs/패치노트_CHANGELOG.md)
 
 </div>
 
@@ -26,23 +31,33 @@
   <img src="./docs/assets/screenshots/02_dashboard_light.png" alt="CircuitEye 대시보드 (SC-01, 라이트)" width="92%" />
 </p>
 
-> 수억 원대 인라인 설비(AOI + ICT) 없이, 중소 제조기업이 **PCB 일부(ROI) 사진 + 기존 검사기 CSV + 담당자 원클릭 확인**만으로 웹에서 바로 쓰고, 쓸수록 정확해지는 AI 품질검사 체계를 만듭니다.
+> 수억 원대 인라인 설비(AOI + ICT) 없이, 중소 제조기업이 **PCB 사진 + 담당자 원클릭 확인**만으로 웹에서 바로 쓰고, 쓸수록 정확해지는 AI 품질검사 체계를 만듭니다.
 
 ---
+
+## 한눈에 보기
+
+| | |
+|---|---|
+| **문제** | 중소 제조기업은 고가 검사장비와 전용 AI 도입이 어렵고, 불량 학습 데이터도 부족합니다. |
+| **해법** | 정상 PCB 사진만으로 동작하는 `PatchCore` 이상탐지를 외부 엔진 API로 호출하고, 판정은 사람이 확인합니다. |
+| **지금 있는 것** | 클릭해 볼 수 있는 **웹 시안**(8메뉴 · 샘플 이미지 54장)과 **설계서 2종**(화면·기능 / 백엔드)입니다. 실제 서버는 아직 구현 전입니다. |
+| **다음 단계** | 엔진 응답 검증 → FastAPI 서버 · MinIO · 검사 대기열 구현 → 웹 연동 · GB10 배포 |
 
 ## 목차
 
 1. [화면 미리보기](#1-화면-미리보기)
 2. [빠른 시작](#2-빠른-시작)
-3. [최근 패치 요약](#3-최근-패치-요약)
+3. [최근 업데이트](#3-최근-업데이트)
 4. [배경과 해결 과제](#4-배경과-해결-과제)
 5. [아이디어 타당성 검증](#5-아이디어-타당성-검증)
 6. [핵심 아키텍처](#6-핵심-아키텍처)
-7. [화면 구성](#7-화면-구성)
-8. [추진 일정](#8-추진-일정)
-9. [기술 스택](#9-기술-스택)
-10. [문서 보관함](#10-문서-보관함)
-11. [팀 구성](#11-팀-구성)
+7. [백엔드 설계 요약](#7-백엔드-설계-요약)
+8. [화면 구성](#8-화면-구성)
+9. [추진 일정](#9-추진-일정)
+10. [기술 스택](#10-기술-스택)
+11. [저장소 구조와 문서 보관함](#11-저장소-구조와-문서-보관함)
+12. [팀 구성](#12-팀-구성)
 
 ---
 
@@ -60,16 +75,15 @@
 
 > **샘플 이미지 출처**: 데모의 PCB 사진은 공개 데이터셋입니다 — 정상 기판은 **PCB-DSLR**(TU Wien, CC BY 4.0) · **Roboflow `pcb_component_detection_2`**(CC BY 4.0) · **PKU-Market-PCB 원본 기판**, 불량 시연은 **PKU-Market-PCB**(베이징대, 실제 기판 사진에 불량을 **합성**한 데이터셋). 의심 영역 박스는 PKU 정답 위치로 표시한 시연 값이며 실제 AI 결과가 아닙니다. **PKU-Market-PCB는 라이선스가 확인되지 않아 공개 배포 전 확인이 필요합니다.** 출처·라이선스는 [`docs/assets/demo_images/SOURCES.md`](./docs/assets/demo_images/SOURCES.md), 원본 데이터셋 목록은 [`docs/assets/samples/README.md`](./docs/assets/samples/README.md)를 보세요.
 
-
 ---
 
 ## 2. 빠른 시작
 
-설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일로 동작합니다. `프로토타입_PCB_품질검사_웹MVP.html` 을 브라우저(Chrome · Edge)로 열면 됩니다.
+설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일 [`demo.html`](./demo.html)을 브라우저(Chrome · Edge)로 열면 됩니다.
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|
-| 기본 | `…/프로토타입_PCB_품질검사_웹MVP.html` | **환경별 UI 데모 뷰어** — 데스크톱 · 태블릿 · 스마트폰 · 나란히 보기, 권한(관리자/검사원) · 테마 · 시작 화면 선택 |
+| 기본 | `…/demo.html` | **환경별 UI 데모 뷰어** — 데스크톱 · 태블릿 · 스마트폰 · 나란히 보기, 권한(관리자/검사원) · 테마 · 시작 화면 선택 |
 | 앱 직접 진입 | `?app=1` | 뷰어 없이 스플래시 → 로그인 → 프리셋별 첫 화면 |
 | 해시 지정 | `#login` · `#dashboard` · `#inspect` · `#review` · `#history` · `#models` · `#settings` | 해당 화면으로 바로 진입 (스플래시 생략, 기본 관리자 권한) |
 | 다크 테마 | 해시에 `-dark` 추가 (예: `#review-dark`) 또는 `?theme=dark` | 다크 테마로 시작 |
@@ -78,22 +92,33 @@
 **시연 순서 추천:** 로그인(`카키스케치 · 관리자`) → 대시보드 `120 / 108 / 7 / 5` → `PCB 검사`에서 사진 여러 장을 끌어다 놓고 `검사 시작 (N장)` → `검사 관리`에서 정상/불량 확정 → 관리자 `AI 판단 근거`(Heatmap · Mask · Overlay) → `검사 이력` 필터 · `CSV 다운로드` → 검사원 계정으로 권한 잠금 확인.  
 모달은 `Esc` 로 닫을 수 있습니다.
 
+> 시안은 **UI 데모**이고 서버가 없습니다. 시안의 역할 이름은 `검사원/관리자`, 정상/불량 용어를 쓰며, 백엔드 설계서는 기획안 기준으로 `USER/ADMIN`, `PASS/FAIL`을 씁니다. 서버 연동 단계에서 화면 용어를 맞춥니다.
+
 ---
 
-## 3. 최근 패치 요약
+## 3. 최근 업데이트
 
 전체 내역은 [**패치 노트 (CHANGELOG)**](./docs/패치노트_CHANGELOG.md)에 있습니다.
 
-| 영역 | v2.0 변경 내용 (2026-11-20) |
+### 2026-11-23 · 백엔드 설계 확정 · 문서 정리
+
+| 영역 | 내용 |
+|---|---|
+| **백엔드 설계서 v1.2** | 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 병합. 저장소는 **MinIO**, 검사는 **대기열에서 1건씩**, 판정 `PASS/FAIL` · 역할 `USER/ADMIN` · DB는 PostgreSQL만 · 이력 목록은 `limit/offset`(기본 50) · 이미지 10MB 이하. 기능 17 · API 23 · 테이블 8 · 보안 규칙 7 |
+| **인증** | argon2id 해시 + DB 세션 쿠키(2시간) + 비밀번호 변경 시 세션 폐기 + CSRF(Origin) 검사 |
+| **서버 설계에서 뺀 시안 기능** | 서버 폴더 파일 관리자 · 데이터뱅크 파일 관리 · 보관 기간 정리 · 임계값 변경 · CSV 내보내기 (기획안에 없어 후속 후보로 분류, 시안 화면은 그대로) |
+| **문서 정리** | 설계서 5개 파일을 [`docs/설계서/`](./docs/설계서/)로 이동, 중복이던 `프로토타입_PCB_품질검사_웹MVP.html`을 삭제하고 `demo.html`로 통일 |
+
+### 2026-11-20 · 웹 시안 v2.0
+
+| 영역 | v2.0 변경 내용 |
 |---|---|
 | **환경별 데모 뷰어** | 시안 기본 화면을 데스크톱/태블릿/스마트폰 기기 프레임 뷰어로 유지 — 실제 웹은 별도 구현 예정 |
-| **구조 개편** | 담당자 피드백으로 12화면 → **6메뉴**(대시보드 · PCB 검사 · 검사 관리 · 검사 이력 · PCB·모델 관리 · 시스템 설정), 이후 과업지시서 구현결과(예상) 화면을 참고해 **통계 분석 · 데이터 관리를 더한 8메뉴**로 확장 (설계서 v2.2) |
+| **구조 개편** | 담당자 피드백으로 12화면 → **6메뉴**, 이후 과업지시서 구현결과(예상) 화면을 참고해 **통계 분석 · 데이터 관리를 더한 8메뉴**로 확장 (설계서 v2.2) |
 | **AI 연동 방식** | PatchCore **직접 구현 대신 외부 API 호출만**(`InferenceAdapter`), 자체 모델은 `Custom PatchCore (추후 지원)` |
 | **권한** | 검사원 / 관리자 분리 — Heatmap · Mask · Overlay(AI 판단 근거)는 **관리자 전용** |
-| **시스템 설정** | 추론 서버 항목 제외 → 카메라 · 저장소 · 사용자 관리. 저장소: 보관 기간(30일~**무제한**) · **서버 OS(Linux/Windows)** · 저장소 경로 · DB 종류(PostgreSQL/SQLite) |
-| **서버 저장소 파일 관리자** | PCB 검사에서 팝업으로 서버 저장소 폴더를 탐색하며 이미지·폴더를 **다중 선택**해 대기열에 추가(시안은 가상 폴더). 경로는 Linux/Windows 표기를 모두 입력할 수 있고 저장소 밖 · `..` 는 거부. 내부·DB에는 저장소 기준 상대 경로(`/`)로만 저장해 서버 OS가 달라도 호환 |
+| **서버 저장소 파일 관리자** | PCB 검사에서 팝업으로 서버 저장소 폴더를 탐색하며 이미지·폴더를 **다중 선택**해 대기열에 추가(시안은 가상 폴더) |
 | **검증** | 헤드리스 브라우저 스모크 테스트(KPI 120=108+7+5, 판정 불변, 스냅샷, 권한 잠금, 필터·CSV, 모달·테마) 통과 |
-| **문서** | 상세 설계서 **v2.2 (19p)** 전면 개편(서버 온/오프라인·권한 차이·8메뉴·데모 vs 실제 비교 반영), 후속 확장 로드맵 8항목 분리, 과업지시서 대응 리스크 명시 |
 
 ---
 
@@ -105,7 +130,7 @@
 
 | 현장의 문제 | 해결 방법 |
 |---|---|
-| **불량 학습 데이터 부족, 미세 · 비정형 불량 미탐** | 수천 장의 불량 라벨이 필요한 지도학습(YOLO) 대신, **정상 PCB 일부(ROI) 사진만으로 메모리 뱅크를 만드는 `PatchCore` 이상탐지** |
+| **불량 학습 데이터 부족, 미세 · 비정형 불량 미탐** | 수천 장의 불량 라벨이 필요한 지도학습(YOLO) 대신, **정상 PCB 사진만으로 메모리 뱅크를 만드는 `PatchCore` 이상탐지** |
 | **외관검사 단독 시 가불량률 15~30%, 내부 결함 미탐** | 외관 AI 판정과 **검사 · 전기 데이터(CSV)**, 담당자 확인을 교차 대조 |
 | **장비마다 다른 성적서(CSV/Excel), 데이터 축적 체계 부재** | 표준 스키마로 **칼럼 매핑(정형화)**, 담당자 피드백 시 **정상 메모리 뱅크 · 불량 도감 DB 자동 적재** 후 대시보드 · 엑셀 출력 |
 
@@ -145,6 +170,7 @@
 - **[정상 확정 (가불량 구제)]** → 해당 패치를 `PatchCore` **정상 메모리 뱅크에 즉시 추가** (GPU 재학습 없이 다음 검사부터 동일 가불량 방지)
 - **[불량 확정 (유형 선택)]** → 정상 뱅크를 오염시키지 않도록 분리된 **기업 전용 불량 도감 DB**에 라벨과 함께 축적
 - 근거 사례: 뉴로클 `Neuro-T` 액티브 러닝, 고영 `KSMART` 자가학습, 세이지리서치 `SAIGE` 순환 학습
+- 이 구상은 하위 기획안의 "향후 학습 루프"(사용자 검토에서 정상 학습 후보 선별)와 이어지며, 이번 백엔드 설계 범위에는 포함하지 않았습니다.
 </details>
 
 <details>
@@ -167,21 +193,22 @@
 
 <p align="center"><img src="./docs/assets/illust_2_patchcore.jpg" alt="YOLO vs PatchCore" width="78%" /></p>
 
-- **불량 라벨 없이 시작:** 정상 ROI 사진의 패치 특징만으로 메모리 뱅크를 만들고, 열지도(Heatmap)와 이상 점수(Anomaly Score)를 산출합니다.
+- **불량 라벨 없이 시작:** 정상 사진의 패치 특징만으로 메모리 뱅크를 만들고, 열지도(Heatmap)와 이상 점수(Anomaly Score)를 산출합니다.
 - **3종 모델 비교:** `YOLO11s` · `RT-DETR-L` · `PatchCore`를 동일 조건(정확도 · 미탐률 · 추론속도)에서 비교하고, 현장 도입성과 뱅크 즉시 확장성이 높은 `PatchCore`를 기본 탑재합니다.
+- **직접 학습하지 않고 공개 엔진 사용:** MVP는 공개 PCB용 PatchCore 엔진(`5dawn/industrial-defect-inspection`, VisA `pcb1`)을 REST로 호출합니다. 이 모델은 `pcb1` 범위에서 학습되어, 다른 실제 기판에서는 정상도 `FAIL`로 나올 수 있습니다.
 
 ### 6-2. 과업지시서 6대 기능 기준 4단계 파이프라인
 
 ```mermaid
 flowchart LR
   subgraph Step1["STEP 1. 데이터 수집 · 정형화"]
-    A1["PCB 일부(ROI) 이미지 업로드"]
+    A1["PCB 이미지 업로드"]
     B1["CSV · Excel 검사데이터 업로드"]
     A1 --> M["공통항목 매핑<br/>(제품코드 · 검사일시 · 공정 · 판정 · 불량유형)"]
     B1 --> M
   end
-  subgraph Step2["STEP 2. ROI 전처리 · AI 판정"]
-    M --> P["전처리 · 품질 게이트<br/>(크기 조정 · ROI · 정규화)"]
+  subgraph Step2["STEP 2. 전처리 · AI 판정"]
+    M --> P["전처리 · 품질 게이트<br/>(크기 조정 · 정규화)"]
     P --> C["PatchCore 이상탐지<br/>(Heatmap · 이상 점수)"]
   end
   subgraph Step3["STEP 3. 교차 대조 · 피드백 · 데이터뱅크"]
@@ -199,7 +226,61 @@ flowchart LR
 
 ---
 
-## 7. 화면 구성
+## 7. 백엔드 설계 요약
+
+상세 내용은 [**백엔드 상세 설계 기획서 v1.2**](./docs/설계서/CircuitEye_백엔드_상세설계기획서.pdf)([MD](./docs/설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/설계서/CircuitEye_백엔드_명세목록.csv))에 있습니다. 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 하고, 저장소와 검사 실행 방식만 팀 결정으로 정했습니다.
+
+### 시스템 구성
+
+```mermaid
+flowchart LR
+  W["웹 콘솔<br/>(React · Vite)"] -->|HTTP| N["Nginx"]
+  N --> A["FastAPI 서버"]
+  A --> PG[("PostgreSQL<br/>검사 · 사용자 · 세션")]
+  A --> MO[("MinIO<br/>원본 · Heatmap · Anomaly Map")]
+  A --> Q["검사 대기열<br/>(동시 1건)"]
+  Q --> AD["InferenceAdapter"]
+  AD -->|REST| E["PatchCore 엔진<br/>(GB10, 내부망)"]
+```
+
+### 검사 상태
+
+```mermaid
+stateDiagram-v2
+  [*] --> WAITING: 이미지 접수
+  WAITING --> ING: 대기열 순서
+  WAITING --> CANCELLED: 취소
+  ING --> COMPLETED: 결과 저장(PASS·FAIL 판정)
+  ING --> FAILED: 엔진·저장 실패
+  ING --> CANCELLED: 취소
+  COMPLETED --> [*]
+  FAILED --> [*]
+  CANCELLED --> [*]
+```
+
+`FAIL`은 **이상 의심 판정**이고 `FAILED`는 **검사 실행 자체의 실패**입니다. `FAIL` 판정도 검사 상태는 `COMPLETED`입니다.
+
+### 결정 요약
+
+| 항목 | 결정 |
+|---|---|
+| **저장소** | **MinIO** — bucket `pcb-inspections`, 이미지 ID 기반 Object Key, DB에는 Key만 저장 |
+| **검사 실행** | 접수하면 대기열에 쌓여 **1건씩 순서대로** 실행(동시 AI 검사 1건). 기획안의 "대기열 없음"에서 바꾼 유일한 점 |
+| **판정 · 역할** | `PASS`/`FAIL`, `USER`/`ADMIN`. AI 최초 판정은 불변이고 사용자 검토는 별도 보존 |
+| **인증** | argon2id 해시 · DB 세션 쿠키 2시간 · 비밀번호 변경 시 세션 폐기 · CSRF(Origin) 검사 |
+| **API** | `/api/...`(버전 접두사 없음), 목록은 `limit`/`offset` 기본 50건, 오류는 `{code, message, request_id}` |
+| **입력 제한** | 이미지 10MB 이하, 한 검사에 사진 1장 |
+| **전송** | 내부망 HTTP 시연(`Secure` 쿠키 끔). 외부 공개나 웹 카메라가 필요하면 HTTPS로 전환 |
+| **개발 순서** | 0단계 엔진 응답 검증 → 1 기반 → 2 마스터 데이터 → 3 접수·대기열 → 4 검토·이력·통계 → 5 통합·배포 |
+
+규모: 서버 기능 **17** · REST API **23** · DB 테이블 **8** · 보안 규칙 **7** · 인수 기준 **9**.
+
+> **서버 설계에서 뺀 시안 기능** — 서버 폴더 파일 관리자, 데이터뱅크 파일 관리, 보관 기간 정리, 임계값 변경, 이력 CSV 내보내기. 기획안에 없어 후속 후보로 분류했으며 시안 화면은 그대로 남아 있습니다.  
+> **아직 확인하지 않은 것** — 엔진 응답 스키마와 Anomaly Map 확보 방법, GB10(ARM64) 호환, MinIO 라이선스, PKU-Market-PCB 라이선스.
+
+---
+
+## 8. 화면 구성
 
 <p align="center"><img src="./docs/assets/illust_4_lego_mvp.jpg" alt="모듈형 MVP 전략" width="72%" /></p>
 
@@ -219,7 +300,8 @@ flowchart LR
 
 사이드바 좌측 하단에는 **시스템 상태**(AI 모델 · 데이터베이스 · 저장소 · 서버)와 **계정 프로필 · 로그아웃** 블록이 있습니다.
 
-**후속 확장 예정:** 촬영 품질 자동 검사·보정, Best Frame 선정, Heatmap·Mask·Overlay 실데이터, 픽셀 직접 비교 정밀 검사, 자체 Memory Bank 학습 연결, PCB 종류 자동 인식, 전기적 결함 검사, 대량 배치 고도화(폴더 감시 · ZIP · 백그라운드 큐). (여러 장 업로드·일괄 검사와 PCB 종류별 데이터뱅크 파일 보관은 시안에 구현됨)
+**후속 확장 예정:** 촬영 품질 자동 검사·보정, Best Frame 선정, Heatmap·Mask·Overlay 실데이터, 픽셀 직접 비교 정밀 검사, 자체 Memory Bank 학습 연결, PCB 종류 자동 인식, 전기적 결함 검사, 대량 배치 고도화(폴더 감시 · ZIP · 백그라운드 큐).
+
 ### 단기간 완성도를 높이는 3가지 개발 기법
 
 <p align="center">
@@ -229,12 +311,12 @@ flowchart LR
 </p>
 
 - **4대 골든 시연 케이스:** 정상 통과 / 표면 스크래치 가불량 구제 / 배선 단선 + 전압강하 복합 불량 / 외관 정상 + 내부 냉납
-- **Mock-First 병렬 개발:** 프론트엔드와 AI 엔진 사이 `JSON API 계약`을 먼저 고정하고 병렬 개발
+- **Mock-First 병렬 개발:** 프론트엔드와 AI 엔진 사이 `JSON API 계약`을 먼저 고정하고 병렬 개발 (백엔드 설계서의 `MockAdapter`)
 - **만능 CSV/Excel 칼럼 매퍼:** 어떤 성적서 양식도 드롭다운 매핑만으로 표준 스키마로 변환
 
 ---
 
-## 8. 추진 일정
+## 9. 추진 일정
 
 | 일정 | 단계 | 주요 내용 | 상태 |
 |:---:|---|---|:---:|
@@ -243,47 +325,68 @@ flowchart LR
 | 11/10 ~ 13 | 인터뷰 · 1차 멘토링 | `PatchCore` 이상탐지 · 데이터 융합 방향 설정 | 완료 |
 | 11/15 ~ 16 | 상위기획 · 개발전략 | 상위기획안 v1.0, 완전정복 가이드, 실전 개발전략 | 완료 |
 | 11/18 | 타당성 검증 · 사전조사 | 8p 분석보고서, 사전조사표 | 완료 |
-| 11/18 ~ 20 | **중간점검** · 시안 고도화 | 상세 설계서 v2.0(6메뉴 개편), CircuitEye 웹 MVP 시안 v2.0 | **진행 중** |
-| 11/20 ~ 26 | 2 · 3차 멘토링 · MVP 통합 | FastAPI + `PatchCore` ROI 추론 + CSV 매핑 + 데이터뱅크 통합 | 예정 |
+| 11/18 ~ 20 | **중간점검** · 시안 고도화 | 상세 설계서 v2.2(8메뉴), CircuitEye 웹 MVP 시안 v2.0 | 완료 |
+| 11/20 ~ 26 | 2 · 3차 멘토링 · MVP 통합 | 백엔드 설계 확정(v1.2) → FastAPI + MinIO + 검사 대기열 + `PatchCore` 엔진 연동 | **진행 중** |
 | 11/30 ~ 12/01 | **최종점검** | MVP 종합평가 · 필수 산출물 3종 제출 (우수 5팀 선발) | 예정 |
 | 12/02 ~ 04 | **SoftWave 2026** | 우수팀 기업 현장적용 · 코엑스 A홀 전시 | 목표 |
 
 ---
 
-## 9. 기술 스택
+## 10. 기술 스택
 
 | 구분 | 기술 |
 |---|---|
-| **Frontend** | `Next.js (React)` · `TypeScript` · `TailwindCSS` · `Recharts` · `Pretendard` |
-| **Backend** | `Python 3.11` · `FastAPI` · `SQLAlchemy` · `Pydantic` · `httpx` · `SQLite` → `PostgreSQL` |
-| **Vision AI** | 외부 `Industrial Defect Inspection` API (`PatchCore`)를 `InferenceAdapter` 한 곳에서만 호출 (모델 직접 구현 없음) |
-| **확장 (후속)** | Heatmap·Mask·Overlay 실데이터, 자체 Memory Bank, `Upstage Solar API` · `Anthropic Claude API (MCP)` 등 능동 진단 |
+| **Frontend** | 시안: 단일 HTML(`demo.html`). 서버 연동 단계: `React` · `TypeScript` · `Vite` (하위 기획안 기준) · `Pretendard` |
+| **Backend** | `Python 3.11` · `FastAPI` · `SQLAlchemy 2` · `Alembic` · `Pydantic v2` · `httpx` · `argon2-cffi` |
+| **Data** | `PostgreSQL`(검사 · 사용자 · 세션) · `MinIO`(검사 원본 · 결과 파일) |
+| **Vision AI** | 외부 `Industrial Defect Inspection` 엔진(`PatchCore`)을 `InferenceAdapter` 한 곳에서만 REST 호출 (모델 직접 구현 없음, 개발 중에는 `MockAdapter`) |
+| **Infra** | `NVIDIA DGX Spark`(GB10, ARM64) 한 대 · `Docker Compose` · `Nginx` · `Git / GitHub` |
+| **확장 (후속)** | Heatmap·Mask·Overlay 실데이터, 자체 Memory Bank, 사용자 검토 기반 학습 루프, `Upstage Solar API` · `Anthropic Claude API (MCP)` 등 능동 진단 |
 | **UI 리서치 · 도구** | `OriginKit` · `MotionSites` · `React Bits` · `Aceternity UI` · `21st.dev` · `Unicorn Studio` · shadcn MCP (`.mcp.json`, `components.json`) |
-| **Infra** | `NVIDIA DGX Spark` · `Git / GitHub` |
 
 ---
 
-## 10. 문서 보관함
+## 11. 저장소 구조와 문서 보관함
 
-모든 문서는 [`docs/`](./docs/) 폴더에 있습니다. 읽는 순서는 [docs/README.md](./docs/README.md)를 참고하세요.
+```
+.
+├─ demo.html                 웹 MVP 시안 (단일 HTML, 서버 없이 실행)
+├─ demo2.html                리디자인 시안 v3 (demo.html과 같은 기능, 스타일만 변경)
+├─ README.md
+├─ docs/
+│  ├─ 설계서/                 화면·기능 설계서 v2.2, 백엔드 설계서 v1.2 (md · pdf · 명세목록 csv)
+│  ├─ 제안안/                 타당성 보고서, 개발전략, UI 디자인 제안서, 하위 기획안 v1.0(html)
+│  ├─ backend/               백엔드 설계서 생성기 (표 데이터 + 템플릿 → md · csv)
+│  ├─ assets/                로고 · 화면 캡처 · 일러스트 · 데모 이미지 · PDF 렌더링 원본
+│  ├─ 래퍼런스/               UI 개편 시 참고한 화면 캡처
+│  └─ 공고문 · 평가 결과 · 상위 기획안 등 원본 문서
+└─ CLAUDE_KO.md · CLAUDE_EN.md   작업 지침
+```
+
+모든 문서는 [`docs/`](./docs/)에 있고, 읽는 순서는 [docs/README.md](./docs/README.md)에 정리했습니다.
 
 | 구분 | 문서 | 내용 |
 |:---:|---|---|
-| **웹 시안** | [프로토타입_PCB_품질검사_웹MVP.html](./프로토타입_PCB_품질검사_웹MVP.html) | CircuitEye 인터랙티브 웹 MVP (8메뉴 + 로그인, 검사원/관리자 권한, 라이트/다크, 모바일 반응형) |
+| **웹 시안** | [demo.html](./demo.html) | CircuitEye 인터랙티브 웹 MVP (8메뉴 + 로그인, 검사원/관리자 권한, 라이트/다크, 모바일 반응형) |
+| **설계서 1** | [화면기능정의서_및_개발상세기획서.pdf](./docs/설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v2.2 · 화면 8메뉴 · 23기능 · 서버 상태 · 권한 차이 · DB DDL · 외부 API 어댑터 · 확장 로드맵 ([MD](./docs/설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
+| **설계서 2** | [CircuitEye_백엔드_상세설계기획서.pdf](./docs/설계서/CircuitEye_백엔드_상세설계기획서.pdf) | v1.2 · 기능 17 · API 23 · 테이블 8 · MinIO · 검사 대기열 · 인증 · 보안 · 일정 · 인수 기준 ([MD](./docs/설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/설계서/CircuitEye_백엔드_명세목록.csv)) |
+| **하위 기획안** | [PCB_MVP_Detailed_Plan_v1.0.html](./docs/제안안/PCB_MVP_Detailed_Plan_v1.0.html) | 백엔드 설계의 기준이 된 상세 기획안(DB 8테이블 · API · 상태 규칙 · 테스트 27개 · 배포) |
 | **패치 노트** | [패치노트_CHANGELOG.md](./docs/패치노트_CHANGELOG.md) | 버전별 변경 · 검증 이력 |
 | **필독** | [00_[필독]_PCB_프로젝트_완전정복.pdf](./docs/00_%5B필독%5D_PCB_프로젝트_완전정복.pdf) | 배경 · 용어 · 요구사항 입문 가이드 ([MD](./docs/00_%5B필독%5D_PCB_프로젝트_완전정복.md)) |
-| **설계서** | [화면기능정의서_및_개발상세기획서.pdf](./PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v2.2 · 19p — 8메뉴 · 23기능 · 20 API · 서버 상태 · 권한 차이 · DB DDL · 외부 API 어댑터 · 확장 로드맵 ([MD](./PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
 | **제안 1** | [실전_개발전략_및_진행추천안.pdf](./docs/제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf) | 4대 골든 케이스 · Mock-First · 만능 CSV 매퍼 · 4p ([MD](./docs/제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.md)) |
 | **제안 2** | [타당성_및_기업사례_분석보고서.pdf](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) | 과업 해부 · 용어 그림 사전 · 기업 사례 · 듀얼 데이터뱅크 · 8p ([MD](./docs/제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.md)) |
+| **제안 3** | [UI_디자인_개선_제안서.pdf](./docs/제안안/UI_디자인_개선_제안서.pdf) | 웹 시안 디자인 개선점 18건과 반영 현황 |
 | 원본 01 | [01_공고문_및_과업지시서(원본).pdf](./docs/01_공고문_및_과업지시서%28원본%29.pdf) | 모집 공고 · 과업지시서 (p.9~10 [과제 2]) |
 | 원본 02 | [02_참가신청서_카키스케치(10월13일).pdf](./docs/02_참가신청서_카키스케치%2810월13일%29.pdf) | 초기 참가신청서 |
 | 원본 03 | [03_위원회_평가결과_안내_카키스케치(11월02일).pdf](./docs/03_위원회_평가결과_안내_카키스케치%2811월02일%29.pdf) | 서면평가 결과 (종합 80점) |
 | 기획 04 | [04_PCB_상위기획안_v1.0(11월15일).md](./docs/04_PCB_상위기획안_v1.0%2811월15일%29.md) | 상위 기획안 v1.0 |
 | 행정 | [사전조사표.xlsx](./docs/%28충청ICT%20현장적용%20프로젝트%29%20참가팀%20기타%20유료%20AI%20및%20개발도구%20이용현황%20사전조사표.xlsx) | 유료 AI · 개발도구 이용현황 사전조사표 |
 
+백엔드 설계서는 표 데이터([`docs/backend/backend_spec_data.mjs`](./docs/backend/backend_spec_data.mjs))와 본문 템플릿에서 생성하므로, 수정은 이 두 파일에서 하고 `node docs/backend/build_backend_spec.mjs`로 md · CSV를 다시 만듭니다. PDF 재생성 방법은 [docs/README.md](./docs/README.md)에 있습니다.
+
 ---
 
-## 11. 팀 구성
+## 12. 팀 구성
 
 | 이름 | 소속 | 역할 | 주요 업무 |
 |:---:|---|---|---|

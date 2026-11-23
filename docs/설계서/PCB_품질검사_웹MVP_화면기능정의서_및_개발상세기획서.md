@@ -34,7 +34,7 @@
 | 산출물 | 형식 | 용도 |
 |---|---|---|
 | **본 문서 (설계서)** | `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf` (`.md`) | 구현 계약서 — 화면·기능·DB·API·인수 기준 |
-| **웹 MVP 시안 (UI 데모)** | `프로토타입_PCB_품질검사_웹MVP.html` | 설계서와 1:1 대응하는 클릭 가능한 시안. **환경별 UI 데모 뷰어**(데스크톱·태블릿·스마트폰·나란히 보기)로 열리며, 실제 웹은 별도 구현 예정 |
+| **웹 MVP 시안 (UI 데모)** | `demo.html` | 설계서와 1:1 대응하는 클릭 가능한 시안. **환경별 UI 데모 뷰어**(데스크톱·태블릿·스마트폰·나란히 보기)로 열리며, 실제 웹은 별도 구현 예정 |
 | **필수 산출물 ①** | 적용모델 선정 벤치마크 보고서 | 외부 API 후보 비교 근거 (자체 3종 모델 비교는 확장) |
 | **필수 산출물 ②** | 웹 기반 MVP 실행 패키지 (`Next.js` + `FastAPI` + `SQLite`) | 8메뉴 MVP |
 | **필수 산출물 ③** | 현장 실무자용 시연 매뉴얼 | 시연 시나리오 + 검토·이력 운영 방법 |
@@ -96,7 +96,7 @@
 
 ### 데모(시안) vs 실제 구현
 
-시안(`프로토타입_PCB_품질검사_웹MVP.html` = `demo.html`, 온라인 데모 `https://hy040504.github.io/pcb-demo/`)은 **화면·흐름·판정 규칙을 확인하기 위한 UI 데모**이고, 위 시스템 구성도는 **실제 구현 목표**입니다. 둘은 아래와 같이 구분합니다.
+시안(`demo.html`, 온라인 데모 `https://hy040504.github.io/pcb-demo/`)은 **화면·흐름·판정 규칙을 확인하기 위한 UI 데모**이고, 위 시스템 구성도는 **실제 구현 목표**입니다. 둘은 아래와 같이 구분합니다.
 
 | 계층 | 데모(시안) | 실제 구현 | 전환 시 할 일 |
 |---|---|---|---|
@@ -199,7 +199,7 @@
 
 ### `SC-01` 대시보드 — "오늘의 검사 현황"
 
-<img src="./docs/assets/screenshots/02_dashboard_light.png" alt="SC-01 대시보드" width="94%">
+<img src="../assets/screenshots/02_dashboard_light.png" alt="SC-01 대시보드" width="94%">
 
 | 영역 | 구성 | 데이터 · 동작 |
 |---|---|---|
@@ -213,9 +213,9 @@
 
 ### `SC-02` PCB 검사 — "PCB 외관 검사"
 
-<img src="./docs/assets/screenshots/03_inspect_light.png" alt="SC-02 PCB 검사" width="94%">
+<img src="../assets/screenshots/03_inspect_light.png" alt="SC-02 PCB 검사" width="94%">
 
-<img src="./docs/assets/screenshots/12_filemanager_light.png" alt="SC-02 서버 저장소 파일 관리자 팝업" width="94%">
+<img src="../assets/screenshots/12_filemanager_light.png" alt="SC-02 서버 저장소 파일 관리자 팝업" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -233,7 +233,7 @@
 
 ### `SC-03` 검사 관리 (v2.1까지 "검토 관리")
 
-<img src="./docs/assets/screenshots/04_review_overlay_dark.png" alt="SC-03 검사 관리 (관리자 · AI 판단 근거 Overlay)" width="94%">
+<img src="../assets/screenshots/04_review_overlay_dark.png" alt="SC-03 검사 관리 (관리자 · AI 판단 근거 Overlay)" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -248,7 +248,7 @@
 
 ### `SC-04` 검사 이력
 
-<img src="./docs/assets/screenshots/05_history_light.png" alt="SC-04 검사 이력" width="94%">
+<img src="../assets/screenshots/05_history_light.png" alt="SC-04 검사 이력" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -259,7 +259,7 @@
 
 ### `SC-05` PCB·모델 관리 — "PCB 및 모델 관리"
 
-<img src="./docs/assets/screenshots/06_models_light.png" alt="SC-05 PCB·모델 관리" width="94%">
+<img src="../assets/screenshots/06_models_light.png" alt="SC-05 PCB·모델 관리" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -282,7 +282,7 @@
 
 ### `SC-07` 통계 분석 — "기간별 품질 통계"
 
-<img src="./docs/assets/screenshots/10_stats_light.png" alt="SC-07 통계 분석" width="94%">
+<img src="../assets/screenshots/10_stats_light.png" alt="SC-07 통계 분석" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -296,7 +296,7 @@
 
 ### `SC-08` 데이터 관리 — "검사 데이터 관리"
 
-<img src="./docs/assets/screenshots/11_data_light.png" alt="SC-08 데이터 관리" width="94%">
+<img src="../assets/screenshots/11_data_light.png" alt="SC-08 데이터 관리" width="94%">
 
 | 영역 | 구성 | 동작 · 규칙 |
 |---|---|---|
@@ -317,7 +317,7 @@
 
 기본 진입은 **환경별 UI 데모 뷰어**입니다(기기 프레임 · 권한 · 테마 · 시작 화면 선택, `새 창으로 열기` 지원). 뷰어 없이 앱만 열려면 `?app=1` 또는 URL 해시를 사용합니다: `#dashboard` · `#inspect` · `#review` · `#history` · `#models` · `#settings` · `#login` (끝에 `-dark` 추가 시 다크 테마, `?role=inspector` 로 검사원 권한).
 
-<img src="./docs/assets/screenshots/09_demo_viewer.png" alt="환경별 UI 데모 뷰어 (나란히 보기)" width="94%">
+<img src="../assets/screenshots/09_demo_viewer.png" alt="환경별 UI 데모 뷰어 (나란히 보기)" width="94%">
 
 ---
 
@@ -527,7 +527,7 @@ class ExternalPatchCoreAdapter:      # MVP 구현체 (호출만)
 | 9 | 설정 | 본인 계정 비활성화 차단, 임계값 범위(0.30~0.90) 검증, PCB 이름 중복 차단 |
 | 10 | 반응형 · 테마 | `1280px` 콘솔 / `420px` 하단 탭바, 라이트 · 다크 전환 시 깨짐 없음. 탭바 글자 가운데 정렬 · 줄바꿈 없음, 가로 넘침 0, 터치 대상 36px 이상 (Playwright 점검: 3개 기기 × 2개 역할 × 2개 테마 × 7화면에서 이슈 0건 · 콘솔 오류 0건) |
 
-> 시안(`프로토타입_PCB_품질검사_웹MVP.html`)은 위 2~7, 9, 10번 항목을 브라우저에서 시연할 수 있습니다. 8번의 서버 상태 표시·검사 차단은 `헤더 배지 → 오프라인으로 전환(시연)`으로 확인할 수 있습니다. 1번의 서버 측 권한 검증과 8번의 실제 타임아웃 처리는 백엔드 구현 단계의 인수 항목입니다.
+> 시안(`demo.html`)은 위 2~7, 9, 10번 항목을 브라우저에서 시연할 수 있습니다. 8번의 서버 상태 표시·검사 차단은 `헤더 배지 → 오프라인으로 전환(시연)`으로 확인할 수 있습니다. 1번의 서버 측 권한 검증과 8번의 실제 타임아웃 처리는 백엔드 구현 단계의 인수 항목입니다.
 
 ---
 

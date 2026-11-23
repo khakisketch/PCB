@@ -1,14 +1,14 @@
 # SERVER · BACKEND DEV SPEC
-# CircuitEye — 백엔드 상세 설계 및 저장소(폴더 목록) API 기획서
+# CircuitEye — 백엔드 상세 설계 기획서
 
 * **서비스명:** **CircuitEye (써킷아이)** — PCB 외관검사 웹 MVP의 서버(백엔드)
-* **버전:** **1.0** · 2026-11-21 (웹 MVP 시안 설계서 v2.2의 `FN-24` 서버 저장소 파일 관리자와 시스템 설정을 **실제 서버 API로 전환**하고, 서버 전체를 설계)
-* **구성 범위:** 서버 기능 `BE-01` ~ `BE-23` · REST API {{N:apis}}(시안 설계서 21 + 신규 13) · DB 테이블 {{N:tables}}(기존 7 + 신규 5) · 보안 규칙 {{N:security}} · 경로 테스트 벡터 {{N:pathtests}}
-* **기준 문서:** `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.2), 웹 MVP 시안 `demo.html`(서버 저장소 파일 관리자 `FN-24`), 문서 형식은 「VoteLab AI 민원 상세 기획안」(화면·기능 정의 + 개발 상세 설계 구조)을 참고
+* **버전:** **1.2** · 2026-11-23 (웹 MVP 시안 설계서 v2.2의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 **MinIO**, 검사는 **대기열 1건씩 처리**로 정함)
+* **구성 범위:** 서버 기능 `BE-01` ~ `BE-{{N:funcs}}` · REST API {{N:apis}}(시안 설계서 13 + 신규 10) · DB 테이블 {{N:tables}}(기존 5 + 신규 3) · 보안 규칙 {{N:security}}
+* **기준 문서:** `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.2), 웹 MVP 시안 `demo.html`, 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`(GitHub `khakisketch/PCB`의 `PCB_MVP_Detailed_Plan_v1.0.md`)
 * **수행 팀:** **KHAKISKETCH (카키스케치 — 송재찬 · 정희태 · 연승현)**
-* **자료 구분:** 설계 문서입니다. 아래의 **기간 · 성능 수치 · 임계값은 설계 목표(제안값)** 이며 측정 결과가 아닙니다. 참조 코드는 서버 환경에서 테스트하기 전의 **참조 구현**입니다.
-* **시연 환경:** 실제 시연은 **PostgreSQL**을 사용합니다. 일괄 검사의 **PatchCore API 동시 호출 수는 기본 100건**입니다.
-* **한도 정책:** 파일 크기·일괄 장수·시간 제한·페이지·스캔 같은 모든 한도는 **넉넉하게 잡은 기본값**이며, 서버를 보호하는 최후의 안전망으로만 둡니다. 전부 환경변수·설정으로 조정할 수 있고, 실제 사용량을 측정한 뒤 조입니다. (예외: 경로 길이 200자는 OS 한계 때문에 유지)
+* **자료 구분:** 설계 문서입니다. 아래의 **기간 · 성능 수치는 설계 목표(제안값)** 이며 측정 결과가 아닙니다. 참조 코드는 서버 환경에서 테스트하기 전의 참조 구현입니다.
+* **시연 환경:** **PostgreSQL**과 **MinIO**를 사용하고, 검사는 **대기열에서 1건씩** 처리합니다(동시 AI 검사 1건).
+* **병합 기준과 결정:** 저장소는 **MinIO**, 그 외 상세 설계는 **기획안을 따릅니다.** 기획안과 다른 점은 하나뿐입니다 — 기획안은 "자동 작업 대기열 없음, 두 번째 요청은 409"이지만 이 문서는 **접수한 검사를 대기열에 쌓아 1건씩 처리**합니다(사용자 결정). 인증은 혼합안(argon2id 해시 · DB 세션 2시간 · 비밀번호 변경 시 세션 폐기)입니다.
 
 ---
 
@@ -16,17 +16,30 @@
 
 ## 1. 문서 사용 안내와 범위
 
-이 문서는 시안(UI 데모)에서 **브라우저 메모리와 가상 폴더로 흉내 낸 부분을 실제 서버로 옮기기 위한 구현 명세**입니다. 화면·기능 정의는 시안 설계서를 따르고, 여기서는 서버가 책임지는 규칙(경로 검증, 저장, 판정 불변, 일괄 처리, 보관 정리, 인증·권한, 배포)을 정의합니다.
+이 문서는 시안(UI 데모)에서 **브라우저 메모리로 흉내 낸 부분을 실제 서버로 옮기기 위한 구현 명세**입니다. 화면·기능 정의는 시안 설계서를 따르고, 여기서는 서버가 책임지는 규칙(검사 접수·대기열, 판정 불변, 파일 저장, 인증·권한, 배포)을 정의합니다.
 
 | 구분 | 이 문서가 정의하는 범위 |
 |---|---|
-| **핵심 요청** | ① 실제 서버 폴더 목록 API(`GET /api/storage/list`)와 연계 API ② 서버 전체(백엔드) 설계 |
-| **서버 기능** | 인증·권한, 저장소 경로·폴더 목록·썸네일·정보, 단건·일괄 검사, 외부 API 어댑터, 검토 확정, 이력·CSV·통계, PCB·모델·설정·데이터뱅크, 보관 정리, 감사, 헬스체크 |
-| **운영 환경** | **Linux 서버(권장·운영)** 와 **Windows 서버(개발·소규모 운영)** 를 모두 지원 — 내부 데이터베이스(SQLite/PostgreSQL)와 파일 저장소 양쪽 |
-| **제외** | 자체 PatchCore 학습·추론(후속 확장), 전기적 결함 검사, 모바일 전용 앱 |
+| **서버 기능** | 인증·권한, 검사 접수·대기열(1건씩)·취소·재검사, MinIO 객체 저장, 외부 PatchCore 엔진 어댑터, 검토 확정, 이력·통계, PCB·모델·연결 관리, 감사, 헬스체크 |
+| **운영 환경** | GB10 서버 한 대의 Docker Compose(FastAPI · PostgreSQL · MinIO · Nginx · 엔진). 개발 PC는 같은 구성을 Docker로 실행 |
+| **제외** | 자체 PatchCore 학습·추론, 정밀·잠재 결함 검사, 기업 품번 관리, Redis·별도 Worker, 모바일 전용 앱 |
 | **시안과의 관계** | 시안의 화면·문구·상태 규칙은 그대로 두고, 서버가 같은 규칙을 강제합니다(시안의 클라이언트 측 규칙은 서버 규칙의 사본일 뿐) |
 
-> **핵심 한 문장:** 서버는 **저장소 루트 하나(`STORAGE_ROOT`)** 안에서만 파일을 읽고 쓰며, 경로는 어디서나 **루트 기준 상대 경로 + `/`** 로 주고받습니다. 그래서 Linux ↔ Windows, 개발 ↔ 운영 서버가 바뀌어도 DB와 API 계약은 그대로입니다.
+> **핵심 한 문장:** 검사 이미지와 결과 파일은 **MinIO**에 두고 DB에는 Object Key만 기록하며, 사진을 접수하면 **대기열에서 1건씩** 검사합니다.
+
+### 기획안에 없어서 이번 설계에서 뺀 시안 기능 (후속 후보)
+
+기획안을 따르면서 아래 기능은 서버 설계에서 제외했습니다. 이전 판(커밋 `f7cac26` 시점의 설계서)에 상세 설계가 남아 있어 필요할 때 되살릴 수 있습니다. 시안의 해당 화면은 서버 연동이 필요해질 때 다시 정합니다.
+
+| 뺀 기능 | 시안 위치 | 비고 |
+|---|---|---|
+| 서버 폴더 파일 관리자(폴더 탐색·썸네일·경로 입력), 폴더 일괄 검사 | SC-02 · FN-24 · FN-22 | 입력은 이미지 업로드 1장씩으로 단순화 |
+| 데이터뱅크 파일 관리(PCB별 정상 이미지·Memory Bank 업로드) | SC-08 · FN-23 | 기획안에 없음 |
+| 큰 파일 청크 업로드·같은 이름 파일의 덮어쓰기/이름 바꾸기 | FN-23 | 검사 이미지는 10MB 이하, MinIO에 ID로 저장해 이름 충돌 없음 |
+| 보관 기간 정리·저장소 설정(경로·OS·DB 종류) | SC-06 · FN-21 | 기획안은 보관 정책을 추후 검토로 둠 |
+| 임계값 변경 | SC-05 · FN-16 | 기획안은 엔진 임계값 사용, 자동 보정은 추후 |
+| 이력 CSV 내보내기 | SC-04 · FN-13 | 기획안에 없음 |
+| Linux/Windows 겸용 경로 규칙 | — | 서버 폴더 탐색을 뺐으므로 불필요 |
 
 ## 2. 문제와 설계 목표
 
@@ -34,49 +47,43 @@
 
 | 항목 | 시안(현재) | 서버(이 문서) |
 |---|---|---|
-| 폴더 목록 | 샘플 이미지로 만든 가상 트리 | 실제 `STORAGE_ROOT` 아래 폴더를 읽는 API (`GET /api/storage/list`) |
-| 경로 검증 | 화면에서 OS 규칙 흉내 | 서버가 **모든 요청에서** 검증 (루트 밖 · `..` · 링크 · 금지 문자) |
-| 이미지 선택 후 검사 | 대기열에 샘플 이미지 추가 | 선택한 **경로**를 서버에 보내 서버가 직접 읽어 검사 (브라우저로 재업로드 없음) |
-| 일괄 검사 | 브라우저 타이머가 한 장씩 처리 | 서버 **잡(job)** 이 처리, 진행률 조회·재개 가능 |
-| 설정(OS·경로·보관 기간) | 메모리 저장 | DB 저장 + **존재·쓰기 권한까지 검증** |
+| 검사 | 브라우저 타이머가 점수를 만들어 대기열에서 한 장씩 처리 | 업로드를 MinIO에 저장하고 서버 **대기열**이 엔진을 호출해 1건씩 처리 |
+| 파일 | 브라우저 메모리의 샘플 이미지 | MinIO의 원본·결과 파일(Object Key) |
 | 권한 | 화면에서 버튼 비활성화 | 서버가 매 요청마다 역할 검증 |
-| 보관 기간 정리 | 안내 토스트 | 매일 배치가 실제 삭제(무제한은 건너뜀) |
+| 판정·검토 | 클라이언트 규칙 | AI 판정 불변, 사용자 검토는 별도 보존 |
 
 ### 설계 원칙
 
-1. **루트 안에서만:** 저장소 루트 밖의 어떤 경로도 읽거나 쓰지 않는다. 검증은 문자열 비교가 아니라 `resolve()` 결과의 경로 비교로 한다.
-2. **상대 경로가 표준:** 내부 · DB · API는 루트 기준 상대 경로(`/입고/2026-11-21/a.jpg`)만 쓰고, 절대 경로는 서버 OS와 설정에서만 조합한다.
-3. **OS와 무관한 이름 규칙:** Windows 금지 문자·예약어·끝 점/공백은 Linux에서도 거부해, 나중에 서버를 옮겨도 열리지 않는 파일이 생기지 않게 한다. 대소문자 구분만 OS 규칙을 따른다.
-4. **UI에 의존하지 않는 권한:** 모든 쓰기·관리자 API는 서버가 역할을 다시 검증한다.
-5. **AI 최초 판정 불변:** `anomaly_score` · `ai_judgment` · `threshold_used` · `model_version_id`는 생성 후 바꾸지 않는다(DB 트리거로도 차단).
-6. **불완전 검사는 정상이 아님:** 외부 API 실패·타임아웃은 저장하지 않고, 어떤 경우에도 `NORMAL`로 만들지 않는다.
-7. **외부 의존 격리:** 외부 API 호출은 `InferenceAdapter` 한 곳에서만 하고, 장애 시에도 조회·검토·설정은 동작한다.
-8. **무거운 일은 비동기로:** 일괄 검사·썸네일·정리는 요청 스레드를 막지 않고, 상한(페이지·스캔·PatchCore API 동시 호출 수)으로 서버를 보호한다.
-9. **재현 가능한 운영:** 설정은 환경변수·DB, 변경은 마이그레이션, 모든 중요한 행위는 감사 로그로 남긴다.
+1. **AI 최초 판정 불변:** `image_anomaly_score` · `ai_judgment` · `threshold_used` · `model_version_id`는 생성 후 바꾸지 않는다(DB 트리거로도 차단). 사람이 AI 결과를 덮어쓰지 않는다.
+2. **불완전 검사는 정상이 아님:** 엔진 실패·타임아웃은 검사를 `FAILED`로 표시하고 판정을 만들지 않으며, 어떤 경우에도 `PASS`로 만들지 않는다. 필수 결과 파일이 저장되지 않으면 `COMPLETED`로 처리하지 않는다.
+3. **UI에 의존하지 않는 권한:** 모든 쓰기·관리자 API는 서버가 역할을 다시 검증한다.
+4. **외부 의존 격리:** 엔진 호출은 `InferenceAdapter`, 파일 저장은 `ObjectStorage` 한 곳에서만 하고, 장애 시에도 이력 조회·검토는 동작한다.
+5. **무거운 일은 비동기로:** 검사는 요청 스레드를 막지 않고 대기열에서 **동시 1건**으로 처리해 엔진과 GPU를 보호한다.
+6. **파일은 ID로 저장:** Object Key는 PCB·모델 이름이 아니라 이미지 ID로 만들어 이름이 바뀌어도 영향이 없다. 원본은 덮어쓰지 않는다.
+7. **재현 가능한 운영:** 설정은 환경변수, 변경은 마이그레이션, 중요한 행위는 감사 로그로 남긴다.
 
 ## 3. 용어
 
 | 용어 | 뜻 |
 |---|---|
-| **저장소 루트 (`STORAGE_ROOT`)** | 서버가 검사 이미지를 두는 최상위 폴더. 환경변수/설정으로 지정하는 절대 경로 |
-| **상대 경로 (`rel`)** | 루트를 `/`로 보는 경로. 예: `/입고/2026-11-21/a.jpg`. 구분자는 항상 `/` |
-| **표시 경로** | 사람이 보는 전체 경로. Linux `/srv/circuiteye/storage/입고`, Windows `D:\circuiteye\storage\입고` |
-| **이식성(portable) 이름** | Windows 금지 문자·예약어·끝 점/공백이 없는 이름. 이식성이 없는 이름은 목록에서 건너뛰고 `skipped`로 센다 |
-| **잡(job)** | 일괄 검사처럼 오래 걸리는 작업. 건별 상태(`job_items`)를 DB에 저장해 재개할 수 있다 |
-| **InferenceAdapter** | 외부 PatchCore API 호출·응답 정규화·헬스체크를 맡는 교체 가능한 어댑터 |
+| **검사 대기열(큐)** | 검사 상태(`WAITING`·`ING`…)를 DB에 저장한 순서 대기 목록. 서버가 1건씩 꺼내 실행한다 |
+| **MinIO · Object Key** | S3 호환 객체 저장소와 그 안의 파일 주소(예: `originals/2026/11/21/201.jpg`). DB에는 이 주소만 적는다 |
+| **InferenceAdapter** | 외부 PatchCore 엔진 호출·응답 정규화·헬스체크를 맡는 교체 가능한 어댑터 |
+| **AI 판정 / 사용자 판정** | AI 판정(`ai_judgment`)은 엔진 결과, 사용자 판정(`final_judgment`)은 사람이 검토한 결과. 둘 다 `PASS`/`FAIL`이며 각각 보존한다 |
+| **`FAIL`과 `FAILED`** | `FAIL`은 검사 **판정**(이상 의심), `FAILED`는 검사 **실행 자체의 실패** |
+| **전처리 이미지** | 엔진 입력 형태로 바뀐 사진. 관리자가 확인하는 용도이며 서버 로컬 폴더에 둔다(DB 컬럼 없음) |
 | **스냅샷** | 검사 당시의 임계값·모델 버전. 이후 설정이 바뀌어도 기존 검사에는 영향이 없다 |
 
 ## 4. 사용자와 권한
 
-| 기능 | 검사원 (`inspector`) | 관리자 (`admin`) |
+| 기능 | 사용자 (`USER`) | 관리자 (`ADMIN`) |
 |---|:---:|:---:|
-| 저장소 폴더 탐색 · 썸네일 · 경로로 검사 · 일괄 검사 | ● | ● |
-| 저장소 **절대 경로(표시 경로)** 확인 | — (상대 경로만) | ● |
-| 서버 OS · 저장소 경로 · 보관 기간 · DB 종류 변경 | 조회 | ● |
-| 검토 확정(최종 판정) | ● | ● |
-| 데이터뱅크 업로드·삭제 · PCB 등록 · 모델/임계값 변경 | 조회 | ● |
-| 만료 이미지 정리 실행 · 감사 로그 조회 · 사용자 관리 | — | ● |
-| 잡 조회 | 본인 잡 | 전체 |
+| 이미지 업로드·검사 접수 · 본인 검사 조회·취소·재검사 | ● | ● |
+| 검토 확정(최종 판정) | 본인 검토 | ● (다른 사용자의 검토 수정 포함) |
+| 이력·대시보드·통계 조회 | ● | ● |
+| PCB·모델·PCB↔모델 연결 등록·변경 | 조회 | ● |
+| 사용자 관리 · 감사 로그 조회 · 전처리 이미지 열람 | — | ● |
+| 대기열 조회 | 본인 검사 | 전체 |
 
 ---
 
@@ -85,32 +92,32 @@
 ### 논리 구성
 
 ```
-[웹 콘솔 Next.js] --HTTP--> [리버스 프록시 nginx(Linux) / IIS·Caddy(Windows)]
-                                    |
-                            [FastAPI 서버 (uvicorn)]
-        +---------------+-----------+------------+----------------+
-        |               |           |            |                |
-   [인증·RBAC]   [저장소 서비스]  [검사 서비스]  [잡 워커]     [배치 스케줄러]
-        |          (경로 검증·       |         (일괄 검사,    (보관 정리·백업)
-        |           목록·썸네일)     |          PatchCore API 동시 100건)
-        |               |           v            |
-        |               |   [InferenceAdapter] --HTTPS--> [외부 PatchCore API]
-        v               v
-   [DB: SQLite/PostgreSQL]   [파일 저장소 STORAGE_ROOT (로컬 디스크 · NAS 마운트)]
+[웹 콘솔(React+Vite 정적 파일)] --HTTP--> [Nginx]
+                                            |
+                                    [FastAPI 서버 (uvicorn)]
+        +------------------+----------------+-----------------+
+        |                  |                |                 |
+   [인증·RBAC]       [검사 접수]      [검사 대기열]       [검토·이력·통계]
+        |                  |          (1건씩 순차 실행)           |
+        |                  v                 v                   |
+        |          [ObjectStorage]   [InferenceAdapter] --HTTP--> [PatchCore 엔진 REST]
+        v                  |                                     (GB10, 내부망)
+   [PostgreSQL]      [MinIO: 검사 원본·결과 (내부망 전용)]   [전처리 이미지 폴더(로컬)]
 ```
 
 ### 권고 기술 스택
 
 | 계층 | 기술 | 비고 |
 |---|---|---|
-| 웹 서버 | `Python 3.11+` · `FastAPI` · `uvicorn` | Linux는 `gunicorn -k uvicorn.workers.UvicornWorker`, Windows는 단일 `uvicorn` 서비스 |
-| 데이터 접근 | `SQLAlchemy 2.x` · `Alembic` · `Pydantic v2` | 개발 `SQLite`, 운영 `PostgreSQL 15+` — DDL 호환 유지 |
-| 파일 처리 | `pathlib` · `os.scandir` · `anyio.to_thread` · `Pillow` | 블로킹 파일 작업은 스레드 풀에서 실행 |
+| 웹 서버 | `Python 3.11+` · `FastAPI` · `uvicorn` | Docker 컨테이너 |
+| 데이터 접근 | `SQLAlchemy 2.x` · `Alembic` · `Pydantic v2` | `PostgreSQL 15+` 전용(개발 PC도 같은 DB) |
+| 객체 저장소 | `MinIO`(S3 호환) · `minio` 또는 `boto3` 클라이언트 | 검사 원본·Heatmap·Anomaly Map, 포트 9000은 내부망 전용 |
+| 이미지 검증 | `Pillow` | 매직 바이트 확인, 디코딩 검증, 해상도 기록 |
 | 외부 호출 | `httpx` (async) | 타임아웃 60초 · 5xx 2회 재시도 |
 | 인증 | `argon2-cffi` · 서버 세션(DB) | 토큰 없이 **세션 쿠키 2시간** |
-| 백그라운드 | 프로세스 내 워커 + DB 기반 잡 테이블(후속: `arq`/`RQ`) | MVP는 단일 서버 전제 |
+| 백그라운드 | 프로세스 내 작업 관리자(`InspectionTaskManager`) + DB 검사 상태 대기열 | Redis·별도 Worker 없음, 단일 서버 전제 |
 | 관측성 | JSON 로그 · `/healthz` · `/readyz` · Prometheus 호환 `/metrics` | 요청 ID로 추적 |
-| 테스트 | `pytest` · `httpx.AsyncClient` · 경로 테스트 벡터 표 | Linux·Windows CI 매트릭스 |
+| 테스트 | `pytest` · `httpx.AsyncClient` · 테스트 전용 PostgreSQL·MinIO | 기획안 T01~T27 기준을 따름 |
 
 ### 폴더 구조
 
@@ -120,352 +127,119 @@ server/
 │  ├─ main.py                 # FastAPI 앱 · 미들웨어(요청 ID, 오류 처리) · 라우터 등록
 │  ├─ config.py               # 환경변수(pydantic-settings)
 │  ├─ deps.py                 # current_user · require_role · DB 세션
-│  ├─ routers/                # auth · storage · inspections · jobs · reviews · history · stats
-│  │                          # · pcbs · models · settings · users · maintenance · audit · health
+│  ├─ routers/                # auth · inspections · queue · reviews · history · stats
+│  │                          # · pcbs · models · users · audit · health
 │  ├─ services/
-│  │  ├─ storage.py           # ★ 경로 검증 · 폴더 목록 · 썸네일 (이 문서 PART 03)
-│  │  ├─ inspection.py        # 검사 생성 · 판정 · 불변 규칙
-│  │  ├─ jobs.py              # 일괄 검사 잡 · 워커
-│  │  ├─ inference_adapter.py # 외부 API 어댑터 + MockAdapter
-│  │  ├─ retention.py         # 보관 기간 정리
+│  │  ├─ inspection.py        # 검사 접수 · 판정 · 불변 규칙 · 취소 · 재검사
+│  │  ├─ queue.py             # 검사 대기열 · InspectionTaskManager(1건씩)
+│  │  ├─ object_storage.py    # MinIO 업로드·다운로드(ObjectStorage 인터페이스)
+│  │  ├─ inference_adapter.py # PatchCoreAdapter + MockAdapter
 │  │  └─ audit.py
 │  ├─ models.py · schemas.py · db.py
 │  └─ migrations/             # Alembic
-├─ tests/                     # test_storage_paths.py (경로 벡터) · test_inspections.py · test_jobs.py …
+├─ data/preprocessed/         # 관리자용 전처리 이미지(Git 제외)
+├─ tests/                     # test_inspections.py · test_queue.py · test_auth.py …
 ├─ .env.example
 └─ pyproject.toml
 ```
 
-### 배포 구성 — Linux(권장) · Windows
+### 배포 구성 — GB10 Docker Compose
 
-| 항목 | Linux 서버 | Windows 서버 |
+| 서비스 | 역할 | 비고 |
 |---|---|---|
-| 실행 | `systemd` 서비스 + `gunicorn`(워커 2~4) 또는 Docker | `NSSM` 등으로 Windows 서비스 등록 + `uvicorn`(단일 프로세스) |
-| 프록시(HTTP) | `nginx`(80번 포트). 업로드 크기·시간 제한은 아래 "프록시·업로드·시간 제한 설정". HTTPS는 후속 | `IIS`(ARR) 또는 `Caddy`. 요청 크기·시간 제한은 아래 설정 |
-| 저장소 루트 | `/srv/circuiteye/storage` (전용 계정 `circuiteye`, 권한 750) | `D:\circuiteye\storage` 또는 `\\NAS\공유` (서비스 계정에 읽기·쓰기 권한) |
-| DB | `PostgreSQL`(운영) 또는 `SQLite`(소규모, `data/app.db`) | 동일 (`PostgreSQL` Windows 설치판 또는 `SQLite`) |
-| 파일 잠금·삭제 | 열려 있는 파일도 삭제 가능(링크 해제) | 열려 있는 파일은 삭제 실패 → 정리 배치가 재시도 후 다음 실행으로 이월 |
-| 백업 | `pg_dump` / `sqlite3 .backup` + `rsync` | `pg_dump` / `.backup` + `robocopy /MIR` |
-| 줄바꿈·경로 | 로그·CSV는 UTF-8, 경로는 `/` 내부 표현 | 동일(표시만 `\`) |
+| `nginx` | 정적 웹 + `/api` 프록시 | 80번 포트(HTTP). 웹과 API를 같은 주소로 두어 CORS 불필요. HTTPS는 후속 |
+| `backend` | FastAPI | 내부 8000 |
+| `postgres` | PostgreSQL | 내부 5432, 볼륨 분리 |
+| `minio` | 객체 저장소 | 내부 9000, 관리 콘솔은 관리자용 내부 접근만 |
+| `engine` | PatchCore 엔진 REST | 내부망 전용, Swagger는 관리자 접근만 |
 
-### 프록시·업로드·시간 제한 설정 (HTTP 기준, 최대한 느슨하게)
+운영과 테스트는 Compose 프로젝트 이름과 볼륨을 분리해 테스트가 운영 DB·MinIO·GPU에 영향을 주지 않게 합니다. GB10은 ARM64이므로 엔진·라이브러리 호환을 0단계에서 확인합니다(R-11).
 
-원칙: **프록시는 크기·시간을 막지 않고, 실제 상한(이미지 100MB · 뱅크 파일 20GB · 장수)은 서버 앱이 강제**합니다. 큰 파일은 64MB 조각으로 나눠 보내므로(청크 업로드) 한 요청이 작고, 프록시·IIS의 요청 크기 한계(IIS는 최대 약 4GB)와 무관합니다.
+### 프록시 설정 (HTTP 기준)
 
-| 항목 | 값 | 이유 |
-|---|---|---|
-| `client_max_body_size` | `0` (검사 끔) | 업로드가 프록시에서 413으로 끊기지 않게 함. 100MB·20GB 상한은 앱이 스트리밍 중 바이트를 세어 초과 시 중단 |
-| `proxy_request_buffering` | `off` | 업로드를 프록시 임시 디스크에 한 번 더 쌓지 않고 바로 전달(디스크·시간 절약) |
-| `proxy_buffering` | `off` | 진행률 SSE와 큰 다운로드를 즉시 전달 |
-| `client_body_timeout` · `send_timeout` | `3600s` | 느린 회선의 대용량 전송 허용 |
-| `proxy_send_timeout` · `proxy_read_timeout` | `3600s` | 오래 걸리는 응답(CSV·일괄 검사 SSE) 유지 |
-| `proxy_connect_timeout` | `60s` | 앱 연결 대기 |
-| `keepalive_timeout` | `300s` | 연결 재사용 |
-| gunicorn | `--timeout 3600 --graceful-timeout 120 --keep-alive 75` | 워커가 긴 업로드 중 강제 종료되지 않게 함 |
-| uvicorn(Windows) | `--timeout-keep-alive 75` | 단일 프로세스 서비스 |
-| IIS/ARR(Windows) | `maxAllowedContentLength=4294967295`, ARR 시간 제한 `3600`초 | IIS 최대치. 조각(≤256MB) 단위라 문제없음 |
+이미지는 10MB 이하라 업로드 제한은 작게 두되 넉넉한 여유를 줍니다. 검사 진행 SSE가 끊기지 않도록 응답 버퍼링을 끕니다.
 
 ```
-# /etc/nginx/conf.d/circuiteye.conf (HTTP, 80번 포트)
 server {
   listen 80;
-  server_name _;                      # 시연: 서버 IP 또는 내부 이름
-  client_max_body_size 0;             # 크기 검사는 앱이 한다
-  client_body_timeout 3600s;  client_header_timeout 120s;  send_timeout 3600s;
-  keepalive_timeout 300s;
-  proxy_request_buffering off;  proxy_buffering off;
-  proxy_connect_timeout 60s;  proxy_send_timeout 3600s;  proxy_read_timeout 3600s;
+  server_name _;
+  client_max_body_size 20m;           # 이미지 10MB 상한(앱이 강제)에 여유를 둠
+  client_body_timeout 300s;  send_timeout 300s;  keepalive_timeout 300s;
   location /api/ {
-    proxy_pass http://127.0.0.1:8000;
+    proxy_pass http://backend:8000;
     proxy_http_version 1.1;
+    proxy_buffering off;              # SSE 즉시 전달
+    proxy_read_timeout 3600s;  proxy_send_timeout 300s;  proxy_connect_timeout 60s;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header Connection "";
   }
-  location / { proxy_pass http://127.0.0.1:3000; }   # 웹 콘솔(Next.js)
+  location / { root /usr/share/nginx/html; try_files $uri /index.html; }
 }
 ```
 
-웹 콘솔과 API를 **같은 주소**로 두는 위 구성이 기본입니다(같은 출처라 CORS 불필요). 업로드 전에는 저장소 여유 용량이 파일 크기의 1.1배 이상인지 확인합니다.
+MinIO와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
 
 ---
 
 # PART 02. 서버 기능 정의
 
-## 1. 기능 목록 (`BE-01` ~ `BE-23`)
+## 1. 기능 목록 (`BE-01` ~ `BE-{{N:funcs}}`)
 
 {{T:funcs}}
 
 ## 2. 상태와 불변 규칙
 
-### 검사 판정 상태 (시안 설계서와 동일)
+### 검사 판정 (PASS / FAIL)
 
 | 상황 | `ai_judgment` | `final_judgment` | 설명 |
 |---|---|---|---|
-| AI 정상 | `NORMAL` | `NORMAL` (자동 확정, `reviewed_by` NULL) | 점수 < 임계값 |
-| AI 이상 의심 | `ANOMALY` | NULL (검토 대기) | 점수 ≥ 임계값 |
-| 검사원 확정 | 불변 | `NORMAL` 또는 `DEFECT` | `PUT /api/reviews/{id}`, 재판정 가능 |
-| API 오류 | — | — | **저장하지 않음**, `502 INFERENCE_UNAVAILABLE` |
+| AI 정상 | `PASS` | `PASS` (자동 확정, `reviewed_by` NULL) | 엔진 판정이 정상 |
+| AI 이상 의심 | `FAIL` | NULL (검토 대기) | 엔진 판정이 이상 |
+| 사용자 확정 | 불변 | `PASS` 또는 `FAIL` | `PUT /api/reviews/{id}`, 재판정 가능. AI `FAIL`에 사용자 `PASS`는 오경보 후보로 기록 |
+| 검사 실행 실패 | — | — | 검사 상태가 `FAILED`, 판정 없음(`FAIL` 판정과 다름) |
 
-### 일괄 검사 잡 상태
+### 검사 상태와 대기열
 
-| 대상 | 상태 흐름 | 규칙 |
+| 상태 | 뜻 | 다음 상태 |
 |---|---|---|
-| 잡 `jobs.status` | `QUEUED` → `RUNNING` → `DONE` / `FAILED` / `CANCELED` | 건별 실패가 있어도 잡은 `DONE`(실패 수 표시). 외부 API가 계속 불가하면 `FAILED` |
-| 건 `job_items.status` | `PENDING` → `RUNNING` → `DONE` / `FAILED` | `INFERENCE_UNAVAILABLE`은 최대 3회 재시도. 서버 재시작 시 `RUNNING`은 `PENDING`으로 되돌려 재개 |
-| 멱등 | `(job_id, seq)` UNIQUE | 같은 건을 두 번 저장하지 않는다(재개 시 `inspection_id`가 있으면 건너뜀) |
-| 재요청 | 실패한 경로만 새 잡으로 다시 요청 | 같은 경로를 다시 검사하는 것은 허용(재검사) |
+| `WAITING` | 대기열에서 순서를 기다림 | `ING` · `CANCELLED` |
+| `ING` | 지금 엔진으로 검사 중(동시에 1건) | `COMPLETED` · `FAILED` · `CANCELLED` |
+| `COMPLETED` | 결과(점수·판정·Heatmap·Anomaly Map)를 모두 저장함. `FAIL` 판정도 `COMPLETED` | 종결(재검사로 새 검사 등록 가능) |
+| `FAILED` | 엔진 오류·타임아웃·필수 결과 파일 저장 실패 | 종결(재검사 가능) |
+| `CANCELLED` | 사용자가 취소 | 종결 |
+
+| 규칙 | 내용 |
+|---|---|
+| 순서 | 접수 순서(FIFO), `queued_at` 기준. 한 번에 `ING`는 1건 |
+| 허용 외 전이 | 위 표에 없는 변경은 `409 INSPECTION_NOT_CANCELLABLE` |
+| 취소·완료 동시 발생 | 상태 전이 검증으로 종결 상태 하나만 확정, 취소된 검사에 늦게 도착한 결과는 버림 |
+| 슬롯 | 엔진 호출이 끝나기 전에는 `ING` 슬롯을 놓지 않음 |
+| 재시작 | `WAITING`은 DB에 남아 이어서 처리, 남은 `ING`는 `FAILED`로 조정(재검사로 다시 등록) |
+| 재검사 | `previous_inspection_id`로 이전 검사와 연결, 원본 이미지를 재사용할 수 있음 |
+| 부분 파일 | 필수 결과 파일이 모두 저장된 뒤 한 트랜잭션으로 결과와 `COMPLETED`를 확정, 미완료 부분 파일은 정상 결과로 제공하지 않음 |
 
 ### 불변 규칙
 
 1. **AI 최초 판정 불변** — API와 DB(트리거) 양쪽에서 수정 차단.
 2. **불완전 검사 정상 처리 금지.**
-3. **스냅샷 격리** — 임계값·모델 버전·저장소 경로 변경은 이후 검사에만 적용(기존 레코드의 상대 경로는 유지).
-4. **외부 의존 격리** — 외부 API·저장소 장애 시 이력·검토·설정은 계속 동작(`/readyz`만 `503`).
-5. **권한 분리** — 관리자 전용 기능은 서버에서도 `admin`만 허용.
-6. **루트 밖 접근 금지** — 어떤 API도 `STORAGE_ROOT` 밖의 파일을 읽거나 쓰지 않는다.
+3. **스냅샷 격리** — 임계값·모델 버전·연결 변경은 이후 검사에만 적용.
+4. **외부 의존 격리** — 엔진·MinIO 장애 시 이력·검토·사용자 관리는 계속 동작(`/readyz`만 `503`).
+5. **권한 분리** — 관리자 전용 기능은 서버에서도 `ADMIN`만 허용.
 
 ---
 
-# PART 03. 저장소(폴더 목록) API 상세
-
-이 장이 **"실제 서버 폴더 목록 API 구현"** 의 구현 명세입니다.
-
-## 1. 요구와 설계 결정
-
-| 요구 (시안 `FN-24`) | 서버 설계 결정 |
-|---|---|
-| 팝업에서 폴더를 둘러보며 이미지·폴더를 다중 선택 | `GET /api/storage/list`로 **한 폴더씩** 목록을 받고, 폴더 선택(하위 전체)은 서버가 아니라 화면에서 하위 폴더를 재귀 조회해 처리하거나 `POST /api/inspections/batch`에 폴더 경로를 보내 서버가 풀어서 처리(후속) |
-| 경로 입력칸(Linux·Windows 표기) | 입력 해석은 **화면이 상대 경로로 변환**해 API에 `path`로 전달. 서버도 `\`를 `/`로 받아들이되 절대 경로(드라이브·UNC)는 허용하지 않음 |
-| 저장소 밖 · `..` · 없는 폴더 거부 | `PATH_TRAVERSAL` · `PATH_OUTSIDE_ROOT` · `PATH_NOT_FOUND` |
-| 이미지가 아닌 파일 흐리게 | 응답의 `is_image`로 표시 결정 |
-| 목록/격자 보기 · 썸네일 | `GET /api/storage/thumb` (160/320px, 캐시) |
-| 이미 담긴 경로 제외 · 50장 상한 | 화면이 처리하고, 서버도 일괄 검사에서 상한(`MAX_BATCH`, 기본 500)과 중복 경로 제거를 재검증 |
-| 서버 OS 표기 | `GET /api/storage/info`가 OS·표시 경로를 제공 (표시 경로는 관리자에게만) |
-
-## 2. 경로 규칙과 정규화 순서
-
-1. 입력 문자열의 **널 문자·길이**(200자 상한 — OS 경로 길이 한계 때문에 늘리지 않음) 검사 → `PATH_INVALID`.
-2. **유니코드 NFC 정규화**(macOS 유래 NFD 파일명 대응).
-3. `\`를 `/`로 바꾸고 `/`로 분해, 빈 조각과 `.` 제거.
-4. 각 조각 검사: `..` → `PATH_TRAVERSAL` / Windows 금지 문자(`< > : " | ? *`)·제어 문자·예약어(`CON` `PRN` `AUX` `NUL` `COM1~9` `LPT1~9`, 확장자 포함)·끝 점·끝 공백 → `PATH_INVALID` (**Linux에서도 동일 적용**).
-5. 상대 경로 `"/" + "/".join(조각)` 생성 → `STORAGE_ROOT`에 이어붙여 **`resolve()`** (심볼릭 링크를 따라간 실제 위치).
-6. 실제 위치가 루트와 같거나 루트의 하위(`root in real.parents`)가 아니면 `PATH_OUTSIDE_ROOT`.
-7. 존재·폴더 여부·읽기 권한 확인 → `PATH_NOT_FOUND` / `NOT_A_DIRECTORY` / `PERMISSION_DENIED`.
-
-> 접두 문자열 비교(`startswith`)는 `/srv/storage`와 `/srv/storage-evil`을 구분하지 못하므로 사용하지 않습니다. 경로 객체의 `parents` 비교를 사용하고, Windows에서는 `WindowsPath`가 대소문자를 구분하지 않고 비교합니다.
-
-## 3. `GET /api/storage/list` 명세
-
-| 항목 | 내용 |
-|---|---|
-| 권한 | 로그인한 모든 사용자 (`inspector` · `admin`) |
-| 쿼리 | `path`(기본 `/`) · `cursor`(이전 응답의 `next_cursor`) · `limit`(1~1000, 기본 200) · `q`(이름 검색, 대소문자 무시, ≤200자) · `images_only`(기본 false) · `count_images`(기본 false: 폴더별 하위 이미지 수 계산, 깊이 5·50,000개 상한·60초 캐시) |
-| 정렬 | 폴더 먼저, 이름(대소문자 무시) 오름차순. 커서는 마지막 항목의 정렬 키(키셋 방식 — 중간에 파일이 추가돼도 중복·누락이 적음) |
-| 제외 | 이름이 `.`으로 시작하는 숨김 항목 · 심볼릭 링크 · 이식성 없는 이름(`skipped`로 개수만 알림) |
-| 상한 | 폴더 한 곳의 스캔 100,000개 초과 시 `truncated: true` (이름 검색으로 좁히도록 안내) |
-| 감사 | `PATH_TRAVERSAL` · `PATH_OUTSIDE_ROOT` 거부는 감사 로그에 기록 |
-
-**응답 예시 (200)**
-
-```json
-{
-  "path": "/입고/2026-11-21",
-  "parent": "/입고",
-  "entries": [
-    { "name": "라인B", "type": "dir", "is_image": false, "size": null,
-      "modified": "2026-11-19T06:05:00+00:00", "image_count": 12, "count_capped": false },
-    { "name": "normal_01_dslr_pcb100.jpg", "type": "file", "is_image": true, "size": 90120,
-      "modified": "2026-11-21T00:12:00+00:00" },
-    { "name": "촬영기록.csv", "type": "file", "is_image": false, "size": 2140,
-      "modified": "2026-11-21T00:12:00+00:00" }
-  ],
-  "next_cursor": null,
-  "truncated": false,
-  "skipped": 0
-}
-```
-
-**오류 응답 형식 (모든 API 공통)**
-
-```json
-{ "code": "PATH_OUTSIDE_ROOT", "message": "저장소 밖의 경로입니다", "request_id": "01JD8…" }
-```
-
-## 4. 구현 참조 코드 (파이썬 · 서버 환경에서 테스트 필요)
-
-```python
-# server/app/services/storage.py  — 참조 구현 (설계 확인용, 서버 환경에서 pytest로 검증할 것)
-from __future__ import annotations
-import base64, json, os, unicodedata
-from datetime import datetime, timezone
-from pathlib import Path
-
-IMAGE_EXT = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
-WIN_BAD = set('<>:"|?*')
-WIN_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
-MAX_REL_LEN, MAX_SCAN = 200, 100_000
-
-
-class StorageError(Exception):
-    def __init__(self, code: str, status: int, message: str):
-        super().__init__(message)
-        self.code, self.status, self.message = code, status, message
-
-
-def _portable(name: str) -> bool:
-    """Windows에서도 열 수 있는 이름인가 (OS와 무관하게 같은 규칙을 적용)."""
-    return not (any(c in WIN_BAD or ord(c) < 32 for c in name) or name[-1:] in (" ", ".")
-                or name.split(".")[0].upper() in WIN_RESERVED)
-
-
-def parse_rel(raw: str) -> str:
-    """사용자 입력 -> 정규화된 상대 경로('/a/b', 루트는 '/')."""
-    if "\x00" in raw or len(raw) > MAX_REL_LEN * 2:
-        raise StorageError("PATH_INVALID", 400, "경로에 쓸 수 없는 문자가 있거나 너무 깁니다")
-    text = unicodedata.normalize("NFC", raw).replace("\\", "/")
-    segs = [s for s in text.split("/") if s not in ("", ".")]
-    for s in segs:
-        if s == "..":
-            raise StorageError("PATH_TRAVERSAL", 400, "상위 경로(..)는 사용할 수 없습니다")
-        if not _portable(s):
-            raise StorageError("PATH_INVALID", 400, f"사용할 수 없는 이름입니다: {s}")
-    rel = "/" + "/".join(segs)
-    if len(rel) > MAX_REL_LEN:
-        raise StorageError("PATH_INVALID", 400, "경로가 너무 깁니다")
-    return rel
-
-
-def _key(r: dict) -> tuple:
-    return (r["type"] != "dir", r["name"].casefold(), r["name"])
-
-
-class Storage:
-    def __init__(self, root: str):
-        self.root = Path(root).resolve(strict=True)      # 루트가 없으면 서버 시작 실패
-
-    def to_abs(self, rel: str) -> Path:
-        cand = self.root.joinpath(*[s for s in rel.split("/") if s])
-        real = cand.resolve(strict=False)                # 심볼릭 링크를 따라간 실제 위치
-        if real != self.root and self.root not in real.parents:
-            raise StorageError("PATH_OUTSIDE_ROOT", 403, "저장소 밖의 경로입니다")
-        return real
-
-    def list_dir(self, rel: str, *, cursor: str | None = None, limit: int = 200,
-                 q: str | None = None, images_only: bool = False) -> dict:
-        d = self.to_abs(rel)
-        rows, skipped, truncated = [], 0, False
-        try:
-            if not d.exists():
-                raise StorageError("PATH_NOT_FOUND", 404, "폴더를 찾을 수 없습니다")
-            if not d.is_dir():
-                raise StorageError("NOT_A_DIRECTORY", 400, "폴더가 아닙니다")
-            with os.scandir(d) as it:
-                for n, e in enumerate(it):
-                    if n >= MAX_SCAN:
-                        truncated = True
-                        break
-                    name = unicodedata.normalize("NFC", e.name)
-                    if name.startswith(".") or e.is_symlink():
-                        continue
-                    if not _portable(name):
-                        skipped += 1
-                        continue
-                    is_dir = e.is_dir(follow_symlinks=False)
-                    ext = os.path.splitext(name)[1].lower()
-                    if (not is_dir and images_only and ext not in IMAGE_EXT) or \
-                       (q and q.casefold() not in name.casefold()):
-                        continue
-                    st = e.stat(follow_symlinks=False)
-                    rows.append({
-                        "name": name, "type": "dir" if is_dir else "file",
-                        "is_image": (not is_dir) and ext in IMAGE_EXT,
-                        "size": None if is_dir else st.st_size,
-                        "modified": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(),
-                    })
-        except PermissionError:
-            raise StorageError("PERMISSION_DENIED", 403, "폴더를 읽을 권한이 없습니다")
-        except OSError as ex:
-            raise StorageError("STORAGE_UNAVAILABLE", 503, "저장소에 접근할 수 없습니다") from ex
-        rows.sort(key=_key)
-        if cursor:
-            last = tuple(json.loads(base64.urlsafe_b64decode(cursor)))
-            rows = [r for r in rows if _key(r) > last]
-        page = rows[:limit]
-        nxt = base64.urlsafe_b64encode(json.dumps(_key(page[-1])).encode()).decode() if len(rows) > limit else None
-        return {"entries": page, "next_cursor": nxt, "truncated": truncated, "skipped": skipped}
-```
-
-```python
-# server/app/routers/storage.py  — 라우터 참조 구현
-import anyio
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-
-router = APIRouter()
-
-@router.get("/api/storage/list")
-async def storage_list(request: Request, path: str = "/", cursor: str | None = None,
-                       limit: int = Query(200, ge=1, le=1000), q: str | None = Query(None, max_length=200),
-                       images_only: bool = False, user=Depends(current_user)):
-    try:
-        rel = parse_rel(path)
-        data = await anyio.to_thread.run_sync(          # 블로킹 디스크 접근은 스레드 풀에서
-            lambda: storage.list_dir(rel, cursor=cursor, limit=limit, q=q, images_only=images_only))
-    except StorageError as e:
-        if e.code in ("PATH_TRAVERSAL", "PATH_OUTSIDE_ROOT"):
-            audit.log(user, "storage.denied", target=path, request=request)
-        raise HTTPException(e.status, detail={"code": e.code, "message": e.message})
-    parent = None if rel == "/" else (rel.rsplit("/", 1)[0] or "/")
-    return {"path": rel, "parent": parent, **data}
-```
-
-> 위 코드에 포함되지 않은 부분(`count_images` 계산·캐시, 감사 로그 구현, `current_user` 의존성)은 PART 04 설계에 따라 구현합니다. 개발 PC에는 파이썬이 설치되어 있지 않아 **이 코드는 아직 실행·테스트하지 않았습니다.** 8장 테스트 벡터를 `pytest`로 옮겨 Linux와 Windows에서 통과시키는 것이 1차 완료 기준입니다.
-
-## 5. Linux · Windows 호환 매트릭스
-
-| 주제 | Linux | Windows | 서버의 처리 |
-|---|---|---|---|
-| 구분자 | `/` | `\` (`/`도 허용) | 내부·API·DB는 항상 `/`, 표시 때만 OS 표기로 변환 |
-| 대소문자 | 구분 | 구분 안 함 | 경로 탐색은 OS 규칙을 따르고, 목록 정렬·검색은 `casefold`로 통일 |
-| 절대 경로 형태 | `/srv/…` | `D:\…` · `\\서버\공유` | API는 절대 경로를 받지 않음(상대 경로만). 루트 설정(`storage_root`)만 OS 규칙으로 검증 |
-| 금지 이름 | 거의 없음 | `< > : " ? *` · 세로선 문자 · 예약어 · 끝 점/공백 | **양 OS 동일하게 거부**해 이식성 확보 |
-| 심볼릭 링크 | 일반적 | 관리자 권한·정션 | `resolve()`로 탈출 검사 + 목록에서 링크 제외 |
-| 경로 길이 | 4096(PATH_MAX) | 260(기본, 긴 경로 설정 시 확장) | 앱에서 200자로 제한(OS 한계 때문에 늘리지 않는 유일한 한도) |
-| 열린 파일 삭제 | 가능 | 실패 가능 | 정리 배치가 실패 시 다음 실행으로 이월 |
-| 권한 | 사용자·그룹·모드 | ACL | 서비스 계정에 루트 읽기·쓰기만 부여(최소 권한) |
-| 파일명 인코딩 | UTF-8 바이트 | UTF-16 | NFC 정규화로 통일, 깨진 이름은 `skipped` |
-| 파일 시각 | mtime | mtime | UTC ISO 8601로 응답 |
-| DB | PostgreSQL · SQLite | PostgreSQL · SQLite | `DATABASE_URL`만 바꾸면 동일 동작 |
-
-## 6. 연계 API
-
-* **`GET /api/storage/info`** — `{os, root_display, writable, free_bytes, total_bytes, free_level, retention_days}`. `free_level`은 여유 비율이 10% 초과면 `ok`, 10% 이하면 `caution`(주의), 5% 이하면 `warning`(경고)입니다. `root_display`(절대 경로)는 관리자에게만 포함하고 검사원에게는 생략합니다. 화면은 이 값으로 경로 입력칸·`서버 OS` 표시를 그립니다.
-* **`GET /api/storage/thumb?path=&w=160|320`** — 원본의 매직 바이트와 디코딩을 확인하고 `WebP`로 축소해 `STORAGE_ROOT/.cache/thumbs/{sha1(rel+mtime+w)}.webp`에 캐시, `ETag`·`Cache-Control: private, max-age=3600`을 붙입니다. 캐시 폴더는 목록에서 숨김(점으로 시작)입니다.
-* **`POST /api/inspections`** — JSON `{pcb_id, storage_path}`를 받으면 서버가 `to_abs()`로 파일을 열어 검사합니다(브라우저로 재업로드 없음). 파일은 허용 확장자·크기(100MB)·매직 바이트 검사를 통과해야 합니다. `inspections.source`는 `STORAGE`, `image_path`는 상대 경로입니다.
-* **`POST /api/inspections/batch`** — `{pcb_id, paths[≤500]}` → 중복 경로 제거·검증 후 `202 {job_id}`. 진행은 `GET /api/jobs/{id}`(주기 조회) 또는 SSE로 받습니다.
-* **설정 저장(`PUT /api/settings`)** — `storage_root` 변경 시 OS 규칙 검증, **존재·폴더·쓰기 가능 여부** 확인(임시 파일 생성 후 삭제), 실패하면 `422 SETTING_INVALID`. 변경은 새 검사부터 적용되며 기존 레코드의 상대 경로는 유지되므로, 루트를 옮길 때는 폴더 내용도 함께 옮겨야 한다는 안내를 응답과 감사 로그에 남깁니다.
-
-## 7. 보안 규칙
-
-{{T:security}}
-
-## 8. 경로 테스트 벡터 (`tests/test_storage_paths.py`)
-
-아래 표를 그대로 `pytest.mark.parametrize` 로 옮겨 **Linux와 Windows CI에서 모두** 실행합니다. 기대 결과가 OS별로 다른 것은 대소문자 규칙뿐이며, 나머지는 같아야 합니다.
-
-{{T:pathtests}}
-
-## 9. 성능 설계 (목표 · 측정 후 확정)
+# PART 03. 성능 설계 (목표 · 측정 후 확정)
 
 | 항목 | 설계 목표 | 수단 |
 |---|---|---|
-| 폴더 목록(200건) | p95 1초 이하 | `os.scandir`(항목당 stat 한 번), 페이지·상한, 스레드 풀 |
-| 10만 개 폴더 첫 응답 | 10초 이하(상한에서 `truncated`) | 스캔 상한, 이름 검색으로 좁히기 |
-| 썸네일(캐시 적중) | p95 300ms 이하 | 해시 키 파일 캐시 + ETag |
-| 썸네일(최초 생성) | 1초 이하/장 | Pillow `draft` 모드로 JPEG 축소 디코딩 |
-| 일괄 검사 50장 | 모의 어댑터 3분 이하, 실제 API는 어댑터 응답 시간 × ⌈50 ÷ 100⌉(50장이 한 번에 처리됨) | PatchCore API 동시 호출 100건, 건별 저장 |
-| 이미지 개수 계산 | 폴더당 1초 이하(상한 도달 시 `count_capped`) | 깊이 5 · 50,000개 상한 · 60초 캐시, 기본 꺼짐 |
+| 이력 조회(50건) | p95 1초 이하 | 인덱스, `limit`/`offset` |
+| 검사 접수 응답(10MB 이하 업로드 → MinIO 저장 → `202`) | p95 3초 이하 | 스트리밍 업로드, 검증 후 즉시 응답 |
+| 대기열 현황 조회 | p95 500ms 이하 | `WAITING`·`ING` 부분 인덱스 |
+| 원본 이미지 보기(10MB 이하) | p95 1초 이하 | MinIO에서 스트리밍 전달, ETag |
+| 대기열 50장 | 모의 어댑터 3분 이하. 실제 엔진은 건당 응답 시간 × 50 | 대기열 1건씩 순차 실행 |
+
+기획안은 처리 시간을 p50/p95로 **측정**하고 목표 수치는 측정 뒤에 정한다고 적었습니다. 위 수치는 그 전까지 쓰는 넉넉한 제안값입니다.
 
 ### 용어 풀이 — p50 · p95 · p99
 
@@ -476,7 +250,7 @@ async def storage_list(request: Request, path: str = "/", cursor: str | None = N
 | 값 | 읽는 법 | 의미 | 이 문서에서의 쓰임 |
 |---|---|---|---|
 | p50 | 중앙값 | 요청의 절반이 이 시간 안에 끝남. 보통 요청의 속도 | 설명용(목표로 쓰지 않음) |
-| p95 | 95번째 백분위수 | 100건 중 95건이 이 시간 안에 끝남. 가장 느린 5%는 제외 | **목표값으로 사용** — 폴더 목록 p95 1초 이하, 썸네일(캐시 적중) p95 300ms 이하, 인수 기준 AC-09 |
+| p95 | 95번째 백분위수 | 100건 중 95건이 이 시간 안에 끝남. 가장 느린 5%는 제외 | **목표값으로 사용** — 위 표의 응답 목표, 인수 기준 AC-05 |
 | p99 | 99번째 백분위수 | 100건 중 99건이 이 시간 안에 끝남. 거의 최악의 경우까지 포함 | 설명용(목표로 쓰지 않음). 더 엄격한 기준이 필요할 때 후속으로 사용 |
 
 **왜 평균이 아니라 p값을 쓰나:** 99명이 1분 만에 받고 1명이 1시간을 기다리면 평균은 약 1분 36초라 괜찮아 보이지만, 그 한 명은 크게 불편합니다. 평균은 이런 느린 요청을 숨기고, p95·p99는 느린 쪽 사용자까지 포함해 "대부분의 사용자가 실제로 겪는 속도"를 보여 줍니다. p50은 너무 느슨하고 p99는 가끔 생기는 한 건 때문에 계속 불합격할 수 있어서, 가장 흔히 쓰는 p95를 목표로 골랐습니다.
@@ -486,11 +260,11 @@ async def storage_list(request: Request, path: str = "/", cursor: str | None = N
 * 요청을 막거나 속도를 제한하지 않습니다. "이 정도 속도면 쾌적하다"는 **성능 목표**일 뿐입니다.
 * 쓰임은 하나입니다. 서버를 만든 뒤 부하 시험으로 실제 응답 시간을 재서 **목표를 달성했는지 판정**하는 합격 기준선입니다. 못 미치면 서버를 개선합니다.
 
-**예 — 이 문서의 두 목표가 가리키는 것:**
-* *폴더 목록 p95 1초 이하:* 파일 관리자 팝업에서 폴더를 100번 열면 95번은 1초 안에 목록이 뜬다.
-* *썸네일(캐시 적중) p95 300ms 이하:* 한 번 만들어 저장해 둔 미리보기 그림을 다시 요청하면 100번 중 95번은 0.3초 안에 도착한다. 원본 회로 사진이 아니라 팝업 안의 작은 미리보기 그림의 속도이며, 속도를 제한하는 값이 아니다.
+**예 — 이 문서의 목표가 가리키는 것:**
+* *이력 조회 p95 1초 이하:* 이력 화면을 100번 열면 95번은 1초 안에 목록이 뜬다.
+* *검사 접수 응답 p95 3초 이하:* 사진을 100번 올리면 95번은 3초 안에 "접수되었습니다(대기 순번 N)"라는 응답이 온다. 검사 결과가 나오는 시간이 아니라 **접수 응답의 속도**이며, 속도를 제한하는 값이 아니다.
 
-> 위 수치는 모두 **넉넉하게 잡은 설계 목표(제안값)** 입니다. 측정 조건(서버 사양·동시 접속 수·저장소 종류)은 협의 후 확정하고, 측정 뒤에 조입니다.
+> 위 수치는 모두 **넉넉하게 잡은 설계 목표(제안값)** 입니다. 측정 조건(서버 사양·동시 접속 수)은 협의 후 확정하고, 측정 뒤에 조입니다.
 
 ---
 
@@ -498,9 +272,9 @@ async def storage_list(request: Request, path: str = "/", cursor: str | None = N
 
 ## 1. 계층 구조
 
-* **라우터**(HTTP 입출력·권한 의존성) → **서비스**(업무 규칙·트랜잭션) → **리포지토리/모델**(SQLAlchemy) · **어댑터**(외부 API·파일 시스템).
+* **라우터**(HTTP 입출력·권한 의존성) → **서비스**(업무 규칙·트랜잭션) → **리포지토리/모델**(SQLAlchemy) · **어댑터**(엔진 · MinIO).
 * 모든 쓰기는 서비스 계층을 거치며, 한 요청은 한 트랜잭션입니다(검사 저장 + 감사 로그는 같은 트랜잭션).
-* 라우터는 얇게 유지하고(검증·직렬화), 판정·경로·권한 같은 규칙은 서비스에만 둡니다 — 일괄 검사와 단건 검사가 같은 서비스를 호출해 규칙이 갈라지지 않게 합니다.
+* 라우터는 얇게 유지하고(검증·직렬화), 판정·상태 전이·권한 같은 규칙은 서비스에만 둡니다.
 
 ## 2. 데이터 모델
 
@@ -508,37 +282,31 @@ async def storage_list(request: Request, path: str = "/", cursor: str | None = N
 
 {{T:tables}}
 
-### 신규·확장 DDL (SQLite/PostgreSQL 공통 문법 기준)
+### 신규·확장 DDL (PostgreSQL 기준 설계용 요약)
 
 ```sql
--- 검사 결과 확장
-ALTER TABLE inspections ADD COLUMN source TEXT NOT NULL DEFAULT 'UPLOAD' CHECK (source IN ('UPLOAD','STORAGE'));
+-- PostgreSQL에서는 INTEGER PRIMARY KEY를 GENERATED ALWAYS AS IDENTITY로 바꿔 만든다
+-- 검사 결과 확장 (검사 상태가 곧 대기열)
+ALTER TABLE inspections ADD COLUMN status TEXT NOT NULL DEFAULT 'COMPLETED' CHECK (status IN ('WAITING','ING','COMPLETED','FAILED','CANCELLED'));
+ALTER TABLE inspections ADD COLUMN model_id INTEGER REFERENCES models(id);
+ALTER TABLE inspections ADD COLUMN previous_inspection_id INTEGER REFERENCES inspections(id);   -- 재검사 연결
+ALTER TABLE inspections ADD COLUMN original_key TEXT;                -- MinIO Object Key (originals/…)
+ALTER TABLE inspections ADD COLUMN original_filename TEXT;           -- 원래 파일 이름(표시용)
+ALTER TABLE inspections ADD COLUMN heatmap_key TEXT;                 -- results/… Heatmap PNG
+ALTER TABLE inspections ADD COLUMN anomaly_map_key TEXT;             -- results/… Anomaly Map NPY
+ALTER TABLE inspections ADD COLUMN queued_at TIMESTAMP;
+ALTER TABLE inspections ADD COLUMN started_at TIMESTAMP;
+ALTER TABLE inspections ADD COLUMN finished_at TIMESTAMP;
+ALTER TABLE inspections ADD COLUMN error_code TEXT;
 ALTER TABLE inspections ADD COLUMN image_sha256 TEXT;
 ALTER TABLE inspections ADD COLUMN image_w INTEGER;
 ALTER TABLE inspections ADD COLUMN image_h INTEGER;
-ALTER TABLE inspections ADD COLUMN images_deleted_at TIMESTAMP;      -- 보관 기간 정리 시각
 ALTER TABLE inspections ADD COLUMN updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;  -- 낙관적 잠금
 
-CREATE TABLE jobs (
-  id          TEXT PRIMARY KEY,                                   -- UUID
-  kind        TEXT NOT NULL CHECK (kind IN ('BATCH_INSPECT')),
-  pcb_id      INTEGER NOT NULL REFERENCES pcbs(id),
-  status      TEXT NOT NULL CHECK (status IN ('QUEUED','RUNNING','DONE','FAILED','CANCELED')),
-  total       INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0,
-  created_by  INTEGER NOT NULL REFERENCES users(id),
-  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  started_at  TIMESTAMP, finished_at TIMESTAMP
-);
-CREATE TABLE job_items (
-  id            INTEGER PRIMARY KEY,
-  job_id        TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
-  seq           INTEGER NOT NULL,
-  storage_path  TEXT NOT NULL,                                    -- 루트 기준 상대 경로
-  status        TEXT NOT NULL CHECK (status IN ('PENDING','RUNNING','DONE','FAILED')),
-  inspection_id INTEGER REFERENCES inspections(id),
-  error_code    TEXT, attempts INTEGER NOT NULL DEFAULT 0,
-  updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE (job_id, seq)
+CREATE TABLE pcb_models (                                           -- PCB↔모델 연결(다대다)
+  id INTEGER PRIMARY KEY, pcb_id INTEGER NOT NULL REFERENCES pcbs(id), model_id INTEGER NOT NULL REFERENCES models(id),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (pcb_id, model_id)
 );
 CREATE TABLE audit_logs (
   id INTEGER PRIMARY KEY, at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -550,44 +318,40 @@ CREATE TABLE sessions (
   session_hash TEXT NOT NULL UNIQUE, expires_at TIMESTAMP NOT NULL, revoked_at TIMESTAMP,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, ip TEXT, user_agent TEXT
 );
-CREATE INDEX idx_job_items_job ON job_items(job_id, status);
+CREATE INDEX idx_insp_queue ON inspections(queued_at) WHERE status IN ('WAITING','ING');   -- 대기열 조회
 CREATE INDEX idx_audit_at ON audit_logs(at DESC);
 
--- AI 최초 판정 불변 (SQLite 예 — PostgreSQL은 같은 조건의 BEFORE UPDATE 트리거 함수로 구현)
-CREATE TRIGGER trg_insp_immutable
-BEFORE UPDATE OF anomaly_score, ai_judgment, threshold_used, model_version_id ON inspections
-BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_FIELD'); END;
+-- AI 최초 판정 불변 (PostgreSQL). 값이 한 번 채워진 뒤에는 바꿀 수 없다(검사 중 NULL → 결과 기록은 허용)
+CREATE FUNCTION forbid_ai_fields_update() RETURNS trigger AS $$
+BEGIN
+  IF (OLD.image_anomaly_score IS NOT NULL AND NEW.image_anomaly_score IS DISTINCT FROM OLD.image_anomaly_score)
+  OR (OLD.ai_judgment IS NOT NULL AND NEW.ai_judgment IS DISTINCT FROM OLD.ai_judgment)
+  OR (OLD.threshold_used IS NOT NULL AND NEW.threshold_used IS DISTINCT FROM OLD.threshold_used)
+  OR (OLD.model_version_id IS NOT NULL AND NEW.model_version_id IS DISTINCT FROM OLD.model_version_id) THEN
+    RAISE EXCEPTION 'IMMUTABLE_FIELD';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_insp_immutable BEFORE UPDATE ON inspections
+  FOR EACH ROW EXECUTE FUNCTION forbid_ai_fields_update();
 ```
 
-### 경로 저장 규칙
+### 파일 저장 규칙 (MinIO)
 
-`inspections.image_path` · `pcb_banks.storage_path` · `job_items.storage_path`는 모두 **저장소 루트 기준 상대 경로(`/`)** 입니다. 서버를 옮기면 `settings.storage_root`(또는 `STORAGE_ROOT`)만 바꾸고 저장소 폴더를 통째로 이동하면 됩니다. 업로드 파일은 **원래 이름을 유지**해 `/uploads/{YYYY}/{MM}/{이름}`(검사 이미지) 또는 `/banks/{pcb_id}/{이름}`(데이터뱅크)에 저장하고, 같은 이름은 아래 규칙으로 처리합니다. 내용이 같은 파일은 SHA-256으로 감지해 알려 주기만 하고 저장은 허용합니다.
+| 대상 | 저장 위치 | DB에 적는 것 |
+|---|---|---|
+| 검사 원본 | MinIO bucket `pcb-inspections` · `originals/YYYY/MM/DD/{이미지 ID}.{확장자}` | `inspections.original_key`, 원래 이름은 `original_filename` |
+| 결과 파일 | MinIO `results/…` — Heatmap PNG, Anomaly Map NPY | `heatmap_key`, `anomaly_map_key` |
+| 전처리 이미지(관리자용) | 서버 로컬 `data/preprocessed/` | 없음(DB 컬럼을 두지 않음) |
 
-### 업로드 이름 충돌 규칙 (덮어쓰기 · 이름 바꿔 저장)
-
-| 단계 | 설계 |
-|---|---|
-| 이름 정리 | 경로 조각 제거, 유니코드 NFC, Windows 금지 문자는 `_`로 바꿈, 끝 점·공백 제거, 이름 200자 이내(확장자 보존) |
-| 충돌 판정 | 같은 폴더에서 이름이 같으면 충돌. 대소문자는 구분하지 않고 비교(Linux·Windows 동작 통일) |
-| 1. 확인 | 요청에 `on_conflict`가 없으면 충돌 시 **아무것도 저장하지 않고** `409 NAME_CONFLICT` + `conflicts[{name, suggested_name}]`을 돌려줌 |
-| 2. 질문 | 화면이 "덮어쓰기 / 이름 바꿔 저장" 선택창을 띄움(여러 파일이면 한 번에 묻고 선택을 충돌 파일 전체에 적용) |
-| 3. 재요청 | 같은 요청을 `on_conflict=overwrite` 또는 `rename`으로 다시 보냄 |
-| 이름 바꾸기 | `사진.jpg` → `사진 (1).jpg` → `사진 (2).jpg` … 확장자 앞에 번호를 붙임(확장자가 없으면 `메모 (1)`). 이미 `(숫자)`로 끝나면 그 부분을 뺀 이름 기준으로 **비어 있는 가장 작은 번호**를 사용. 같은 요청 안의 같은 이름끼리도 순서대로 번호 |
-| 번호 경쟁 방지 | 파일은 `open(경로, "xb")`(이미 있으면 실패)로 **원자적으로 생성**하고, 동시 업로드로 같은 번호를 잡으면 다음 번호로 재시도 |
-| 덮어쓰기 | 임시 파일에 다 쓴 뒤 `os.replace`로 교체(중간에 실패해도 기존 파일 유지). 그 파일을 쓰는 검사 이력이 있으면 `409 FILE_IN_USE`(이력 이미지 보호) — 이름 바꿔 저장만 허용 |
-| 기록 | 응답 `saved[{name, final_name, renamed, size, sha256}]`, 덮어쓰기·이름 바꾸기는 감사 로그에 남김 |
-
-### 큰 파일 청크 업로드 (데이터뱅크 20GB)
-
-1. `POST /api/uploads` — 파일 이름·크기·(선택) SHA-256을 보내 업로드를 시작합니다. 이때 이름 충돌 확인과 여유 용량 확인(`507`)을 먼저 하고, `upload_id`와 조각 크기(기본 64MB)를 받습니다.
-2. `PUT /api/uploads/{id}` — `Content-Range`와 함께 조각을 차례로 보냅니다. 조각은 `STORAGE_ROOT/.cache/uploads/{id}.part`(점으로 시작해 목록에서 숨김)에 이어 씁니다. 위치가 어긋나면 `409 OFFSET_MISMATCH`와 서버가 받은 `offset`을 돌려주므로, 연결이 끊겨도 그 위치부터 **이어받기**합니다(30일간 유효).
-3. `POST /api/uploads/{id}/complete` — 크기와 SHA-256을 검증(`422 CHECKSUM_MISMATCH`)하고, 최종 폴더에서 위 이름 충돌 규칙을 적용한 뒤 이동합니다.
-
-완료되지 않은 임시 파일은 정리 배치가 30일 뒤 삭제합니다. 작은 이미지(100MB 이하)는 `multipart`로 한 번에 보내도 됩니다.
+* Object Key는 PCB·모델 이름이 아니라 **이미지 ID**로 만들어 이름이 바뀌어도 영향이 없습니다. 날짜는 KST 기준입니다.
+* 원본은 덮어쓰지 않고, 다른 검사가 함께 쓰는 Object Key는 삭제하지 않습니다.
+* 필수 결과 파일이 모두 저장된 뒤 DB 트랜잭션으로 결과와 완료 상태를 확정합니다. 운영 중 생긴 고아 파일은 기록하고 관리자 확인 뒤 별도로 정리합니다.
+* MinIO는 `ObjectStorage` 인터페이스 뒤에 두어 필요하면 다른 저장소로 바꿀 수 있고, 브라우저에는 직접 공개하지 않습니다(SEC-07). 이미지는 백엔드가 권한 확인 뒤 전달합니다.
 
 ## 3. REST API 전체 목록 ({{N:apis}}개)
 
-시안 설계서의 API #1~#21에 백엔드 운영에 필요한 신규 13개(#22~#34)를 더했습니다.
+시안 설계서의 API 13개에 백엔드 운영에 필요한 신규 10개(대기열·SSE·인증 3개·감사·헬스체크·취소·재검사·PCB↔모델 연결)를 더했습니다. 경로는 `/api/...`이며 `/v1` 접두사는 쓰지 않습니다.
 
 {{T:apis}}
 
@@ -595,65 +359,70 @@ BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_FIELD'); END;
 
 | 항목 | 규약 |
 |---|---|
-| 형식 | JSON(UTF-8) · 시각은 UTC ISO 8601 · 파일 업로드는 `multipart/form-data` · CSV는 UTF-8 BOM |
-| 인증 | 로그인 때 받은 **세션 쿠키**를 브라우저가 자동으로 보냄. 웹과 API를 같은 주소로 두면(nginx가 `/api`를 전달) CORS 설정이 필요 없고 `fetch` 기본값으로 충분함. 주소가 다르면(포트만 달라도) `credentials: include`와 `CORS_ORIGINS` 지정이 필요. 토큰·`Authorization` 헤더 없음 |
-| 오류 | `{code, message, request_id}` + 아래 오류 코드 표. 메시지는 한국어, 스택 트레이스는 응답에 넣지 않음 |
-| 페이지 | 이력·검토: `page`/`size`(최대 500). 폴더 목록: 커서(`cursor`/`limit`≤1000) |
+| 형식 | JSON(UTF-8) · 시각은 ISO 8601(저장은 KST 기준) · 이미지 업로드는 `multipart/form-data` |
+| 인증 | 로그인 때 받은 **세션 쿠키**를 브라우저가 자동으로 보냄. 웹과 API를 같은 주소로 두면 CORS 설정이 필요 없음. 토큰·`Authorization` 헤더 없음 |
+| 오류 | `{code, message, request_id}` + 아래 오류 코드 표. 메시지는 한국어, 스택 트레이스는 응답에 넣지 않음. 인증 오류는 계정 존재 여부를 알리지 않음 |
+| 목록 | 이력·검토·감사: `limit`(기본 50, 최대 500)/`offset`, 최신 생성 순, 응답은 JSON 배열이며 전체 건수는 헤더 `X-Total-Count` |
 | 요청 ID | 모든 응답 헤더 `X-Request-ID`, 로그·감사에 같은 값 기록 |
 | 상태 변경 | 검토 확정은 `updated_at`을 함께 보내 서로 덮어쓰지 않게 하고(낙관적 잠금), 충돌은 `409 REVIEW_CONFLICT` |
-| 멱등 | 잡 건별 `(job_id, seq)`; 설정 저장은 같은 값 재전송도 성공 |
-| 제한 | **요청 횟수 제한(rate limit)과 로그인 제한은 두지 않음.** 서버 보호는 페이지·스캔 상한과 PatchCore API 동시 호출 수로만 하고, 필요해지면 nginx(`limit_req`) 같은 앞단에서 추가 |
-| 캐시 | 목록·통계는 캐시하지 않음(통계 60초 서버 캐시), 썸네일은 ETag |
+| 제한 | **요청 횟수 제한(rate limit)과 로그인 제한은 두지 않음.** 서버 보호는 이미지 10MB 상한과 **AI 검사 동시 1건**으로만 함 |
 
 ### 오류 코드
 
 {{T:errors}}
 
-## 5. 일괄 검사 잡 설계
+## 5. 검사 대기열(큐) 설계
 
-1. `POST /api/inspections/batch` — 경로를 `parse_rel`로 검증하고 중복 제거, 파일 존재·이미지 여부를 **미리 확인**해 불가능한 경로는 `skipped[]`로 알립니다. 상한 초과는 `413`.
-2. `jobs`/`job_items`를 한 트랜잭션으로 저장하고 `202`로 즉시 응답합니다.
-3. 워커가 `QUEUED` 잡을 가져와 `PATCHCORE_CONCURRENCY`(기본 **100**)만큼 **PatchCore API를 동시에 호출**합니다(비동기 `httpx`라 100건이 스레드를 100개 쓰지는 않습니다). 이미지는 호출 직전에 파일에서 읽어 메모리에 오래 두지 않고, PatchCore API가 `429`·`503`으로 거절하면 PatchCore API 동시 호출 수를 절반으로 줄였다가 서서히 되돌립니다. 실제 시연은 **PostgreSQL**로 진행하므로 100건의 결과 저장이 병렬로 처리됩니다(SQLite는 개발 PC 전용이며 쓰기가 한 줄씩 처리됨). 남은 전제는 **PatchCore API가 동시 100건을 받아 주는지** 연동 스파이크에서 확인하는 것입니다. 건마다 결과(`inspections` 저장)와 `job_items` 상태를 **같은 트랜잭션**으로 갱신합니다.
-4. 외부 API 실패(`INFERENCE_UNAVAILABLE`)는 건을 `FAILED`로 두고 최대 3회 재시도하며 **검사 레코드를 만들지 않습니다.**
-5. 서버 재시작 시 `RUNNING` 건을 `PENDING`으로 되돌려 이어서 처리합니다(이미 `inspection_id`가 있으면 건너뜀).
-6. 화면은 `GET /api/jobs/{id}`를 2초 간격으로 조회하거나 SSE(`Last-Event-ID`로 이어받기)로 진행률을 갱신합니다. 시안의 진행 막대·건별 점수 표시와 같은 데이터를 제공합니다.
-7. 이상 의심 건은 `final_judgment = NULL`로 검토 대기에 들어가고, 정상은 자동 확정됩니다.
+> **기획안과 다른 점:** 기획안 10장은 "자동 작업 대기열은 만들지 않고 두 번째 요청은 409"로 했지만, 이 문서는 **접수한 검사를 대기열에 쌓아 1건씩 처리**합니다(사용자 결정). 동시 AI 검사 1건, Redis·별도 Worker 없음(FastAPI 내부 `InspectionTaskManager`)은 기획안 그대로입니다.
+
+1. **접수** — `POST /api/inspections`가 이미지 형식·10MB·매직 바이트를 확인하고, PCB↔모델 연결과 모델 상태를 확인한 뒤, MinIO `originals/`에 저장하고 `inspections`에 `status=WAITING`, `queued_at`을 기록하고 `202`로 응답합니다. 접수만 하면 순서대로 자동 검사하므로 별도 실행 버튼이 없습니다(한 검사에 사진 1장).
+2. **실행** — 작업 관리자가 `WAITING`을 `queued_at` 순으로 1건 가져와 `ING`로 바꾸고 엔진을 호출합니다. 여러 프로세스에서도 중복 실행되지 않도록 `SELECT … FOR UPDATE SKIP LOCKED`로 가져옵니다. 동시 실행 수는 `MAX_CONCURRENT_INSPECTIONS`(기본 **1**)입니다. 엔진 호출이 끝나기 전에는 슬롯을 놓지 않습니다.
+3. **완료** — 점수·판정과 Heatmap·Anomaly Map(MinIO `results/`)을 모두 저장한 뒤 **한 트랜잭션**으로 `COMPLETED`로 바꿉니다. 필수 결과 파일 저장에 실패하면 `COMPLETED`가 아니라 `FAILED`입니다. `FAIL` 판정은 `final_judgment = NULL`로 검토 대기에, `PASS`는 자동 확정됩니다.
+4. **실패** — 엔진 오류·타임아웃(어댑터 안에서 5xx 2회 재시도 후)은 검사를 `FAILED`로 표시하고 **판정을 만들지 않습니다.** 사용자가 재검사(`POST /api/inspections/{id}/retest`)로 다시 등록합니다.
+5. **취소** — `WAITING`은 즉시 `CANCELLED`. `ING`는 취소를 표시해 두고, 엔진 호출이 끝난 뒤 결과를 버리며 `CANCELLED`로 확정합니다(그때까지 슬롯 유지).
+6. **재시작** — 서버가 다시 켜지면 남은 `ING`는 `FAILED`로 조정하고(기획안 방식, 사용자가 재검사), `WAITING`은 DB에 남아 이어서 처리합니다.
+7. **진행 표시** — 화면은 `GET /api/queue`를 2초 간격으로 조회하거나 `GET /api/inspections/{id}/events`(SSE, 재접속하면 DB 상태로 복구)로 대기 순번과 상태를 갱신합니다.
+8. **부하** — 엔진에는 항상 1건만 보내므로 부하가 낮습니다. 엔진 부하를 측정한 뒤 `MAX_CONCURRENT_INSPECTIONS`를 올릴 수 있습니다(올리기 전에 순서·취소 규칙을 다시 점검).
+9. **접수 상한** — 대기열이 `QUEUE_MAX_WAITING`(기본 5000)을 넘으면 접수를 `503`으로 막습니다(넉넉한 안전망).
 
 ## 6. `InferenceAdapter`
 
 ```python
 class InferenceAdapter(Protocol):
-    async def predict(self, image: bytes, model_version: str) -> InferenceResult: ...   # {anomaly_score, elapsed_ms}
-    async def health(self) -> tuple[bool, int]: ...                                     # (online, latency_ms)
+    async def predict(self, image: bytes, model_key: str) -> InferenceResult: ...   # image_anomaly_score · ai_judgment · threshold · heatmap · anomaly_map · preprocessed_image
+    async def health(self) -> tuple[bool, int]: ...                                 # (online, latency_ms)
 
-class ExternalPatchCoreAdapter:   # INFERENCE_MODE=external — httpx · 타임아웃 60초 · 5xx 2회 재시도 · 실패 시 InferenceError(저장 안 함)
-class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환(시안과 동일), 개발·시연·장애 시 즉시 전환
+class PatchCoreAdapter:   # INFERENCE_MODE=external — httpx · 타임아웃 60초 · 5xx 2회 재시도 · 실패 시 InferenceError(판정 만들지 않음)
+class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안과 동일), 개발·시연·장애 시 즉시 전환
 ```
 
 | 항목 | 내용 |
 |---|---|
-| 호출 | `POST {INFERENCE_API_URL}` — `{image: base64, model, version}` → `{anomaly_score, elapsed_ms}` (실제 형식은 연동 스파이크 후 어댑터 안에서만 수정) |
-| 오류 | 타임아웃·5xx·형식 오류 → `InferenceError` → API는 `502 INFERENCE_UNAVAILABLE`, 저장하지 않음 |
+| 호출 | `POST {INFERENCE_API_URL}/predict/anomaly?category=pcb1`(이미지, 엔진 한도 10MB)과 `GET /health`. 응답 스키마와 Anomaly Map 확보 방법(엔진 소스 수정 필요 여부)은 개발 0단계에서 검증하고, 형식 변환은 어댑터 안에서만 수정 |
+| 점수 | 점수를 확률이나 0~1 값으로 가정하지 않고 받은 값을 그대로 저장. 색상 Heatmap에서 점수를 역으로 추정하지 않음 |
+| 오류 | 타임아웃·5xx·형식 오류 → `InferenceError` → 검사 `FAILED`, 판정 없음 |
+| 매핑 | 모델 ID와 실제 실행 어댑터의 연결은 서버 설정에서 관리하고, 매핑이 없는 모델은 활성화하지 않음(`409 ADAPTER_NOT_MAPPED`) |
 | 헬스체크 | 10초 타임아웃, 결과는 `GET /api/health/inference`와 `/readyz`에 반영(실패해도 `online=false`로 200) |
-| 개인정보 | 이미지가 외부로 나가므로 기업 실데이터는 사용 전 동의·마스킹, 전송 대상 주소는 환경변수의 허용 목록으로 제한, 전송 사실은 감사 로그 |
+| 적용 범위 | 공개 모델(pcb1)은 학습 범위 밖의 실제 기판에서 정상도 `FAIL`로 나올 수 있어 화면에 안내(R-10) |
+| 개인정보 | 이미지가 엔진으로 나가므로 기업 실데이터는 사용 전 동의·마스킹, 엔진 주소는 허용 목록으로 제한 |
 
 ## 7. 인증과 권한
 
-* **계정:** `users`에 `password_hash`(argon2id) 추가. 시안의 4개 시연 계정을 시드로 이관하되 운영에서는 최초 로그인 시 비밀번호 변경을 강제합니다.
-* **로그인 쿠키(토큰 체계 없음):** 로그인에 성공하면 서버가 무작위 세션 값을 만들어 `sessions`에 **해시로 저장**하고, 같은 값을 `httpOnly`·`SameSite=Lax` 쿠키로 내려 줍니다(HTTP로 운영하므로 `Secure` 속성은 끔 — `COOKIE_SECURE=false`). 쿠키 유효 시간은 **로그인 후 2시간**(`SESSION_HOURS`)이며, 만료되면 다시 로그인합니다. 로그아웃하면 서버에서 세션을 폐기하고 쿠키를 지웁니다. 쿠키로 인증하므로 변경 요청의 `Origin` 검사로 CSRF를 막습니다(SEC-11). HTTP에서는 브라우저가 `Secure` 쿠키를 저장하지 않으므로 반드시 꺼야 하고, 비밀번호와 쿠키가 암호화되지 않고 오가므로 **내부망·시연망 전용**입니다(R-09). HTTPS로 바꿀 때는 `COOKIE_SECURE=true`만 켜면 됩니다.
-* **로그인 제한 없음:** 실패 횟수 제한·계정 잠금은 두지 않습니다. 대신 모든 로그인 실패를 감사 로그(IP·계정·시각)에 남기고, 비밀번호는 argon2id 해시로 저장합니다. 외부에 공개하는 운영 환경에서는 앞단(nginx·방화벽)의 제한을 권장합니다.
-* **권한 검증:** `require_role("admin")` 의존성을 모든 관리자 API에 선언하고, 잡·감사처럼 소유자가 있는 리소스는 소유자 또는 `admin`만 허용합니다.
+* **계정:** `users`에 `password_hash`(argon2id) 추가. 기획안은 개발 중 비밀번호 원문 비교를 허용하지만, 이 문서는 구현 비용이 같아 **처음부터 해시**로 저장합니다(혼합안). 시안의 4개 시연 계정을 시드로 이관하되 운영에서는 최초 로그인 시 비밀번호 변경을 강제합니다.
+* **로그인 쿠키(토큰 체계 없음):** 로그인에 성공하면 서버가 무작위 세션 값을 만들어 `sessions`에 **해시로 저장**하고, 같은 값을 `httpOnly`·`SameSite=Lax` 쿠키로 내려 줍니다(HTTP로 운영하므로 `Secure` 속성은 끔 — `COOKIE_SECURE=false`). 쿠키 유효 시간은 **로그인 후 2시간**(`SESSION_HOURS`)이며, 만료되면 다시 로그인합니다. 로그아웃하면 서버에서 세션을 폐기하고 쿠키를 지웁니다. 쿠키로 인증하므로 변경 요청의 `Origin` 검사로 CSRF를 막습니다(SEC-06). HTTP에서는 브라우저가 `Secure` 쿠키를 저장하지 않으므로 반드시 꺼야 하고, 비밀번호와 쿠키가 암호화되지 않고 오가므로 **내부망·시연망 전용**입니다(R-07). HTTPS로 바꿀 때는 `COOKIE_SECURE=true`만 켜면 됩니다.
+* **로그인 제한 없음:** 실패 횟수 제한·계정 잠금은 두지 않습니다. 대신 모든 로그인 실패를 감사 로그(IP·계정·시각)에 남기고, 비밀번호는 argon2id 해시로 저장합니다.
+* **비밀번호 변경·재설정:** 본인이 비밀번호를 바꾸거나 `ADMIN`이 재설정하면 **그 계정의 모든 세션을 즉시 폐기**합니다(`sessions.revoked_at`). 로그인 오류 응답(`AUTH_FAILED`)은 계정이 없어서인지 비밀번호가 틀려서인지 구분하지 않습니다. 세션은 DB에 있으므로 서버를 다시 시작해도 유지됩니다(기획안의 메모리 세션과 다른 점).
+* **권한 검증:** `require_role("ADMIN")` 의존성을 모든 관리자 API에 선언하고, 검사·대기열·감사처럼 소유자가 있는 리소스는 소유자 또는 `ADMIN`만 허용합니다. 사용자는 삭제하지 않고 비활성화해 과거 이력을 유지합니다.
 * **후속:** 기업 SSO(OIDC) 연동 시 `current_user`만 교체하면 되도록 의존성으로 분리합니다.
 
-## 8. 보관 기간 정리 · 마이그레이션 · 백업
+## 8. 마이그레이션 · 시드 · 백업
 
 | 주제 | 설계 |
 |---|---|
-| 보관 기간 | `settings.retention_days`: 30 · 90 · 180 · 365 · **0 = 무제한**. 무제한이면 정리 배치와 `POST /api/maintenance/purge`는 아무것도 삭제하지 않음(`409 RETENTION_UNLIMITED`) |
-| 정리 배치 | 매일 03:00. 미완료 업로드 임시 파일(30일 초과)도 함께 삭제. `created_at < now - retention_days`이고 `images_deleted_at IS NULL`인 건의 **원본 파일만** 삭제, 레코드·판정·점수는 유지, `images_deleted_at` 기록, 이후 이미지 요청은 `410 IMAGE_DELETED`. `dry_run`으로 대상·확보 용량을 먼저 확인. 삭제 실패(Windows 열린 파일 등)는 다음 실행으로 이월 |
-| 마이그레이션 | Alembic 리비전으로만 스키마를 바꿈. SQLite는 `batch_alter_table`을 사용해 두 DB에서 같은 리비전이 동작하게 함 |
-| 시드 | 개발·시연용 120건(정상 108 · 불량 7 · 대기 5)을 시안과 같은 규칙으로 적재하는 스크립트(운영에서는 실행하지 않음) |
-| 백업 | DB: SQLite `.backup` / PostgreSQL `pg_dump`(일 1회, 1년 보관) · 저장소: `rsync`(Linux) / `robocopy`(Windows) 증분 · 복구 리허설을 인수 시험에 포함 |
+| 마이그레이션 | Alembic 리비전으로만 스키마를 바꿈. PostgreSQL 전용 |
+| 시드 | 개발·시연용 120건(PASS 108 · FAIL 7 · 검토 대기 5)을 시안과 같은 규칙으로 적재하는 스크립트. 시드 이미지는 MinIO에 적재(운영에서는 실행하지 않음) |
+| 백업 | DB: `pg_dump`(일 1회, 1년 보관) · MinIO: `mc mirror`로 DB와 **같은 기준 시점**에 복사 · 전처리 이미지 폴더 복사 · 복원 리허설에서 Object Key와 파일의 일치까지 확인. 볼륨 삭제 명령은 일반 재배포 절차에 넣지 않음 |
+| 보관 기간 | 자동 삭제·보관기간 정책은 기획안과 같이 **추후 검토**(이번 설계에서 제외) |
 
 ## 9. 환경변수
 
@@ -662,9 +431,13 @@ class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환
 ## 10. 운영·관측
 
 * **로그:** JSON 구조화(시각 · 수준 · 요청 ID · 사용자 · 경로 · 지연). 비밀정보는 마스킹.
-* **헬스체크:** `/healthz`는 프로세스 생존만, `/readyz`는 DB 연결 · `STORAGE_ROOT` 접근/쓰기 · 어댑터 상태를 점검해 하나라도 실패하면 `503`.
-* **메트릭:** 요청 수·지연·오류율, 잡 큐 길이, 외부 API 지연·실패율, 저장소 여유 용량. 여유 용량 **10% 이하는 "주의", 5% 이하는 "경고"** 로 두 단계 알림(주의는 화면 안내, 경고는 화면 안내와 관리자 알림 로그).
-* **알림(후속):** 저장소 용량·외부 API 장애·정리 배치 실패를 담당자에게 통지.
+* **헬스체크:** `/healthz`는 프로세스 생존만, `/readyz`는 DB 연결 · MinIO 연결 · 어댑터 상태를 점검해 하나라도 실패하면 `503`.
+* **메트릭:** 요청 수·지연·오류율, 대기열 길이(`WAITING` 수), 엔진 지연·실패율, MinIO·DB 볼륨 여유 용량. 여유 용량 **10% 이하는 "주의", 5% 이하는 "경고"** 로 두 단계 알림(주의는 화면 안내, 경고는 화면 안내와 관리자 알림 로그).
+* **알림(후속):** 용량·엔진 장애를 담당자에게 통지.
+
+## 11. 보안 규칙
+
+{{T:security}}
 
 ---
 
@@ -674,13 +447,12 @@ class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환
 
 | 구분 | 요구(설계 목표) |
 |---|---|
-| 성능 | PART 03 · 9장 표의 목표(측정 후 확정) |
-| 가용성 | 외부 API·저장소 장애가 이력·검토·설정을 막지 않음, 서버 재시작 후 잡 재개 |
-| 보안 | PART 03 · 7장 보안 규칙 전부, CORS 허용 목록, 쿠키 보안 속성, 비밀정보 환경변수 |
-| 이식성 | Linux·Windows 동일 코드·동일 DB 스키마·동일 API, CI 매트릭스로 양 OS 테스트 |
-| 유지보수 | 라우터-서비스-어댑터 분리, 마이그레이션 필수, 경로·판정 규칙은 서비스 한 곳 |
-| 확장성 | 단일 서버(MVP) → 잡 큐(`arq`/`RQ`)·다중 워커·객체 저장소(S3 호환)로 확장 가능한 어댑터 경계 |
-| 감사 | 로그인·판정 변경·설정 변경·정리·경로 거부를 추가 전용으로 기록 |
+| 성능 | PART 03의 목표(측정 후 확정) |
+| 가용성 | 엔진·MinIO 장애가 이력 조회·검토를 막지 않음, 서버 재시작 후 대기열 재개 |
+| 보안 | PART 04 · 11장 보안 규칙 전부, CORS 허용 목록, 쿠키 보안 속성, 비밀정보 환경변수 |
+| 유지보수 | 라우터-서비스-어댑터 분리, 마이그레이션 필수, 판정·상태 전이 규칙은 서비스 한 곳 |
+| 확장성 | 단일 서버(MVP) → 동시 검사 수 상향·별도 Worker·다중 서버로 확장 가능한 어댑터 경계(`InferenceAdapter` · `ObjectStorage`) |
+| 감사 | 로그인·판정 변경·PCB·모델 변경·취소를 추가 전용으로 기록 |
 
 ## 2. 개발 일정 (제안 · 3인 기준, 확정 아님)
 
@@ -694,14 +466,11 @@ class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환
 
 | 시안 코드/화면 | 서버 연동 시 할 일 |
 |---|---|
-| `fsTree()` 가상 폴더 | `GET /api/storage/list` 호출로 교체(`fmGo`가 폴더 이동 시마다 호출, 커서로 더 보기) |
-| `fsParse()` 경로 입력 해석 | 화면은 입력을 상대 경로로 변환해 `path`로 전달하고, 최종 판단은 서버의 오류 코드를 그대로 표시 |
-| `fsImages()` 폴더 하위 이미지 수집 | 폴더 체크 시 하위 폴더를 재귀 조회(상한 있음)하거나 서버의 폴더 확장 기능(후속) 사용 |
-| `fmAdd()` → `queueAdd` | 선택 경로를 `POST /api/inspections/batch`로 전송, `job_id`로 진행률 표시 |
-| `sampleSrc()` 썸네일 | `GET /api/storage/thumb?path=&w=160` |
-| `setStoragePath`·`setServerOs` | `PUT /api/settings` 호출, 서버의 `SETTING_INVALID` 메시지를 그대로 표시 |
-| 시드 120건·`mockApiScore` | 서버 시드 스크립트·`MockAdapter`로 이관(`INFERENCE_MODE=mock`) |
-| 브라우저 메모리 데이터뱅크 | API #18~#20과 서버 저장소 `/banks/{pcb_id}/…`로 교체 |
+| 검사 대기열(`queueAdd`·타이머) | `POST /api/inspections`로 접수하고 `GET /api/queue`·SSE로 순번·진행률 표시 |
+| `mockApiScore` | 서버 `MockAdapter`로 이관(`INFERENCE_MODE=mock`) |
+| 시드 120건 | 서버 시드 스크립트(이미지는 MinIO에 적재) |
+| 이미지 표시 | `GET /api/inspections/{id}/image`(MinIO 객체를 백엔드가 전달) |
+| 서버 폴더 파일 관리자·데이터뱅크·저장소 설정·임계값 변경·CSV 내보내기 | 이번 서버 설계에서 제외(PART 01 · 1장 표). 화면 처리 방향은 별도로 정함 |
 
 ## 5. 리스크와 실행 전 확인 사항
 
@@ -709,16 +478,16 @@ class MockAdapter:                # INFERENCE_MODE=mock — 시드 점수 순환
 
 ### 구현 전에 합의할 항목
 
-1. **저장소 위치와 용량:** 운영 서버의 `STORAGE_ROOT`(로컬 디스크 vs NAS), 예상 이미지 수·용량, 백업 주기.
-2. **외부 API 계약:** 엔드포인트·인증 방식·요청 제한·응답 필드(연동 스파이크 결과).
-3. **서버 OS:** 운영은 Linux, 개발은 Windows인지(양쪽 CI가 필요한지).
-4. **보관 기간 정책:** 기본값(90일)과 `무제한` 허용 범위, 삭제 전 승인 필요 여부.
-5. **폴더 선택 시 하위 폴더 처리:** 화면 재귀 조회로 충분한지, 서버의 폴더 확장 API가 필요한지.
-6. **인증 방식:** 로컬 계정으로 시작하고 SSO는 후속인지.
-7. **공개 데이터셋(PKU 등) 라이선스:** 시안 문서의 미확인 조치를 유지하는지.
-8. **전송 구간:** 시연·운영 모두 HTTP(평문)로 진행하는지, 외부 접속이 생기는 시점에 HTTPS로 바꾸는지(R-09).
-9. **덮어쓰기 허용 범위:** 데이터뱅크 파일은 덮어쓰기를 허용하되, 검사 이력이 쓰는 이미지는 막는 정책(`FILE_IN_USE`)으로 충분한지.
+1. **저장소 용량:** MinIO 데이터 볼륨의 위치·예상 이미지 수·용량, 백업 주기.
+2. **외부 API 계약:** `/predict/anomaly` 응답 스키마, Anomaly Map 확보(엔진 수정 여부), 10MB 한도 확인, 엔진 동시 처리 한계(현재 1건).
+3. **서버 사양:** GB10(ARM64)에서 엔진·Pillow·GPU 라이브러리 호환 확인.
+4. **인증 방식:** 혼합안(argon2id · DB 세션 2시간 · 변경 시 세션 폐기)으로 확정, SSO는 후속.
+5. **공개 데이터셋(PKU 등) 라이선스:** 시안 문서의 미확인 조치를 유지하는지.
+6. **전송 구간:** 시연·운영 모두 HTTP(평문)로 진행하는지, 웹 카메라가 필요할 때 HTTPS로 바꾸는지(R-07).
+7. **MinIO 라이선스·정책:** 도입 전 현재 버전의 라이선스와 기능 범위 확인(R-08).
+8. **대기열 정책:** 취소 권한(본인·ADMIN), 대기 건수 상한(`QUEUE_MAX_WAITING`). 기획안의 "대기열 없음"에서 바꾼 점을 팀이 확인.
+9. **뺀 시안 기능의 처리:** 폴더 파일 관리자·데이터뱅크·보관 정리·임계값 변경·CSV 내보내기를 후속으로 둘지, 시안에서도 숨길지.
 
 ## 6. 결론
 
-백엔드는 **"루트 하나, 상대 경로, 서버가 강제하는 규칙"** 이 중심입니다. 폴더 목록 API는 경로 검증(양 OS 공통 이름 규칙 + 루트 하위 확인)과 상한·페이지로 안전하게 만들고, 검사는 **경로를 받아 서버가 직접 읽는 방식**으로 연결합니다. 일괄 검사는 DB 기반 잡으로 재개 가능하게 하고, 판정 불변·불완전 검사 미저장·외부 의존 격리라는 시안의 규칙을 서버와 DB에서 한 번 더 강제합니다. 먼저 **저장소 API(2단계)** 를 경로 테스트 벡터와 함께 완성하면, 시안의 파일 관리자를 가상 폴더에서 실제 서버로 바로 전환할 수 있습니다.
+백엔드는 **"MinIO에 검사 파일을 두고, 접수한 검사를 대기열에서 1건씩 처리하며, 서버가 규칙을 강제한다"** 가 중심입니다. 검사는 이미지를 접수하면 MinIO에 원본을 저장하고 `WAITING`으로 쌓은 뒤 순서대로 `ING`→`COMPLETED`로 진행하며, AI 판정 불변·실패 시 판정 미생성·외부 의존 격리라는 시안의 규칙을 서버와 DB에서 한 번 더 강제합니다. 먼저 **0단계(엔진 응답 검증)** 와 **1~3단계(기반 · 마스터 데이터 · 검사 접수·대기열)** 를 MinIO 저장 테스트와 함께 완성하면 시안의 핵심 흐름을 실제 서버로 전환할 수 있습니다.

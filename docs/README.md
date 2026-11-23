@@ -10,7 +10,9 @@
 | 순서 | 문서 | 설명 |
 |:---:|---|---|
 | **00** | [00_[필독]_PCB_프로젝트_완전정복.pdf](./00_%5B필독%5D_PCB_프로젝트_완전정복.pdf) | 진행 상황, 핵심 용어, 과업 요구사항, 구현 방법을 그림과 비유로 정리한 입문 가이드 ([MD](./00_%5B필독%5D_PCB_프로젝트_완전정복.md)) |
-| **설계서** | [PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf](../PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | **v2.2 · 19p** — 8메뉴(`SC-01`~`SC-08`), 23기능, `FastAPI` 20 API, 서버 상태·권한 차이, DB DDL, 외부 PatchCore API 어댑터, 후속 확장 로드맵 ([MD](../PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
+| **설계서 1** | [설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf](./설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | **v2.2 · 19p** — 8메뉴(`SC-01`~`SC-08`), 23기능, `FastAPI` 20 API, 서버 상태·권한 차이, DB DDL, 외부 PatchCore API 어댑터, 후속 확장 로드맵 ([MD](./설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
+| **설계서 2** | [설계서/CircuitEye_백엔드_상세설계기획서.pdf](./설계서/CircuitEye_백엔드_상세설계기획서.pdf) | **v1.2** — 서버 기능 17 · REST API 23 · DB 테이블 8 · 보안 규칙 7. MinIO 저장, 검사 대기열(1건씩), 인증(argon2id · DB 세션 2시간), 개발 일정·인수 기준 ([MD](./설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./설계서/CircuitEye_백엔드_명세목록.csv)) |
+| **기획안** | [제안안/PCB_MVP_Detailed_Plan_v1.0.html](./제안안/PCB_MVP_Detailed_Plan_v1.0.html) | 백엔드 설계의 기준이 된 하위 기획안 v1.0 — DB 8테이블 · REST API · 검사 상태 규칙 · 테스트 27개 · GB10 배포 |
 | **제안 1** | [제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf](./제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf) | 4p — 4대 골든 시연 케이스, Mock-First 병렬 개발, 만능 CSV 매퍼 ([MD](./제안안/데이터_없는_상황의_실전_개발전략_및_진행추천안.md)) |
 | **제안 2** | [제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf](./제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) | 8p — 과업 요구사항 해부, 용어 그림 사전(`AOI` · `ICT` · `가불량` · `냉납` · `ROI` · `PatchCore`), 공개 데이터셋 · 선도기업 사례, 듀얼 데이터뱅크 ([MD](./제안안/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.md)) |
 | **제안 3** | [제안안/UI_디자인_개선_제안서.pdf](./제안안/UI_디자인_개선_제안서.pdf) | 8~9p — 웹 시안 디자인 개선점 18건(P1 시각 결함 5 · P2 사용성 7 · P3 완성도 6), 화면 캡처 근거 · 권장 진행 순서. 18건 모두 시안에 반영(반영 현황 표 수록) |
@@ -58,6 +60,24 @@
 | `design_review_print.html` | UI 디자인 개선 제안서 (8p) — 근거 캡처는 `design_review/` |
 
 PDF 재생성: Edge 헤드리스 `--print-to-pdf --no-pdf-header-footer` (머리글 · 바닥글의 날짜와 파일 경로 제거).
+
+### 설계서 생성 (`docs/backend/` → `docs/설계서/`)
+
+백엔드 설계서는 직접 고치지 않고 아래 두 파일을 고친 뒤 다시 생성합니다. 표(기능 · API · 테이블 · 환경변수 · 오류 코드 · 보안 · 일정 · 리스크 · 인수 기준)는 한 데이터에서 만들어 md와 CSV가 어긋나지 않습니다.
+
+| 파일 | 역할 |
+|---|---|
+| `backend/backend_spec_data.mjs` | 표 데이터(단일 출처) |
+| `backend/backend_spec_template.md` | 본문 템플릿(`{{T:표}}` · `{{N:개수}}` 자리표시자) |
+| `backend/build_backend_spec.mjs` | 위 둘로 `설계서/CircuitEye_백엔드_상세설계기획서.md`와 `…_명세목록.csv` 생성 |
+
+```
+node docs/backend/build_backend_spec.mjs
+node docs/assets/build_spec_print.mjs "docs/설계서/CircuitEye_백엔드_상세설계기획서.md" "docs/backend/backend_spec_print.html" "CircuitEye 백엔드 상세 설계 기획서"
+# 이어서 Edge 헤드리스로 backend_spec_print.html → docs/설계서/CircuitEye_백엔드_상세설계기획서.pdf
+```
+
+화면·기능 설계서(v2.2)는 `node docs/assets/build_spec_print.mjs`만 실행하면 `설계서/` 의 md를 읽어 `assets/dev_spec_print.html`을 만듭니다. CSV는 엑셀에서 열려 있으면 쓸 수 없으니 먼저 닫으세요.
 
 ### 일러스트 · 인포그래픽
 
