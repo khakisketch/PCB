@@ -61,7 +61,7 @@
 
 PDF 재생성: Edge 헤드리스 `--print-to-pdf --no-pdf-header-footer` (머리글 · 바닥글의 날짜와 파일 경로 제거).
 
-### 설계서 생성 (`docs/backend/` → `docs/설계서/`)
+### 설계서 생성 (`docs/설계서/backend/` → `docs/설계서/`)
 
 백엔드 설계서는 직접 고치지 않고 아래 두 파일을 고친 뒤 다시 생성합니다. 표(기능 · API · 테이블 · 환경변수 · 오류 코드 · 보안 · 일정 · 리스크 · 인수 기준)는 한 데이터에서 만들어 md와 CSV가 어긋나지 않습니다.
 
@@ -72,8 +72,8 @@ PDF 재생성: Edge 헤드리스 `--print-to-pdf --no-pdf-header-footer` (머리
 | `backend/build_backend_spec.mjs` | 위 둘로 `설계서/CircuitEye_백엔드_상세설계기획서.md`와 `…_명세목록.csv` 생성 |
 
 ```
-node docs/backend/build_backend_spec.mjs
-node docs/assets/build_spec_print.mjs "docs/설계서/CircuitEye_백엔드_상세설계기획서.md" "docs/backend/backend_spec_print.html" "CircuitEye 백엔드 상세 설계 기획서"
+node docs/설계서/backend/build_backend_spec.mjs
+node docs/assets/build_spec_print.mjs "docs/설계서/CircuitEye_백엔드_상세설계기획서.md" "docs/설계서/backend/backend_spec_print.html" "CircuitEye 백엔드 상세 설계 기획서"
 # 이어서 Edge 헤드리스로 backend_spec_print.html → docs/설계서/CircuitEye_백엔드_상세설계기획서.pdf
 ```
 

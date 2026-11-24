@@ -356,7 +356,7 @@ stateDiagram-v2
 ├─ docs/
 │  ├─ 설계서/                 화면·기능 설계서 v2.2, 백엔드 설계서 v1.2 (md · pdf · 명세목록 csv)
 │  ├─ 제안안/                 타당성 보고서, 개발전략, UI 디자인 제안서, 하위 기획안 v1.0(html)
-│  ├─ backend/               백엔드 설계서 생성기 (표 데이터 + 템플릿 → md · csv)
+│  ├─ backend/               (설계서/ 안) 백엔드 설계서 생성기 (표 데이터 + 템플릿 → md · csv)
 │  ├─ assets/                로고 · 화면 캡처 · 일러스트 · 데모 이미지 · PDF 렌더링 원본
 │  ├─ 래퍼런스/               UI 개편 시 참고한 화면 캡처
 │  └─ 공고문 · 평가 결과 · 상위 기획안 등 원본 문서
@@ -382,7 +382,7 @@ stateDiagram-v2
 | 기획 04 | [04_PCB_상위기획안_v1.0(11월15일).md](./docs/04_PCB_상위기획안_v1.0%2811월15일%29.md) | 상위 기획안 v1.0 |
 | 행정 | [사전조사표.xlsx](./docs/%28충청ICT%20현장적용%20프로젝트%29%20참가팀%20기타%20유료%20AI%20및%20개발도구%20이용현황%20사전조사표.xlsx) | 유료 AI · 개발도구 이용현황 사전조사표 |
 
-백엔드 설계서는 표 데이터([`docs/backend/backend_spec_data.mjs`](./docs/backend/backend_spec_data.mjs))와 본문 템플릿에서 생성하므로, 수정은 이 두 파일에서 하고 `node docs/backend/build_backend_spec.mjs`로 md · CSV를 다시 만듭니다. PDF 재생성 방법은 [docs/README.md](./docs/README.md)에 있습니다.
+백엔드 설계서는 표 데이터([`docs/설계서/backend/backend_spec_data.mjs`](./docs/설계서/backend/backend_spec_data.mjs))와 본문 템플릿에서 생성하므로, 수정은 이 두 파일에서 하고 `node docs/설계서/backend/build_backend_spec.mjs`로 md · CSV를 다시 만듭니다. PDF 재생성 방법은 [docs/README.md](./docs/README.md)에 있습니다.
 
 ---
 
