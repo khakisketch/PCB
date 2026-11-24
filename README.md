@@ -126,7 +126,7 @@
 
 충청권 반도체 · 전자부품 · PCB 중소 제조기업은 고가 검사장비와 전용 AI 솔루션 도입 부담 때문에 자체 AI 품질검사 체계와 제조 데이터 활용이 어렵습니다.
 
-<p align="center"><img src="./docs/assets/illust_1_pcb_concept.jpg" alt="PCB 외관검사와 전기적 검사 비교" width="78%" /></p>
+<p align="center"><img src="./docs/assets/illustrations/illust_1_pcb_concept.jpg" alt="PCB 외관검사와 전기적 검사 비교" width="78%" /></p>
 
 | 현장의 문제 | 해결 방법 |
 |---|---|
@@ -141,14 +141,14 @@
 팀 내부 쟁점을 공개 데이터셋과 국내외 선도기업 사례로 검증했습니다. 상세 내용은 [타당성 분석보고서 (8p)](./docs/02_기획/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf)에 있습니다.
 
 <p align="center">
-  <img src="./docs/assets/analysis_4_glossary_aoi_ict.jpg" alt="용어 사전 1: AOI vs ICT" width="49%" />
-  <img src="./docs/assets/analysis_5_glossary_defects_patchcore.jpg" alt="용어 사전 2: PCB 불량과 PatchCore" width="49%" />
+  <img src="./docs/assets/illustrations/analysis_4_glossary_aoi_ict.jpg" alt="용어 사전 1: AOI vs ICT" width="49%" />
+  <img src="./docs/assets/illustrations/analysis_5_glossary_defects_patchcore.jpg" alt="용어 사전 2: PCB 불량과 PatchCore" width="49%" />
 </p>
 
 <details>
 <summary><b>5-1. 왜 전체 기판 사진이 아니라 PCB 일부(ROI) 사진인가</b></summary>
 <br/>
-<p align="center"><img src="./docs/assets/analysis_1_roi_vs_fullboard.jpg" alt="전체 기판 vs ROI" width="86%" /></p>
+<p align="center"><img src="./docs/assets/illustrations/analysis_1_roi_vs_fullboard.jpg" alt="전체 기판 vs ROI" width="86%" /></p>
 
 - **미세불량 소실 방지:** 비전 AI는 입력을 `224×224` ~ `256×256`으로 축소합니다. 전체 기판을 넣으면 0.1mm 크랙 · 납땜 불량이 0.2픽셀 이하로 뭉개집니다.
 - **공개 데이터셋 4종(`DeepPCB` · `PKU-Market-PCB` · `VisA` · `MVTec AD`)** 모두 일부 영역(ROI/패치) 사진으로 구성되며, 과업지시서 `[주요 개발기능 3: ROI 설정 및 전처리]`와 일치합니다.
@@ -157,7 +157,7 @@
 <details>
 <summary><b>5-2. 외관 + 전기 데이터 결합의 기업 사례와 중소기업용 경량화</b></summary>
 <br/>
-<p align="center"><img src="./docs/assets/analysis_2_enterprise_vs_sme.jpg" alt="대기업 설비 vs 중소기업 웹 MVP" width="86%" /></p>
+<p align="center"><img src="./docs/assets/illustrations/analysis_2_enterprise_vs_sme.jpg" alt="대기업 설비 vs 중소기업 웹 MVP" width="86%" /></p>
 
 - 고영테크놀러지 · 세이지리서치 · 코그넥스가 인라인 `AOI + ICT` 설비로 해결하는 **가불량 제거 · 내부 결함 교차 검증**을, **ROI 사진 업로드 + 기존 검사기 CSV 매핑 + 담당자 원클릭 피드백**만으로 웹에서 구현하도록 경량화했습니다.
 </details>
@@ -165,7 +165,7 @@
 <details>
 <summary><b>5-3. 쓸수록 정확해지는 듀얼 데이터뱅크</b></summary>
 <br/>
-<p align="center"><img src="./docs/assets/analysis_7_dual_databank_evolution.jpg" alt="듀얼 데이터뱅크 자동 진화" width="86%" /></p>
+<p align="center"><img src="./docs/assets/illustrations/analysis_7_dual_databank_evolution.jpg" alt="듀얼 데이터뱅크 자동 진화" width="86%" /></p>
 
 - **[정상 확정 (가불량 구제)]** → 해당 패치를 `PatchCore` **정상 메모리 뱅크에 즉시 추가** (GPU 재학습 없이 다음 검사부터 동일 가불량 방지)
 - **[불량 확정 (유형 선택)]** → 정상 뱅크를 오염시키지 않도록 분리된 **기업 전용 불량 도감 DB**에 라벨과 함께 축적
@@ -176,7 +176,7 @@
 <details>
 <summary><b>5-4. 수요기업 4곳과 맞춤 공략 포인트</b></summary>
 <br/>
-<p align="center"><img src="./docs/assets/analysis_6_demand_companies_map.jpg" alt="수요기업 지도" width="86%" /></p>
+<p align="center"><img src="./docs/assets/illustrations/analysis_6_demand_companies_map.jpg" alt="수요기업 지도" width="86%" /></p>
 
 | 수요기업 | 주요 사업 | MVP 어필 포인트 |
 |:---:|---|---|
@@ -191,7 +191,7 @@
 
 ### 6-1. 왜 객체탐지(YOLO) 단독이 아니라 이상탐지(PatchCore)인가
 
-<p align="center"><img src="./docs/assets/illust_2_patchcore.jpg" alt="YOLO vs PatchCore" width="78%" /></p>
+<p align="center"><img src="./docs/assets/illustrations/illust_2_patchcore.jpg" alt="YOLO vs PatchCore" width="78%" /></p>
 
 - **불량 라벨 없이 시작:** 정상 사진의 패치 특징만으로 메모리 뱅크를 만들고, 열지도(Heatmap)와 이상 점수(Anomaly Score)를 산출합니다.
 - **3종 모델 비교:** `YOLO11s` · `RT-DETR-L` · `PatchCore`를 동일 조건(정확도 · 미탐률 · 추론속도)에서 비교하고, 현장 도입성과 뱅크 즉시 확장성이 높은 `PatchCore`를 기본 탑재합니다.
@@ -282,7 +282,7 @@ stateDiagram-v2
 
 ## 8. 화면 구성
 
-<p align="center"><img src="./docs/assets/illust_4_lego_mvp.jpg" alt="모듈형 MVP 전략" width="72%" /></p>
+<p align="center"><img src="./docs/assets/illustrations/illust_4_lego_mvp.jpg" alt="모듈형 MVP 전략" width="72%" /></p>
 
 ### 웹 콘솔 (8메뉴 + 로그인, 900px 이하는 하단 탭바)
 
@@ -305,9 +305,9 @@ stateDiagram-v2
 ### 단기간 완성도를 높이는 3가지 개발 기법
 
 <p align="center">
-  <img src="./docs/assets/strategy_1_four_golden_cases.jpg" alt="4대 골든 시연 케이스" width="32%" />
-  <img src="./docs/assets/strategy_2_mock_first_pipeline.jpg" alt="Mock-First 병렬 개발" width="32%" />
-  <img src="./docs/assets/strategy_3_csv_mapper_funnel.jpg" alt="만능 CSV 매퍼" width="32%" />
+  <img src="./docs/assets/illustrations/strategy_1_four_golden_cases.jpg" alt="4대 골든 시연 케이스" width="32%" />
+  <img src="./docs/assets/illustrations/strategy_2_mock_first_pipeline.jpg" alt="Mock-First 병렬 개발" width="32%" />
+  <img src="./docs/assets/illustrations/strategy_3_csv_mapper_funnel.jpg" alt="만능 CSV 매퍼" width="32%" />
 </p>
 
 - **4대 골든 시연 케이스:** 정상 통과 / 표면 스크래치 가불량 구제 / 배선 단선 + 전압강하 복합 불량 / 외관 정상 + 내부 냉납

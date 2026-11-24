@@ -5,7 +5,7 @@
  * 출력: docs/03_설계서/ 의
  *   - CircuitEye_백엔드_상세설계기획서.md  (템플릿의 {{T:표}} · {{N:개수}} 자리표시자를 채운 문서)
  *   - CircuitEye_백엔드_명세목록.csv       (같은 데이터를 한 장의 표로 — UTF-8 BOM, 엑셀 호환)
- * PDF는 이어서: node docs/assets/build_spec_print.mjs <md> docs/03_설계서/backend/backend_spec_print.html "<제목>"
+ * PDF는 이어서: node docs/assets/print/build_spec_print.mjs <md> docs/03_설계서/backend/backend_spec_print.html "<제목>"
  *               → msedge --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=<pdf> <html>
  */
 import { readFileSync, writeFileSync } from 'node:fs';

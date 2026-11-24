@@ -28,13 +28,25 @@
 
 ## 에셋 (`docs/assets/`)
 
+### 폴더 구성
+
+| 폴더·파일 | 내용 |
+|---|---|
+| circuiteye_icon_256.png · avicon.png · demo_images/ | **웹 시안(demo.html · demo2.html)이 직접 읽는 파일** — 위치를 바꾸면 시안과 공개 데모가 깨집니다 |
+| rand/ | 1차 래스터 로고 시안(보관용) |
+| illustrations/ | 문서·README용 도판(nalysis_* 타당성 보고서 · illust_* 완전정복 · strategy_* 개발전략) |
+| screenshots/ | 웹 시안 화면 캡처 |
+| design_review/ | UI 디자인 개선 제안서의 근거 캡처 |
+| ef/ | 과업지시서 구현결과 예시 이미지 |
+| print/ | PDF 렌더링 원본 html과 변환기(uild_spec_print.mjs) |
+| samples/ | 공개 데이터셋 원본(용량이 커서 Git 제외, 출처·라이선스 문서만 추적) |
 ### 브랜드 (CircuitEye)
 
 | 파일 | 용도 |
 |---|---|
 | `circuiteye_icon_256.png` | 기본 로고 — 플랫 기하 벡터 심볼 (상단바 · 로그인 · 스플래시 · 모바일 헤더) |
 | `favicon.png` | 64×64 파비콘 |
-| `circuiteye_hero_logo.jpg` · `circuiteye_favicon.jpg` · `pcb_ai_logo_mark.jpg` | 1차 래스터 시안 (보관용) |
+| `brand/circuiteye_hero_logo.jpg` · `brand/circuiteye_favicon.jpg` · `brand/pcb_ai_logo_mark.jpg` | 1차 래스터 시안 (보관용) |
 
 ### 웹 시안 화면 캡처 (`screenshots/`)
 
@@ -49,11 +61,11 @@
 | `07_mobile_inspect.png` · `08_mobile_review_dark.png` | 모바일(420px) 하단 탭바(4탭 + 더보기) — PCB 검사 / 검사 관리 (다크) |
 | `09_demo_viewer.png` | 환경별 UI 데모 뷰어 (데스크톱 · 태블릿 · 스마트폰 나란히 보기) |
 
-### PDF 렌더링 원본 (HTML)
+### PDF 렌더링 원본 (`print/`)
 
 | 파일 | 출력 PDF |
 |---|---|
-| `dev_spec_print.html` | 상세 설계서 v2.2 — `build_spec_print.mjs`가 설계서 MD에서 생성 |
+| `dev_spec_print.html` | 상세 설계서 v2.2 — `print/build_spec_print.mjs`가 설계서 MD에서 생성 |
 | `analysis_print.html` | 타당성 분석보고서 (8p) |
 | `strategy_print.html` | 실전 개발전략 (4p) — 코드 박스 한글 폴백(`Malgun Gothic`) 지정 |
 | `guide_print.html` | 완전정복 가이드 |
@@ -73,11 +85,11 @@ PDF 재생성: Edge 헤드리스 `--print-to-pdf --no-pdf-header-footer` (머리
 
 ```
 node docs/03_설계서/backend/build_backend_spec.mjs
-node docs/assets/build_spec_print.mjs "docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md" "docs/03_설계서/backend/backend_spec_print.html" "CircuitEye 백엔드 상세 설계 기획서"
+node docs/assets/print/build_spec_print.mjs "docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md" "docs/03_설계서/backend/backend_spec_print.html" "CircuitEye 백엔드 상세 설계 기획서"
 # 이어서 Edge 헤드리스로 backend_spec_print.html → docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf
 ```
 
-화면·기능 설계서(v2.2)는 `node docs/assets/build_spec_print.mjs`만 실행하면 `03_설계서/` 의 md를 읽어 `assets/dev_spec_print.html`을 만듭니다. CSV는 엑셀에서 열려 있으면 쓸 수 없으니 먼저 닫으세요.
+화면·기능 설계서(v2.2)는 `node docs/assets/print/build_spec_print.mjs`만 실행하면 `03_설계서/` 의 md를 읽어 `assets/print/dev_spec_print.html`을 만듭니다. CSV는 엑셀에서 열려 있으면 쓸 수 없으니 먼저 닫으세요.
 
 ### 일러스트 · 인포그래픽
 
