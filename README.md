@@ -79,7 +79,7 @@
 
 ## 2. 빠른 시작
 
-설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일 [`demo.html`](./demo.html)을 브라우저(Chrome · Edge)로 열면 됩니다.
+설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일 [`demo.html`](./demo.html)을 브라우저(Chrome · Edge)로 열면 됩니다. 리디자인 시안은 [`demo2.html`](https://hy040504.github.io/pcb-demo/demo2.html)입니다.
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|
@@ -351,7 +351,7 @@ stateDiagram-v2
 ```
 .
 ├─ demo.html                 웹 MVP 시안 (단일 HTML, 서버 없이 실행)
-├─ demo2.html                리디자인 시안 v3 (demo.html과 같은 기능, 스타일만 변경)
+├─ demo2.html                리디자인 시안 v6 (개요 대시보드 · 전체 화면 틀, 공개: …/pcb-demo/demo2.html)
 ├─ README.md
 ├─ docs/
 │  ├─ 00_필독_가이드/          완전정복 입문 가이드 (md · pdf)
