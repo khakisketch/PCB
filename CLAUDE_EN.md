@@ -643,3 +643,29 @@ Pop-Location
 - Do not include secrets (`.env`, keys, tokens) or customer data in prompts or in directories the model can read.
 - Uploads of images or data to external model services leave the machine; apply the sensitive-information rules in Section 11.
 - Never claim a delegated run happened unless the command was actually executed and its output observed.
+
+---
+
+## 18. Patch and Debugging Case Records
+
+Every time a code patch or debugging task is finished, record it as one case document under `docs/cases/`. The canonical rules and template are in [`docs/cases/사례-99-사례-기록-작성-기준.md`](docs/cases/사례-99-사례-기록-작성-기준.md); the summary below is mandatory. This section applies to Claude and to any delegated external model (Grok, Gemini).
+
+### Scope
+
+- Record: patches that change behavior, screens or styles; debugging that traced a cause (including failed reproductions); operational issues blocked by deployment, permissions or environment; folder/path restructuring.
+- Do not record: typo fixes unrelated to behavior, Q&A with no code change, or edits to a case document itself.
+
+### Procedure
+
+1. When the work is done, create `docs/cases/사례-NN-short-title-YYYY-MM-DD.md` (the file name is kept in Korean as in the existing files). Continue the numbering from the last number in `docs/cases/README.md`, and never use `98` or `99`. Append follow-up work on the same goal to the existing case.
+2. Use this order: symptom/request → cause → action → behavior and compatibility changes → verification → remaining items. For debugging, record the hypotheses and how each was checked, **including the wrong ones**.
+3. Add one line at the top of the full case list in `docs/cases/README.md`, and summarize it in one row of `docs/패치노트_CHANGELOG.md`.
+4. Put the case document in the **same commit** as the code change. Commit and push only when the user asks (Section 11).
+5. For delegated work, take the cause, changed files and verification from the required completion report (Section 7), and have Claude write the case document. Never copy an external model's report without checking the facts.
+
+### Writing principles
+
+- Mark a check as passed only if it was actually run. Write "not run" for checks that were skipped and "not opened by eye" for screens that were not viewed (Section 9).
+- Never include emails, tokens, accounts or other secrets; the repository may be made public (Section 11).
+- Do not rewrite past cases. Add a correction note only when a fact was wrong; if a conclusion changes, create a new case and link both.
+- Write prose in Korean; keep code, commands and file names verbatim.
