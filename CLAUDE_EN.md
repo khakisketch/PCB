@@ -478,6 +478,7 @@ Never disregard an explicit user requirement merely because an external model pr
 - Do not overwrite changes made by the user or another model.
 - Do not commit, push, merge, or release unless explicitly requested.
 - During conflict resolution, verify which changes must be preserved; never discard them arbitrarily.
+- **Do not push anything to the team repository `khakisketch/PCB` for now.** Push only to the user's own repositories (`hy040504/PCB`, `hy040504/pcb-demo`). Never touch the `main` branch of the team repository under any circumstance (no direct push, merge, PR merge, revert, or deletion; it holds a teammate's planning documents). Do not update or delete the already-published demo branch `gh-pages` (`9f50bbc`) until the user says so again. There is no exception unless the user explicitly instructs it at that moment, and the rule applies equally to delegated external models.
 
 ---
 
