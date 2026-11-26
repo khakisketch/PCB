@@ -2,8 +2,8 @@
 # CircuitEye — 백엔드 상세 설계 기획서
 
 * **서비스명:** **CircuitEye (써킷아이)** — PCB 외관검사 웹 MVP의 서버(백엔드)
-* **버전:** **1.3** · 2026-11-26 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 **MinIO**, 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가하고 잠재적 결함 모듈의 통합 자리를 명시 — 서버 기능 · API · 테이블은 v1.2와 같음)
-* **구성 범위:** 서버 기능 `BE-01` ~ `BE-{{N:funcs}}` · REST API {{N:apis}}(시안 설계서 13 + 신규 10) · DB 테이블 {{N:tables}}(기존 5 + 신규 3) · 보안 규칙 {{N:security}}
+* **버전:** **1.4** · 2026-11-26 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 **MinIO**, 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가. **v1.4: 대시보드·통계를 팀 하위 기획안 9.9절 기준으로 변경** — `GET /api/dashboard` 하나로 통합(API 23 → 22), 응답을 `inspection_counts` · `ai_counts` · `review_counts` · `daily` · `model_performance`로 바꾸고, 시간대별·불량 유형·TOP 5처럼 서버에 근거 데이터가 없는 항목은 제외, 조회용 View 4개와 `DashboardService` 구조를 추가)
+* **구성 범위:** 서버 기능 `BE-01` ~ `BE-{{N:funcs}}` · REST API {{N:apis}}(시안 설계서 13개 중 대시보드·통계 2개를 하나로 합친 12 + 신규 10) · DB 테이블 {{N:tables}}(기존 5 + 신규 3) · 보안 규칙 {{N:security}}
 * **기준 문서:** 팀 기획 문서(GitHub `khakisketch/PCB` `main` `9851399`, 보관본 `docs/02_기획/팀_기획문서/`) — 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`, 상위 기획안 `PCB_상위기획안_v1.1`, 잠재적 결함 하위 설계서 `PCB_Potential_Defect_Low_Level_Design_v1.2`. 그 밖에 `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.3), 웹 MVP 시안 `demo.html`. 팀 문서끼리 다르면 MVP 범위 · DB · API는 하위 기획안, 개념 · 원칙 · 확장 방향은 상위 기획안을 따릅니다.
 * **수행 팀:** **KHAKISKETCH (카키스케치 — 송재찬 · 정희태 · 연승현)**
 * **자료 구분:** 설계 문서입니다. 아래의 **기간 · 성능 수치는 설계 목표(제안값)** 이며 측정 결과가 아닙니다. 참조 코드는 서버 환경에서 테스트하기 전의 참조 구현입니다.
@@ -142,18 +142,19 @@ server/
 │  ├─ main.py                 # FastAPI 앱 · 미들웨어(요청 ID, 오류 처리) · 라우터 등록
 │  ├─ config.py               # 환경변수(pydantic-settings)
 │  ├─ deps.py                 # current_user · require_role · DB 세션
-│  ├─ routers/                # auth · inspections · queue · reviews · history · stats
+│  ├─ routers/                # auth · inspections · queue · reviews · history · dashboard
 │  │                          # · pcbs · models · users · audit · health
 │  ├─ services/
 │  │  ├─ inspection.py        # 검사 접수 · 판정 · 불변 규칙 · 취소 · 재검사
 │  │  ├─ queue.py             # 검사 대기열 · InspectionTaskManager(1건씩)
 │  │  ├─ object_storage.py    # MinIO 업로드·다운로드(ObjectStorage 인터페이스)
+│  │  ├─ dashboard.py         # DashboardService · View 집계 + 비율 계산(일치율·오경보율·검출률)
 │  │  ├─ inference_adapter.py # PatchCoreAdapter + MockAdapter
 │  │  └─ audit.py
 │  ├─ models.py · schemas.py · db.py
 │  └─ migrations/             # Alembic
 ├─ data/preprocessed/         # 관리자용 전처리 이미지(Git 제외)
-├─ tests/                     # test_inspections.py · test_queue.py · test_auth.py …
+├─ tests/                     # test_inspections.py · test_queue.py · test_auth.py · test_dashboard.py …
 ├─ .env.example
 └─ pyproject.toml
 ```
@@ -351,6 +352,51 @@ CREATE TRIGGER trg_insp_immutable BEFORE UPDATE ON inspections
   FOR EACH ROW EXECUTE FUNCTION forbid_ai_fields_update();
 ```
 
+### 조회용 View와 `DashboardService` (팀 하위 기획안 6.10 · 9.9절 기준)
+
+팀 기획안은 조회와 집계의 기초 자료를 View로 만들고, 비율 계산은 서비스 코드(`DashboardService`)가 맡도록 정합니다. 이 설계도 같은 구조를 따르며, 팀 기획안은 사용자 검토를 별도 테이블로 두지만 여기서는 `inspections`의 `final_judgment` · `reviewed_by` · `reviewed_at`이 같은 역할이라 View를 `inspections` 기준으로 만듭니다. View는 테이블 수에 포함하지 않으며, 원본 데이터를 중복 저장하지 않습니다.
+
+| View | 데이터와 역할 | 쓰는 곳 |
+|---|---|---|
+| `v_integrated_inspection_lookup` | 검사 ID · PCB · 모델 · 상태 · AI 결과 · 사용자 판정 · 시간 · 이전 검사 · 실패 코드를 한 번에 조회 | `GET /api/inspections` · `GET /api/reviews` |
+| `v_daily_inspection_statistics` | KST 생성일 · PCB · 모델별 상태 건수, AI 판정(PASS/FAIL) 건수, 검토 완료·대기 건수 | `GET /api/dashboard`의 `inspection_counts` · `ai_counts` · `review_counts` · `daily` |
+| `v_model_performance_statistics` | 모델 · PCB · 날짜별 판정 조합 4종 건수(AI×사용자)와 AI 호출 소요시간 합계·건수 | `model_performance` |
+| `v_pending_inspection_reviews` | `COMPLETED`이면서 `final_judgment`가 NULL인 검사 | 검사 관리 `pending` 필터 · 대시보드 검토 대기 카드 |
+
+```sql
+-- 날짜는 KST 생성일. 상태·판정·검토 건수만 센다(비율은 DashboardService가 계산)
+CREATE VIEW v_daily_inspection_statistics AS
+SELECT (i.created_at AT TIME ZONE 'Asia/Seoul')::date AS day, i.pcb_id, i.model_id,
+       COUNT(*)                                          AS total,
+       COUNT(*) FILTER (WHERE i.status = 'WAITING')      AS waiting,
+       COUNT(*) FILTER (WHERE i.status = 'ING')          AS ing,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED')    AS completed,
+       COUNT(*) FILTER (WHERE i.status = 'FAILED')       AS failed,
+       COUNT(*) FILTER (WHERE i.status = 'CANCELLED')    AS cancelled,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED' AND i.ai_judgment = 'PASS') AS ai_pass,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED' AND i.ai_judgment = 'FAIL') AS ai_fail,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED' AND i.final_judgment IS NOT NULL) AS reviewed,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED' AND i.final_judgment IS NULL)     AS pending
+FROM inspections i GROUP BY 1, 2, 3;
+
+CREATE VIEW v_model_performance_statistics AS
+SELECT (i.created_at AT TIME ZONE 'Asia/Seoul')::date AS day, i.pcb_id, i.model_id,
+       COUNT(*) FILTER (WHERE i.ai_judgment = 'PASS' AND i.final_judgment = 'PASS') AS pass_pass,
+       COUNT(*) FILTER (WHERE i.ai_judgment = 'FAIL' AND i.final_judgment = 'PASS') AS fail_pass,
+       COUNT(*) FILTER (WHERE i.ai_judgment = 'PASS' AND i.final_judgment = 'FAIL') AS pass_fail,
+       COUNT(*) FILTER (WHERE i.ai_judgment = 'FAIL' AND i.final_judgment = 'FAIL') AS fail_fail,
+       COALESCE(SUM(i.inference_ms), 0) AS inference_ms_sum, COUNT(i.inference_ms) AS inference_cnt
+FROM inspections i WHERE i.status = 'COMPLETED' GROUP BY 1, 2, 3;
+
+CREATE VIEW v_pending_inspection_reviews AS
+SELECT * FROM inspections WHERE status = 'COMPLETED' AND final_judgment IS NULL;
+-- v_integrated_inspection_lookup: inspections + pcbs + models + users(reviewed_by) JOIN (열 목록은 구현 때 확정)
+```
+
+`DashboardService`의 함수는 팀 기획안과 같게 `get_dashboard(filters) → DashboardData`, `calculate_statistics(counts)`, `calculate_model_performance(review_counts, times)`로 둡니다. 날짜가 비어 있으면 KST 오늘, `start_date` > `end_date`이면 `422`, 기간 길이 상한은 구현 때 정합니다. 검사 이력 조회(`GET /api/inspections`)와 같은 필터 조건을 쓰므로 대시보드 숫자와 이력 건수가 서로 맞아야 합니다(AC-10).
+
+**집계 예시(가상 데이터):** 검토 완료 112건의 판정 조합이 AI PASS·사용자 PASS 99, AI FAIL·사용자 PASS 3, AI PASS·사용자 FAIL 1, AI FAIL·사용자 FAIL 9이면 일치율 `(99+9)/112`=96.4%, 오경보율 `3/(99+3)`=2.9%, 검출률 `9/(1+9)`=90.0%입니다(팀 하위 기획안 9.9절의 예시와 같은 값).
+
 ### 파일 저장 규칙 (MinIO)
 
 | 대상 | 저장 위치 | DB에 적는 것 |
@@ -366,7 +412,7 @@ CREATE TRIGGER trg_insp_immutable BEFORE UPDATE ON inspections
 
 ## 3. REST API 전체 목록 ({{N:apis}}개)
 
-시안 설계서의 API 13개에 백엔드 운영에 필요한 신규 10개(대기열·SSE·인증 3개·감사·헬스체크·취소·재검사·PCB↔모델 연결)를 더했습니다. 경로는 `/api/...`이며 `/v1` 접두사는 쓰지 않습니다.
+시안 설계서의 API 13개 중 대시보드(`/api/dashboard/summary`)와 통계(`/api/stats/summary`) 2개는 팀 기획안(9.9절)처럼 `GET /api/dashboard` 하나로 합쳐 12개로 하고, 백엔드 운영에 필요한 신규 10개(대기열·SSE·인증 3개·감사·헬스체크·취소·재검사·PCB↔모델 연결)를 더했습니다. 경로는 `/api/...`이며 `/v1` 접두사는 쓰지 않습니다. 팀 기획안은 필터 이름을 `pcb_registration_id` · `ai_model_id`로 쓰는데, 이 설계의 테이블 이름에 맞춰 `pcb_id` · `model_id`로 적었습니다(의미 동일).
 
 {{T:apis}}
 
@@ -486,6 +532,9 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 | 시드 120건 | 서버 시드 스크립트(이미지는 MinIO에 적재) |
 | 이미지 표시 | `GET /api/inspections/{id}/image`(MinIO 객체를 백엔드가 전달) |
 | 서버 폴더 파일 관리자·데이터뱅크·저장소 설정·임계값 변경·CSV 내보내기 | 이번 서버 설계에서 제외(PART 01 · 1장 표). 화면 처리 방향은 별도로 정함 |
+| 대시보드(`SC-01`) 호출 | `GET /api/dashboard/summary` → `GET /api/dashboard`. 검토 대기 5건은 `GET /api/reviews?filter=pending&limit=5`, 최근 5건은 `GET /api/inspections?limit=5`로 따로 조회 |
+| 통계 분석(`SC-07`) 호출 | `GET /api/stats/summary?days=` → `GET /api/dashboard?start_date=&end_date=`(7일·14일 버튼은 화면이 기간으로 변환). KPI는 일치율·오경보율·검출률·평균 AI 소요시간(`model_performance`) |
+| 시안 대시보드 · 통계에서 서버에 근거가 없어진 항목 | **시간대별 검사 차트**(팀 기획안은 일별만), **불량 유형 분포 도넛 · TOP 5 · 불량 유형 열**(`defect_type` 컬럼 없음, R-06), **평균 응답 시간 KPI 카드**(`avg_ai_seconds`로 대체). 서버 연동 때 숨기거나 `예정`으로 표시하고 시안 설계서에도 반영 |
 
 ## 5. 리스크와 실행 전 확인 사항
 

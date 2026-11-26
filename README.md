@@ -14,7 +14,7 @@
 ![Backend](https://img.shields.io/badge/Backend-FastAPI_·_PostgreSQL_·_MinIO-0d9488?style=flat-square)
 ![Queue](https://img.shields.io/badge/검사-대기열_1건씩-16a34a?style=flat-square)
 ![Demo](https://img.shields.io/badge/시안-v2.0-475569?style=flat-square)
-![Spec](https://img.shields.io/badge/백엔드_설계-v1.3-475569?style=flat-square)
+![Spec](https://img.shields.io/badge/백엔드_설계-v1.4-475569?style=flat-square)
 ![Status](https://img.shields.io/badge/단계-MVP_통합-d97706?style=flat-square)
 
 [**온라인 데모**](https://hy040504.github.io/pcb-demo/) &nbsp;·&nbsp;
@@ -104,7 +104,7 @@
 
 | 영역 | 내용 |
 |---|---|
-| **백엔드 설계서 v1.3** | 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 병합하고, v1.3에서 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가(잠재적 결함 모듈은 확장, 통합 자리만 명시). 저장소는 **MinIO**, 검사는 **대기열에서 1건씩**, 판정 `PASS/FAIL` · 역할 `USER/ADMIN` · DB는 PostgreSQL만 · 이력 목록은 `limit/offset`(기본 50) · 이미지 10MB 이하. 기능 17 · API 23 · 테이블 8 · 보안 규칙 7 |
+| **백엔드 설계서 v1.4** | 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 병합하고, v1.3에서 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가, v1.4에서 대시보드·통계를 팀 기획안 9.9절 기준 `GET /api/dashboard` 하나로 통합(응답 형식 변경, 조회용 View 4개 · `DashboardService` 추가). 저장소는 **MinIO**, 검사는 **대기열에서 1건씩**, 판정 `PASS/FAIL` · 역할 `USER/ADMIN` · DB는 PostgreSQL만 · 이력 목록은 `limit/offset`(기본 50) · 이미지 10MB 이하. 기능 17 · API 22 · 테이블 8 · 보안 규칙 7 |
 | **인증** | argon2id 해시 + DB 세션 쿠키(2시간) + 비밀번호 변경 시 세션 폐기 + CSRF(Origin) 검사 |
 | **서버 설계에서 뺀 시안 기능** | 서버 폴더 파일 관리자 · 데이터뱅크 파일 관리 · 보관 기간 정리 · 임계값 변경 · CSV 내보내기 (기획안에 없어 후속 후보로 분류, 시안 화면은 그대로) |
 | **문서 정리** | 설계서 5개 파일을 [`docs/03_설계서/`](./docs/03_설계서/)로 이동, 중복이던 `프로토타입_PCB_품질검사_웹MVP.html`을 삭제하고 `demo.html`로 통일 |
@@ -228,7 +228,7 @@ flowchart LR
 
 ## 7. 백엔드 설계 요약
 
-상세 내용은 [**백엔드 상세 설계 기획서 v1.3**](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf)([MD](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/03_설계서/CircuitEye_백엔드_명세목록.csv))에 있습니다. 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 하고, 저장소와 검사 실행 방식만 팀 결정으로 정했습니다.
+상세 내용은 [**백엔드 상세 설계 기획서 v1.4**](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf)([MD](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/03_설계서/CircuitEye_백엔드_명세목록.csv))에 있습니다. 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 하고, 저장소와 검사 실행 방식만 팀 결정으로 정했습니다.
 
 ### 시스템 구성
 
@@ -326,7 +326,7 @@ stateDiagram-v2
 | 11/15 ~ 16 | 상위기획 · 개발전략 | 상위기획안 v1.0, 완전정복 가이드, 실전 개발전략 | 완료 |
 | 11/18 | 타당성 검증 · 사전조사 | 8p 분석보고서, 사전조사표 | 완료 |
 | 11/18 ~ 20 | **중간점검** · 시안 고도화 | 상세 설계서 v2.2(8메뉴), CircuitEye 웹 MVP 시안 v2.0 | 완료 |
-| 11/20 ~ 26 | 2 · 3차 멘토링 · MVP 통합 | 백엔드 설계 확정(v1.2 → v1.3 팀 기획 문서 정렬) → FastAPI + MinIO + 검사 대기열 + `PatchCore` 엔진 연동 | **진행 중** |
+| 11/20 ~ 26 | 2 · 3차 멘토링 · MVP 통합 | 백엔드 설계 확정(v1.2 → v1.3 팀 기획 문서 정렬 → v1.4 대시보드·통계 정렬) → FastAPI + MinIO + 검사 대기열 + `PatchCore` 엔진 연동 | **진행 중** |
 | 11/30 ~ 12/01 | **최종점검** | MVP 종합평가 · 필수 산출물 3종 제출 (우수 5팀 선발) | 예정 |
 | 12/02 ~ 04 | **SoftWave 2026** | 우수팀 기업 현장적용 · 코엑스 A홀 전시 | 목표 |
 
@@ -358,7 +358,7 @@ stateDiagram-v2
 │  ├─ 01_공모_서류/            공고문 · 참가신청서 · 평가결과 · 사전조사표(xlsx)
 │  ├─ 02_기획/                 상위 기획안 v1.0(구판), 하위 기획안 v1.0(html), 개발전략, 타당성 보고서, UI 디자인 제안서
 │  │  └─ 팀_기획문서/          팀 저장소 원본: 상위 기획안 v1.1 · MVP 하위 기획안(md) · 잠재적 결함 하위 설계서 v1.2
-│  ├─ 03_설계서/               화면·기능 설계서 v2.3, 백엔드 설계서 v1.3 (md · pdf · 명세목록 csv)
+│  ├─ 03_설계서/               화면·기능 설계서 v2.3, 백엔드 설계서 v1.4 (md · pdf · 명세목록 csv)
 │  │  └─ backend/             백엔드 설계서 생성기 (표 데이터 + 템플릿 → md · csv)
 │  ├─ 04_레퍼런스/             UI 개편 시 참고한 화면 캡처
 │  ├─ cases/                  코드 패치·디버깅·운영 이슈 사례 기록
@@ -372,7 +372,7 @@ stateDiagram-v2
 |:---:|---|---|
 | **웹 시안** | [demo.html](./demo.html) | CircuitEye 인터랙티브 웹 MVP (8메뉴 + 로그인, 검사원/관리자 권한, 라이트/다크, 모바일 반응형) |
 | **설계서 1** | [화면기능정의서_및_개발상세기획서.pdf](./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v2.3 · 화면 8메뉴 · 24기능 · 팀 기획 문서 대응표 · 서버 상태 · 권한 차이 · DB DDL · 외부 API 어댑터 · 확장 로드맵 ([MD](./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
-| **설계서 2** | [CircuitEye_백엔드_상세설계기획서.pdf](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf) | v1.3 · 기능 17 · API 23 · 테이블 8 · MinIO · 검사 대기열 · 인증 · 보안 · 일정 · 인수 기준 ([MD](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/03_설계서/CircuitEye_백엔드_명세목록.csv)) |
+| **설계서 2** | [CircuitEye_백엔드_상세설계기획서.pdf](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf) | v1.4 · 기능 17 · API 22 · 테이블 8 · MinIO · 검사 대기열 · 인증 · 보안 · 일정 · 인수 기준 ([MD](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/03_설계서/CircuitEye_백엔드_명세목록.csv)) |
 | **하위 기획안** | [PCB_MVP_Detailed_Plan_v1.0.html](./docs/02_기획/PCB_MVP_Detailed_Plan_v1.0.html) | 백엔드 설계의 기준이 된 상세 기획안(DB 8테이블 · API · 상태 규칙 · 테스트 27개 · 배포) |
 | **패치 노트** | [패치노트_CHANGELOG.md](./docs/패치노트_CHANGELOG.md) | 버전별 변경 · 검증 이력 |
 | **필독** | [00_[필독]_PCB_프로젝트_완전정복.pdf](./docs/00_필독_가이드/00_%5B필독%5D_PCB_프로젝트_완전정복.pdf) | 배경 · 용어 · 요구사항 입문 가이드 ([MD](./docs/00_필독_가이드/00_%5B필독%5D_PCB_프로젝트_완전정복.md)) |

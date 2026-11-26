@@ -2,8 +2,8 @@
 # CircuitEye — 백엔드 상세 설계 기획서
 
 * **서비스명:** **CircuitEye (써킷아이)** — PCB 외관검사 웹 MVP의 서버(백엔드)
-* **버전:** **1.3** · 2026-11-26 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 **MinIO**, 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가하고 잠재적 결함 모듈의 통합 자리를 명시 — 서버 기능 · API · 테이블은 v1.2와 같음)
-* **구성 범위:** 서버 기능 `BE-01` ~ `BE-17` · REST API 23(시안 설계서 13 + 신규 10) · DB 테이블 8(기존 5 + 신규 3) · 보안 규칙 7
+* **버전:** **1.4** · 2026-11-26 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 **MinIO**, 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가. **v1.4: 대시보드·통계를 팀 하위 기획안 9.9절 기준으로 변경** — `GET /api/dashboard` 하나로 통합(API 23 → 22), 응답을 `inspection_counts` · `ai_counts` · `review_counts` · `daily` · `model_performance`로 바꾸고, 시간대별·불량 유형·TOP 5처럼 서버에 근거 데이터가 없는 항목은 제외, 조회용 View 4개와 `DashboardService` 구조를 추가)
+* **구성 범위:** 서버 기능 `BE-01` ~ `BE-17` · REST API 22(시안 설계서 13개 중 대시보드·통계 2개를 하나로 합친 12 + 신규 10) · DB 테이블 8(기존 5 + 신규 3) · 보안 규칙 7
 * **기준 문서:** 팀 기획 문서(GitHub `khakisketch/PCB` `main` `9851399`, 보관본 `docs/02_기획/팀_기획문서/`) — 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`, 상위 기획안 `PCB_상위기획안_v1.1`, 잠재적 결함 하위 설계서 `PCB_Potential_Defect_Low_Level_Design_v1.2`. 그 밖에 `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.3), 웹 MVP 시안 `demo.html`. 팀 문서끼리 다르면 MVP 범위 · DB · API는 하위 기획안, 개념 · 원칙 · 확장 방향은 상위 기획안을 따릅니다.
 * **수행 팀:** **KHAKISKETCH (카키스케치 — 송재찬 · 정희태 · 연승현)**
 * **자료 구분:** 설계 문서입니다. 아래의 **기간 · 성능 수치는 설계 목표(제안값)** 이며 측정 결과가 아닙니다. 참조 코드는 서버 환경에서 테스트하기 전의 참조 구현입니다.
@@ -142,18 +142,19 @@ server/
 │  ├─ main.py                 # FastAPI 앱 · 미들웨어(요청 ID, 오류 처리) · 라우터 등록
 │  ├─ config.py               # 환경변수(pydantic-settings)
 │  ├─ deps.py                 # current_user · require_role · DB 세션
-│  ├─ routers/                # auth · inspections · queue · reviews · history · stats
+│  ├─ routers/                # auth · inspections · queue · reviews · history · dashboard
 │  │                          # · pcbs · models · users · audit · health
 │  ├─ services/
 │  │  ├─ inspection.py        # 검사 접수 · 판정 · 불변 규칙 · 취소 · 재검사
 │  │  ├─ queue.py             # 검사 대기열 · InspectionTaskManager(1건씩)
 │  │  ├─ object_storage.py    # MinIO 업로드·다운로드(ObjectStorage 인터페이스)
+│  │  ├─ dashboard.py         # DashboardService · View 집계 + 비율 계산(일치율·오경보율·검출률)
 │  │  ├─ inference_adapter.py # PatchCoreAdapter + MockAdapter
 │  │  └─ audit.py
 │  ├─ models.py · schemas.py · db.py
 │  └─ migrations/             # Alembic
 ├─ data/preprocessed/         # 관리자용 전처리 이미지(Git 제외)
-├─ tests/                     # test_inspections.py · test_queue.py · test_auth.py …
+├─ tests/                     # test_inspections.py · test_queue.py · test_auth.py · test_dashboard.py …
 ├─ .env.example
 └─ pyproject.toml
 ```
@@ -211,7 +212,7 @@ MinIO와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
 | BE-06 | 판정 규칙 | 엔진이 돌려준 점수·판정·임계값을 그대로 기록하고 불변 보존 | image_anomaly_score · ai_judgment · threshold_used · model_version_id 수정 금지(DB 트리거로도 차단), 서버가 임계값을 바꾸거나 점수로 판정을 다시 계산하지 않음(임계값 조정은 추후), 필수 결과 파일이 저장되지 않으면 `COMPLETED`로 처리하지 않음, 점수를 확률이나 0~1 값으로 가정하지 않음 | 내부 | FN-06 | P0 |
 | BE-07 | 검토 확정 | 사용자 최종 판정·사유 저장 | 재판정 가능, ai_judgment 불변, 낙관적 잠금(updated_at 비교)으로 동시 수정 충돌 방지 | 전체 | SC-03 · FN-08~09 | P0 |
 | BE-08 | 이력 조회 | 기간·PCB·모델·상태·결과·검색어 필터, `limit`/`offset` 목록 | 인덱스 사용, 최신 생성 순 기본 50건, 전체 건수는 `X-Total-Count` 헤더 | 전체 | SC-04 · FN-11~13 | P0 |
-| BE-09 | 통계 집계 | 일별 건수 · 불량 유형 분포 · TOP 5 · KPI | 확정 이력 기준 SQL 집계(결과 60초 캐시). 일치율 = AI와 사용자 판정이 같은 건 ÷ 검토 완료 건, 오경보율 = 사용자 PASS 중 AI가 FAIL로 본 비율, 검출률 = 사용자 FAIL 중 AI도 FAIL로 본 비율, 분모가 0이면 null(데이터 없음). 사용자 판정 기반 운영 지표이며 독립 정답이 보장된 검출 성능이 아님 | 전체 | SC-01 · SC-07 · FN-20 | P1 |
+| BE-09 | 대시보드·통계 집계 | 검사 상태별 건수 · AI 판정 건수 · 검토 완료·대기 건수 · 일별 PASS/FAIL · 모델별 성능(일치율·오경보율·검출률·평균 AI 소요시간)을 `GET /api/dashboard` 한 곳에서 제공 | `DashboardService`가 DB View의 집계용 건수를 받아 비율을 계산(View는 건수·시간 합계만 제공, 원본 데이터 중복 저장 없음). 기간은 KST이며 검사 **생성일** 기준 코호트(자정 이후 완료돼도 생성일에 반영, 지금 상태로 집계). 일치율 = (AI PASS·사용자 PASS + AI FAIL·사용자 FAIL) ÷ 검토 완료, 오경보율 = AI FAIL·사용자 PASS ÷ 사용자 PASS 전체, 검출률 = AI FAIL·사용자 FAIL ÷ 사용자 FAIL 전체, 평균 AI 소요시간 = `inference_ms` 평균(초). 검토 완료 = `COMPLETED` 중 `final_judgment`가 있는 건(AI 정상 자동 확정 건 포함), 검토 대기 = `COMPLETED` 중 `final_judgment`가 NULL. 분모가 0이면 null. 모든 조회에 날짜·PCB·모델 필터를 적용. 사용자 판정 기반 운영 지표이며 독립 정답이 보장된 검출 성능이 아님. 결과 캐시는 선택(적용하면 60초) | 전체 | SC-01 · SC-07 · FN-20 | P1 |
 | BE-10 | PCB·모델·연결 관리 | PCB 등록 · 모델 조회·상태 변경(ACTIVE/DEVELOPING/INACTIVE) · PCB↔모델 연결(다대다) | 검사 가능 여부 = 연결 활성 + 모델 ACTIVE, 같은 쌍 중복 등록은 409, 비활성 연결은 PATCH로 재활성화, 실행 어댑터 매핑이 없는 모델은 활성화하지 않음, 변경은 이후 검사에만 적용, 변경 감사 기록 | 조회 전체/변경 ADMIN | SC-05 · FN-14~16 | P0 |
 | BE-11 | 감사 로그 | 로그인 · 판정 변경 · PCB·모델·연결 변경 · 취소 이벤트 기록 | 추가 전용 테이블, 사용자 · IP · 요청 ID 포함, 관리자만 조회 | ADMIN | (신규) | P1 |
 | BE-12 | 헬스체크·메트릭 | 서버 생존·준비 상태, 외부 API·DB·MinIO 점검, 요청 지표 | /healthz(프로세스) · /readyz(DB·MinIO·어댑터), Prometheus 호환 /metrics(내부망), 대기열 길이 포함 | 공개/내부 | FN-19 | P1 |
@@ -378,6 +379,51 @@ CREATE TRIGGER trg_insp_immutable BEFORE UPDATE ON inspections
   FOR EACH ROW EXECUTE FUNCTION forbid_ai_fields_update();
 ```
 
+### 조회용 View와 `DashboardService` (팀 하위 기획안 6.10 · 9.9절 기준)
+
+팀 기획안은 조회와 집계의 기초 자료를 View로 만들고, 비율 계산은 서비스 코드(`DashboardService`)가 맡도록 정합니다. 이 설계도 같은 구조를 따르며, 팀 기획안은 사용자 검토를 별도 테이블로 두지만 여기서는 `inspections`의 `final_judgment` · `reviewed_by` · `reviewed_at`이 같은 역할이라 View를 `inspections` 기준으로 만듭니다. View는 테이블 수에 포함하지 않으며, 원본 데이터를 중복 저장하지 않습니다.
+
+| View | 데이터와 역할 | 쓰는 곳 |
+|---|---|---|
+| `v_integrated_inspection_lookup` | 검사 ID · PCB · 모델 · 상태 · AI 결과 · 사용자 판정 · 시간 · 이전 검사 · 실패 코드를 한 번에 조회 | `GET /api/inspections` · `GET /api/reviews` |
+| `v_daily_inspection_statistics` | KST 생성일 · PCB · 모델별 상태 건수, AI 판정(PASS/FAIL) 건수, 검토 완료·대기 건수 | `GET /api/dashboard`의 `inspection_counts` · `ai_counts` · `review_counts` · `daily` |
+| `v_model_performance_statistics` | 모델 · PCB · 날짜별 판정 조합 4종 건수(AI×사용자)와 AI 호출 소요시간 합계·건수 | `model_performance` |
+| `v_pending_inspection_reviews` | `COMPLETED`이면서 `final_judgment`가 NULL인 검사 | 검사 관리 `pending` 필터 · 대시보드 검토 대기 카드 |
+
+```sql
+-- 날짜는 KST 생성일. 상태·판정·검토 건수만 센다(비율은 DashboardService가 계산)
+CREATE VIEW v_daily_inspection_statistics AS
+SELECT (i.created_at AT TIME ZONE 'Asia/Seoul')::date AS day, i.pcb_id, i.model_id,
+       COUNT(*)                                          AS total,
+       COUNT(*) FILTER (WHERE i.status = 'WAITING')      AS waiting,
+       COUNT(*) FILTER (WHERE i.status = 'ING')          AS ing,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED')    AS completed,
+       COUNT(*) FILTER (WHERE i.status = 'FAILED')       AS failed,
+       COUNT(*) FILTER (WHERE i.status = 'CANCELLED')    AS cancelled,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED' AND i.ai_judgment = 'PASS') AS ai_pass,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED' AND i.ai_judgment = 'FAIL') AS ai_fail,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED' AND i.final_judgment IS NOT NULL) AS reviewed,
+       COUNT(*) FILTER (WHERE i.status = 'COMPLETED' AND i.final_judgment IS NULL)     AS pending
+FROM inspections i GROUP BY 1, 2, 3;
+
+CREATE VIEW v_model_performance_statistics AS
+SELECT (i.created_at AT TIME ZONE 'Asia/Seoul')::date AS day, i.pcb_id, i.model_id,
+       COUNT(*) FILTER (WHERE i.ai_judgment = 'PASS' AND i.final_judgment = 'PASS') AS pass_pass,
+       COUNT(*) FILTER (WHERE i.ai_judgment = 'FAIL' AND i.final_judgment = 'PASS') AS fail_pass,
+       COUNT(*) FILTER (WHERE i.ai_judgment = 'PASS' AND i.final_judgment = 'FAIL') AS pass_fail,
+       COUNT(*) FILTER (WHERE i.ai_judgment = 'FAIL' AND i.final_judgment = 'FAIL') AS fail_fail,
+       COALESCE(SUM(i.inference_ms), 0) AS inference_ms_sum, COUNT(i.inference_ms) AS inference_cnt
+FROM inspections i WHERE i.status = 'COMPLETED' GROUP BY 1, 2, 3;
+
+CREATE VIEW v_pending_inspection_reviews AS
+SELECT * FROM inspections WHERE status = 'COMPLETED' AND final_judgment IS NULL;
+-- v_integrated_inspection_lookup: inspections + pcbs + models + users(reviewed_by) JOIN (열 목록은 구현 때 확정)
+```
+
+`DashboardService`의 함수는 팀 기획안과 같게 `get_dashboard(filters) → DashboardData`, `calculate_statistics(counts)`, `calculate_model_performance(review_counts, times)`로 둡니다. 날짜가 비어 있으면 KST 오늘, `start_date` > `end_date`이면 `422`, 기간 길이 상한은 구현 때 정합니다. 검사 이력 조회(`GET /api/inspections`)와 같은 필터 조건을 쓰므로 대시보드 숫자와 이력 건수가 서로 맞아야 합니다(AC-10).
+
+**집계 예시(가상 데이터):** 검토 완료 112건의 판정 조합이 AI PASS·사용자 PASS 99, AI FAIL·사용자 PASS 3, AI PASS·사용자 FAIL 1, AI FAIL·사용자 FAIL 9이면 일치율 `(99+9)/112`=96.4%, 오경보율 `3/(99+3)`=2.9%, 검출률 `9/(1+9)`=90.0%입니다(팀 하위 기획안 9.9절의 예시와 같은 값).
+
 ### 파일 저장 규칙 (MinIO)
 
 | 대상 | 저장 위치 | DB에 적는 것 |
@@ -391,13 +437,13 @@ CREATE TRIGGER trg_insp_immutable BEFORE UPDATE ON inspections
 * 필수 결과 파일이 모두 저장된 뒤 DB 트랜잭션으로 결과와 완료 상태를 확정합니다. 운영 중 생긴 고아 파일은 기록하고 관리자 확인 뒤 별도로 정리합니다.
 * MinIO는 `ObjectStorage` 인터페이스 뒤에 두어 필요하면 다른 저장소로 바꿀 수 있고, 브라우저에는 직접 공개하지 않습니다(SEC-07). 이미지는 백엔드가 권한 확인 뒤 전달합니다.
 
-## 3. REST API 전체 목록 (23개)
+## 3. REST API 전체 목록 (22개)
 
-시안 설계서의 API 13개에 백엔드 운영에 필요한 신규 10개(대기열·SSE·인증 3개·감사·헬스체크·취소·재검사·PCB↔모델 연결)를 더했습니다. 경로는 `/api/...`이며 `/v1` 접두사는 쓰지 않습니다.
+시안 설계서의 API 13개 중 대시보드(`/api/dashboard/summary`)와 통계(`/api/stats/summary`) 2개는 팀 기획안(9.9절)처럼 `GET /api/dashboard` 하나로 합쳐 12개로 하고, 백엔드 운영에 필요한 신규 10개(대기열·SSE·인증 3개·감사·헬스체크·취소·재검사·PCB↔모델 연결)를 더했습니다. 경로는 `/api/...`이며 `/v1` 접두사는 쓰지 않습니다. 팀 기획안은 필터 이름을 `pcb_registration_id` · `ai_model_id`로 쓰는데, 이 설계의 테이블 이름에 맞춰 `pcb_id` · `model_id`로 적었습니다(의미 동일).
 
 | # | 메서드·경로 | 설명 | 요청(주요 파라미터) | 성공 응답 | 주요 오류 | 권한 | 화면 | 구분 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | GET /api/dashboard/summary | KPI · 일치율 · 시간대별 · 검토 대기 5건 · 최근 5건 · 불량 유형 분포 | — | 200 {kpi, hourly[], pending[], recent[], defect_dist[]} | 401 | 전체 | SC-01 | 기존 |
+| 1 | GET /api/dashboard | 대시보드·통계 집계 한 곳(팀 하위 기획안 9.9절). 기본 범위는 KST 오늘이고, 기간을 주면 그 기간에 **생성된** 검사를 집계. 비율은 %(소수 1자리), 분모가 0이면 null | pcb_id, model_id, start_date, end_date(모두 선택, 날짜는 KST) | 200 {inspection_counts{total, waiting, ing, completed, failed, cancelled}, ai_counts{pass, fail}, review_counts{completed, pending}, daily[{date, pass, fail}], model_performance[{model_id, model_name, review_count, agreement_rate, false_alarm_rate, defect_detection_rate, avg_ai_seconds}]} | 401 · 422(날짜 형식·범위 오류) | 전체 | SC-01 · SC-07 | 기존(응답 형식을 팀 기획안에 맞춰 변경, 통계 API와 통합) |
 | 2 | POST /api/inspections | 검사 접수: 업로드한 이미지를 MinIO에 저장하고 대기열에 등록 | multipart: image(≤10MB), pcb_id, model_id(선택), previous_inspection_id(재검사 시) | 202 {id, status:"WAITING", queue_position} | 404 PCB_NOT_FOUND · 409 PCB_MODEL_NOT_LINKED · 409 PCB_DISABLED · 413 FILE_TOO_LARGE · 415 NOT_AN_IMAGE · 503 OBJECT_STORAGE_UNAVAILABLE | 전체 | SC-02 | 기존(대기열 방식으로 변경) |
 | 3 | GET /api/inspections | 이력 조회 | period, pcb, model, status, result, q, limit(기본 50, 최대 500), offset | 200 [검사 배열, 최신 생성 순] + 헤더 X-Total-Count | 401 · 422 | 전체 | SC-04 | 기존 |
 | 4 | GET /api/inspections/{id} | 상세(스냅샷 포함) | id | 200 {…, threshold_used, model_version, final_judgment} | 404 | 전체 | M-01 | 기존 |
@@ -409,17 +455,16 @@ CREATE TRIGGER trg_insp_immutable BEFORE UPDATE ON inspections
 | 10 | GET /api/models · PATCH /api/models/{id}/status | 모델 조회 · 상태 변경(ACTIVE · DEVELOPING · INACTIVE) | PATCH {status} | 200 | 403 · 404 · 409 ADAPTER_NOT_MAPPED | 조회 전체/전환 ADMIN | SC-05 | 기존(항목 변경) |
 | 11 | GET·POST·PATCH /api/users | 사용자 조회·추가·활성 전환·비밀번호 변경·재설정(그 계정의 세션 즉시 폐기) | POST {name, company, role(USER·ADMIN), password} · PATCH {is_active?, password?} | 200 / 201 | 403 · 409 · 422 | 조회 전체/변경 ADMIN(본인 비밀번호 변경은 본인) | SC-06 | 기존 |
 | 12 | GET /api/health/inference | 외부 PatchCore API 헬스체크 | — | 200 {online, latency_ms, checked_at} | —(실패도 200 online=false) | 전체 | 헤더 · M-04 | 기존 |
-| 13 | GET /api/stats/summary | 기간별 일별 건수 · 모델별 통계 · KPI(일치율 · 오경보율 · 검출률) | days(7 또는 14) | 200 {daily[], by_model[], kpi{}} | 422 | 전체 | SC-07 | 기존 |
-| 14 | GET /api/queue | 검사 대기열 현황: 진행 중 1건 · 대기 목록(순번) · 완료·실패 수 | limit, offset | 200 {running, waiting[{id, position}], done, failed, total} | 401 | 전체(본인 검사 · ADMIN은 전체) | SC-02 | 신규 |
-| 15 | GET /api/inspections/{id}/events | 검사 진행 이벤트 SSE(대기 순번·ING·완료·실패·취소, 재접속하면 DB 상태로 복구) | Last-Event-ID | 200 text/event-stream | 404 | 전체 | SC-02 | 신규(선택) |
-| 16 | POST /api/auth/login | 로그인 | {name, password} | 200 {user} + 세션 쿠키(Set-Cookie, 2시간) | 401 AUTH_FAILED | 공개 | 로그인 | 신규 |
-| 17 | POST /api/auth/logout | 로그아웃(서버의 세션 폐기 + 쿠키 삭제) | — | 204 | — | 전체 | 헤더 | 신규 |
-| 18 | GET /api/auth/me | 내 정보·역할 | — | 200 {id, name, role} | 401 | 전체 | 헤더 | 신규 |
-| 19 | GET /api/audit-logs | 감사 로그 조회 | from, to, actor, action, limit(기본 50), offset | 200 [로그 배열] + 헤더 X-Total-Count | 403 | ADMIN | SC-06 | 신규 |
-| 20 | GET /healthz · /readyz | 프로세스 생존 · 준비 상태(DB·MinIO·어댑터) | — | 200 {status, checks{}} | 503 | 공개(내부망) | 운영 | 신규 |
-| 21 | POST /api/inspections/{id}/cancel | 대기·진행 중 검사 취소 | id | 200 {id, status:"CANCELLED"} | 403 · 404 · 409 INSPECTION_NOT_CANCELLABLE | 전체(본인 · ADMIN은 전체) | SC-02 | 신규 |
-| 22 | POST /api/inspections/{id}/retest | 끝난 검사(완료·실패·취소)를 새 검사로 다시 등록(이전 검사와 연결, 원본 재사용 가능) | id, reuse_original(기본 true) | 202 {id, previous_inspection_id, status:"WAITING"} | 404 · 409 PCB_MODEL_NOT_LINKED | 전체 | SC-03 | 신규 |
-| 23 | GET·POST·PATCH /api/pcb-models | PCB↔모델 연결 조회·등록·활성 전환 | POST {pcb_id, model_id} · PATCH {is_active} | 200 / 201 | 403 · 409 LINK_DUPLICATE · 422 | 조회 전체/변경 ADMIN | SC-05 | 신규 |
+| 13 | GET /api/queue | 검사 대기열 현황: 진행 중 1건 · 대기 목록(순번) · 완료·실패 수 | limit, offset | 200 {running, waiting[{id, position}], done, failed, total} | 401 | 전체(본인 검사 · ADMIN은 전체) | SC-02 | 신규 |
+| 14 | GET /api/inspections/{id}/events | 검사 진행 이벤트 SSE(대기 순번·ING·완료·실패·취소, 재접속하면 DB 상태로 복구) | Last-Event-ID | 200 text/event-stream | 404 | 전체 | SC-02 | 신규(선택) |
+| 15 | POST /api/auth/login | 로그인 | {name, password} | 200 {user} + 세션 쿠키(Set-Cookie, 2시간) | 401 AUTH_FAILED | 공개 | 로그인 | 신규 |
+| 16 | POST /api/auth/logout | 로그아웃(서버의 세션 폐기 + 쿠키 삭제) | — | 204 | — | 전체 | 헤더 | 신규 |
+| 17 | GET /api/auth/me | 내 정보·역할 | — | 200 {id, name, role} | 401 | 전체 | 헤더 | 신규 |
+| 18 | GET /api/audit-logs | 감사 로그 조회 | from, to, actor, action, limit(기본 50), offset | 200 [로그 배열] + 헤더 X-Total-Count | 403 | ADMIN | SC-06 | 신규 |
+| 19 | GET /healthz · /readyz | 프로세스 생존 · 준비 상태(DB·MinIO·어댑터) | — | 200 {status, checks{}} | 503 | 공개(내부망) | 운영 | 신규 |
+| 20 | POST /api/inspections/{id}/cancel | 대기·진행 중 검사 취소 | id | 200 {id, status:"CANCELLED"} | 403 · 404 · 409 INSPECTION_NOT_CANCELLABLE | 전체(본인 · ADMIN은 전체) | SC-02 | 신규 |
+| 21 | POST /api/inspections/{id}/retest | 끝난 검사(완료·실패·취소)를 새 검사로 다시 등록(이전 검사와 연결, 원본 재사용 가능) | id, reuse_original(기본 true) | 202 {id, previous_inspection_id, status:"WAITING"} | 404 · 409 PCB_MODEL_NOT_LINKED | 전체 | SC-03 | 신규 |
+| 22 | GET·POST·PATCH /api/pcb-models | PCB↔모델 연결 조회·등록·활성 전환 | POST {pcb_id, model_id} · PATCH {is_active} | 200 / 201 | 403 · 409 LINK_DUPLICATE · 422 | 조회 전체/변경 ADMIN | SC-05 | 신규 |
 
 ## 4. API 공통 규약
 
@@ -570,10 +615,10 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 | 단계 | 기간 | 작업 | 산출물 | 완료 기준 |
 |---|---|---|---|---|
 | 0단계 엔진 검증 | 0.5주 | 엔진 `/health` · `/predict/anomaly` 응답 스키마 확인, Anomaly Map·전처리 이미지 확보 방법(엔진 소스 수정 여부), 10MB 한도, GB10(ARM64) 호환 확인 | 검증 메모, 응답 샘플 | 응답 필드와 한도가 문서로 확정되고 MockAdapter 형식이 정해짐 |
-| 1단계 기반 | 1주차 | 프로젝트 골격(FastAPI·SQLAlchemy·Alembic) · PostgreSQL · MinIO(Docker Compose) · 환경변수 · BE-01·02·12~15·17 인증·RBAC·헬스체크·오류 처리·시드·MinIO 연결 | 서버 골격, 마이그레이션, 로그인 API #16~18, #20 | /healthz·/readyz 정상, 로그인·권한 테스트 통과, MinIO 저장·조회 확인 |
-| 2단계 마스터 데이터 | 2주차 | BE-10 PCB·모델·PCB↔모델 연결 · 사용자 관리 | API #9~11, #23 | 연결·모델 상태 조합으로 검사 가능 여부 판정, 중복 연결 409 테스트 통과 |
-| 3단계 검사 접수·대기열 | 3주차 | BE-03~06·17 검사 접수 · MinIO 저장 · 대기열(1건씩) · InferenceAdapter(+Mock) · 판정 불변 | API #2, #4, #5, #12, #14, #15 | 여러 건 접수 시 동시 1건만 ING, 엔진 실패 시 FAILED(판정 없음), MinIO 저장 테스트 통과 |
-| 4단계 검토·이력·통계 | 4주차 | BE-07~09·11·16 검토 확정 · 이력 · 통계 · 감사 로그 · 취소·재검사 | API #1, #3, #6~8, #13, #19, #21, #22 | 불변 규칙·취소와 완료 동시 발생·재검사 연결·재시작 복구 시나리오 통과 |
+| 1단계 기반 | 1주차 | 프로젝트 골격(FastAPI·SQLAlchemy·Alembic) · PostgreSQL · MinIO(Docker Compose) · 환경변수 · BE-01·02·12~15·17 인증·RBAC·헬스체크·오류 처리·시드·MinIO 연결 | 서버 골격, 마이그레이션, 로그인 API #15~17, #19 | /healthz·/readyz 정상, 로그인·권한 테스트 통과, MinIO 저장·조회 확인 |
+| 2단계 마스터 데이터 | 2주차 | BE-10 PCB·모델·PCB↔모델 연결 · 사용자 관리 | API #9~11, #22 | 연결·모델 상태 조합으로 검사 가능 여부 판정, 중복 연결 409 테스트 통과 |
+| 3단계 검사 접수·대기열 | 3주차 | BE-03~06·17 검사 접수 · MinIO 저장 · 대기열(1건씩) · InferenceAdapter(+Mock) · 판정 불변 | API #2, #4, #5, #12, #13, #14 | 여러 건 접수 시 동시 1건만 ING, 엔진 실패 시 FAILED(판정 없음), MinIO 저장 테스트 통과 |
+| 4단계 검토·이력·통계 | 4주차 | BE-07~09·11·16 검토 확정 · 이력 · 통계 · 감사 로그 · 취소·재검사 | API #1, #3, #6~8, #18, #20, #21 | 불변 규칙·취소와 완료 동시 발생·재검사 연결·재시작 복구 시나리오 통과 |
 | 5단계 통합·배포 | 5주차 | 웹 연동 · 보안 점검 · GB10 Docker Compose 배포(운영·테스트 분리) · 백업·복원 · 인수 시험 | 배포 문서, 백업 절차 | 인수 체크리스트 전 항목 통과, 비밀정보 스캔 0건 |
 
 ## 3. 인수 체크리스트
@@ -589,6 +634,7 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 | AC-07 | MinIO 저장 | 10MB 이하·허용 형식만 접수되고, 원본·결과 파일이 Object Key로 열리며 DB 키와 MinIO 파일이 서로 맞음(불일치 0건), 브라우저에서 MinIO 주소로 직접 접근할 수 없음 |
 | AC-08 | 인증·역할 | 역할은 USER·ADMIN만 있고, 비밀번호 변경·재설정 시 그 계정의 기존 세션이 즉시 무효화되며, 로그인 오류 응답에 계정 존재 여부가 드러나지 않음 |
 | AC-09 | 취소·재검사 | 취소와 완료가 동시에 와도 종결 상태가 하나만 확정되고 취소된 검사에 늦게 온 결과는 반영되지 않으며, 재검사는 이전 검사와 연결됨 |
+| AC-10 | 대시보드·통계 | 4가지 판정 조합(AI PASS·사용자 PASS, AI FAIL·사용자 PASS, AI PASS·사용자 FAIL, AI FAIL·사용자 FAIL)과 검토 대기 건이 섞인 데이터로 일치율·오경보율·검출률의 분자·분모가 문서 공식과 같고, 분모가 0이면 null이며, `inspection_counts` 합계가 `total`과 같음. KST 자정 전후에 생성된 검사가 날짜별로 올바르게 나뉘고 날짜·PCB·모델 필터가 모든 집계에 적용되며, 대시보드 숫자가 `GET /api/inspections` 이력과 일치 |
 
 ## 4. 시안(프런트) 연동 시 변경 사항
 
@@ -599,6 +645,9 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 | 시드 120건 | 서버 시드 스크립트(이미지는 MinIO에 적재) |
 | 이미지 표시 | `GET /api/inspections/{id}/image`(MinIO 객체를 백엔드가 전달) |
 | 서버 폴더 파일 관리자·데이터뱅크·저장소 설정·임계값 변경·CSV 내보내기 | 이번 서버 설계에서 제외(PART 01 · 1장 표). 화면 처리 방향은 별도로 정함 |
+| 대시보드(`SC-01`) 호출 | `GET /api/dashboard/summary` → `GET /api/dashboard`. 검토 대기 5건은 `GET /api/reviews?filter=pending&limit=5`, 최근 5건은 `GET /api/inspections?limit=5`로 따로 조회 |
+| 통계 분석(`SC-07`) 호출 | `GET /api/stats/summary?days=` → `GET /api/dashboard?start_date=&end_date=`(7일·14일 버튼은 화면이 기간으로 변환). KPI는 일치율·오경보율·검출률·평균 AI 소요시간(`model_performance`) |
+| 시안 대시보드 · 통계에서 서버에 근거가 없어진 항목 | **시간대별 검사 차트**(팀 기획안은 일별만), **불량 유형 분포 도넛 · TOP 5 · 불량 유형 열**(`defect_type` 컬럼 없음, R-06), **평균 응답 시간 KPI 카드**(`avg_ai_seconds`로 대체). 서버 연동 때 숨기거나 `예정`으로 표시하고 시안 설계서에도 반영 |
 
 ## 5. 리스크와 실행 전 확인 사항
 
@@ -609,7 +658,7 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 | R-03 | 업로드 이미지가 외부 API로 전송됨(기업 실데이터) | 정보 유출 우려 | 사용 전 동의·마스킹, 온프레미스 모델 교체 경로(어댑터), 전송 감사 기록 |
 | R-04 | 검사 대기열 처리 중 서버 재시작 | 진행 중이던 검사 실패 처리 | `WAITING`은 DB에 남아 이어서 처리, 남은 `ING`는 `FAILED`로 조정하고 재검사로 다시 등록(기획안 방식) |
 | R-05 | 공개 데이터셋(PKU 등) 라이선스 미확인 | 공개 배포 시 권리 문제 | 시안 문서의 조치 유지(확인 전까지 비공개 또는 제거 절차), 운영은 자체 촬영 이미지 사용 |
-| R-06 | 실제 불량 유형 입력 체계 부재 | 통계의 불량 유형 신뢰도 낮음 | 검사 관리에서 유형 선택 입력(`defect_type`)을 후속 확장으로 추가 |
+| R-06 | 불량 유형 입력 체계 부재(DB에 `defect_type` 컬럼 없음) | 불량 유형 분포·TOP 5를 서버가 집계할 수 없음. 팀 기획안의 대시보드에도 불량 유형이 없어 이번 서버 설계에서 제외 | 시안의 불량 유형 도넛·TOP 5는 서버 연동 때 숨기거나 `예정`으로 표시. 검사 관리에서 유형을 선택 입력하는 `defect_type`은 후속 확장으로 정하고 그때 집계 항목을 추가 |
 | R-07 | HTTP(평문) 운영 — 로그인 비밀번호와 세션 쿠키가 암호화되지 않고 전송됨, 브라우저 카메라 API는 HTTP(localhost 제외)에서 동작하지 않음 | 같은 망의 제3자가 도청하면 계정 탈취, 웹 카메라 촬영 불가 | 시연·내부망 한정, 외부 공개 금지, `COOKIE_SECURE=false`는 HTTP 전용 설정, 휴대폰 촬영은 `capture` 파일 입력(기본 카메라 앱 사용)으로 대체, 외부 접속·웹 카메라가 필요할 때 HTTPS로 전환(인증서 + `COOKIE_SECURE=true`) |
 | R-08 | MinIO 운영 부담·라이선스(서비스 추가, 키·백업·업그레이드 관리, AGPL과 배포판 정책 변화) | 구성·장애 원인 후보 증가, 도입 전 라이선스 확인 필요 | `ObjectStorage` 인터페이스로 격리, 도입 전 현재 버전의 라이선스·기능 범위를 확인(아직 확인하지 않음), `mc` 명령과 운영 절차 문서화 |
 | R-09 | DB의 Object Key와 MinIO 파일의 불일치(파일 없음·고아 객체) | 이미지가 열리지 않거나 저장 공간 낭비 | DB와 MinIO를 같은 기준 시점으로 백업·복원 시험, 주기적 키 존재 정합성 점검, 고아 파일은 기록하고 관리자 확인 후 정리, 삭제 전 공유 Key 확인 |

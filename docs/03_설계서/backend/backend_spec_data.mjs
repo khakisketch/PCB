@@ -1,4 +1,4 @@
-﻿/**
+/**
  * CircuitEye 백엔드 설계서의 표 데이터(단일 출처).
  * build_backend_spec.mjs 가 이 데이터로 ① 설계서 .md 의 표 ② 명세목록 .csv 를 함께 만든다 (문서와 CSV가 어긋나지 않게).
  * 필드 순서는 각 표의 열 순서와 같다.
@@ -14,7 +14,7 @@ export const FUNCS = [
   ["BE-06","판정 규칙","엔진이 돌려준 점수·판정·임계값을 그대로 기록하고 불변 보존","image_anomaly_score · ai_judgment · threshold_used · model_version_id 수정 금지(DB 트리거로도 차단), 서버가 임계값을 바꾸거나 점수로 판정을 다시 계산하지 않음(임계값 조정은 추후), 필수 결과 파일이 저장되지 않으면 `COMPLETED`로 처리하지 않음, 점수를 확률이나 0~1 값으로 가정하지 않음","내부","FN-06","P0"],
   ["BE-07","검토 확정","사용자 최종 판정·사유 저장","재판정 가능, ai_judgment 불변, 낙관적 잠금(updated_at 비교)으로 동시 수정 충돌 방지","전체","SC-03 · FN-08~09","P0"],
   ["BE-08","이력 조회","기간·PCB·모델·상태·결과·검색어 필터, `limit`/`offset` 목록","인덱스 사용, 최신 생성 순 기본 50건, 전체 건수는 `X-Total-Count` 헤더","전체","SC-04 · FN-11~13","P0"],
-  ["BE-09","통계 집계","일별 건수 · 불량 유형 분포 · TOP 5 · KPI","확정 이력 기준 SQL 집계(결과 60초 캐시). 일치율 = AI와 사용자 판정이 같은 건 ÷ 검토 완료 건, 오경보율 = 사용자 PASS 중 AI가 FAIL로 본 비율, 검출률 = 사용자 FAIL 중 AI도 FAIL로 본 비율, 분모가 0이면 null(데이터 없음). 사용자 판정 기반 운영 지표이며 독립 정답이 보장된 검출 성능이 아님","전체","SC-01 · SC-07 · FN-20","P1"],
+  ["BE-09","대시보드·통계 집계","검사 상태별 건수 · AI 판정 건수 · 검토 완료·대기 건수 · 일별 PASS/FAIL · 모델별 성능(일치율·오경보율·검출률·평균 AI 소요시간)을 `GET /api/dashboard` 한 곳에서 제공","`DashboardService`가 DB View의 집계용 건수를 받아 비율을 계산(View는 건수·시간 합계만 제공, 원본 데이터 중복 저장 없음). 기간은 KST이며 검사 **생성일** 기준 코호트(자정 이후 완료돼도 생성일에 반영, 지금 상태로 집계). 일치율 = (AI PASS·사용자 PASS + AI FAIL·사용자 FAIL) ÷ 검토 완료, 오경보율 = AI FAIL·사용자 PASS ÷ 사용자 PASS 전체, 검출률 = AI FAIL·사용자 FAIL ÷ 사용자 FAIL 전체, 평균 AI 소요시간 = `inference_ms` 평균(초). 검토 완료 = `COMPLETED` 중 `final_judgment`가 있는 건(AI 정상 자동 확정 건 포함), 검토 대기 = `COMPLETED` 중 `final_judgment`가 NULL. 분모가 0이면 null. 모든 조회에 날짜·PCB·모델 필터를 적용. 사용자 판정 기반 운영 지표이며 독립 정답이 보장된 검출 성능이 아님. 결과 캐시는 선택(적용하면 60초)","전체","SC-01 · SC-07 · FN-20","P1"],
   ["BE-10","PCB·모델·연결 관리","PCB 등록 · 모델 조회·상태 변경(ACTIVE/DEVELOPING/INACTIVE) · PCB↔모델 연결(다대다)","검사 가능 여부 = 연결 활성 + 모델 ACTIVE, 같은 쌍 중복 등록은 409, 비활성 연결은 PATCH로 재활성화, 실행 어댑터 매핑이 없는 모델은 활성화하지 않음, 변경은 이후 검사에만 적용, 변경 감사 기록","조회 전체/변경 ADMIN","SC-05 · FN-14~16","P0"],
   ["BE-11","감사 로그","로그인 · 판정 변경 · PCB·모델·연결 변경 · 취소 이벤트 기록","추가 전용 테이블, 사용자 · IP · 요청 ID 포함, 관리자만 조회","ADMIN","(신규)","P1"],
   ["BE-12","헬스체크·메트릭","서버 생존·준비 상태, 외부 API·DB·MinIO 점검, 요청 지표","/healthz(프로세스) · /readyz(DB·MinIO·어댑터), Prometheus 호환 /metrics(내부망), 대기열 길이 포함","공개/내부","FN-19","P1"],
@@ -27,7 +27,7 @@ export const FUNCS = [
 
 /** API 목록: [번호, 메서드·경로, 설명, 요청(주요 파라미터), 성공 응답, 주요 오류, 권한, 화면, 구분(기존/신규)] */
 export const APIS = [
-  ["1","GET /api/dashboard/summary","KPI · 일치율 · 시간대별 · 검토 대기 5건 · 최근 5건 · 불량 유형 분포","—","200 {kpi, hourly[], pending[], recent[], defect_dist[]}","401","전체","SC-01","기존"],
+  ["1","GET /api/dashboard","대시보드·통계 집계 한 곳(팀 하위 기획안 9.9절). 기본 범위는 KST 오늘이고, 기간을 주면 그 기간에 **생성된** 검사를 집계. 비율은 %(소수 1자리), 분모가 0이면 null","pcb_id, model_id, start_date, end_date(모두 선택, 날짜는 KST)","200 {inspection_counts{total, waiting, ing, completed, failed, cancelled}, ai_counts{pass, fail}, review_counts{completed, pending}, daily[{date, pass, fail}], model_performance[{model_id, model_name, review_count, agreement_rate, false_alarm_rate, defect_detection_rate, avg_ai_seconds}]}","401 · 422(날짜 형식·범위 오류)","전체","SC-01 · SC-07","기존(응답 형식을 팀 기획안에 맞춰 변경, 통계 API와 통합)"],
   ["2","POST /api/inspections","검사 접수: 업로드한 이미지를 MinIO에 저장하고 대기열에 등록","multipart: image(≤10MB), pcb_id, model_id(선택), previous_inspection_id(재검사 시)","202 {id, status:\"WAITING\", queue_position}","404 PCB_NOT_FOUND · 409 PCB_MODEL_NOT_LINKED · 409 PCB_DISABLED · 413 FILE_TOO_LARGE · 415 NOT_AN_IMAGE · 503 OBJECT_STORAGE_UNAVAILABLE","전체","SC-02","기존(대기열 방식으로 변경)"],
   ["3","GET /api/inspections","이력 조회","period, pcb, model, status, result, q, limit(기본 50, 최대 500), offset","200 [검사 배열, 최신 생성 순] + 헤더 X-Total-Count","401 · 422","전체","SC-04","기존"],
   ["4","GET /api/inspections/{id}","상세(스냅샷 포함)","id","200 {…, threshold_used, model_version, final_judgment}","404","전체","M-01","기존"],
@@ -39,17 +39,16 @@ export const APIS = [
   ["10","GET /api/models · PATCH /api/models/{id}/status","모델 조회 · 상태 변경(ACTIVE · DEVELOPING · INACTIVE)","PATCH {status}","200","403 · 404 · 409 ADAPTER_NOT_MAPPED","조회 전체/전환 ADMIN","SC-05","기존(항목 변경)"],
   ["11","GET·POST·PATCH /api/users","사용자 조회·추가·활성 전환·비밀번호 변경·재설정(그 계정의 세션 즉시 폐기)","POST {name, company, role(USER·ADMIN), password} · PATCH {is_active?, password?}","200 / 201","403 · 409 · 422","조회 전체/변경 ADMIN(본인 비밀번호 변경은 본인)","SC-06","기존"],
   ["12","GET /api/health/inference","외부 PatchCore API 헬스체크","—","200 {online, latency_ms, checked_at}","—(실패도 200 online=false)","전체","헤더 · M-04","기존"],
-  ["13","GET /api/stats/summary","기간별 일별 건수 · 모델별 통계 · KPI(일치율 · 오경보율 · 검출률)","days(7 또는 14)","200 {daily[], by_model[], kpi{}}","422","전체","SC-07","기존"],
-  ["14","GET /api/queue","검사 대기열 현황: 진행 중 1건 · 대기 목록(순번) · 완료·실패 수","limit, offset","200 {running, waiting[{id, position}], done, failed, total}","401","전체(본인 검사 · ADMIN은 전체)","SC-02","신규"],
-  ["15","GET /api/inspections/{id}/events","검사 진행 이벤트 SSE(대기 순번·ING·완료·실패·취소, 재접속하면 DB 상태로 복구)","Last-Event-ID","200 text/event-stream","404","전체","SC-02","신규(선택)"],
-  ["16","POST /api/auth/login","로그인","{name, password}","200 {user} + 세션 쿠키(Set-Cookie, 2시간)","401 AUTH_FAILED","공개","로그인","신규"],
-  ["17","POST /api/auth/logout","로그아웃(서버의 세션 폐기 + 쿠키 삭제)","—","204","—","전체","헤더","신규"],
-  ["18","GET /api/auth/me","내 정보·역할","—","200 {id, name, role}","401","전체","헤더","신규"],
-  ["19","GET /api/audit-logs","감사 로그 조회","from, to, actor, action, limit(기본 50), offset","200 [로그 배열] + 헤더 X-Total-Count","403","ADMIN","SC-06","신규"],
-  ["20","GET /healthz · /readyz","프로세스 생존 · 준비 상태(DB·MinIO·어댑터)","—","200 {status, checks{}}","503","공개(내부망)","운영","신규"],
-  ["21","POST /api/inspections/{id}/cancel","대기·진행 중 검사 취소","id","200 {id, status:\"CANCELLED\"}","403 · 404 · 409 INSPECTION_NOT_CANCELLABLE","전체(본인 · ADMIN은 전체)","SC-02","신규"],
-  ["22","POST /api/inspections/{id}/retest","끝난 검사(완료·실패·취소)를 새 검사로 다시 등록(이전 검사와 연결, 원본 재사용 가능)","id, reuse_original(기본 true)","202 {id, previous_inspection_id, status:\"WAITING\"}","404 · 409 PCB_MODEL_NOT_LINKED","전체","SC-03","신규"],
-  ["23","GET·POST·PATCH /api/pcb-models","PCB↔모델 연결 조회·등록·활성 전환","POST {pcb_id, model_id} · PATCH {is_active}","200 / 201","403 · 409 LINK_DUPLICATE · 422","조회 전체/변경 ADMIN","SC-05","신규"]
+  ["13","GET /api/queue","검사 대기열 현황: 진행 중 1건 · 대기 목록(순번) · 완료·실패 수","limit, offset","200 {running, waiting[{id, position}], done, failed, total}","401","전체(본인 검사 · ADMIN은 전체)","SC-02","신규"],
+  ["14","GET /api/inspections/{id}/events","검사 진행 이벤트 SSE(대기 순번·ING·완료·실패·취소, 재접속하면 DB 상태로 복구)","Last-Event-ID","200 text/event-stream","404","전체","SC-02","신규(선택)"],
+  ["15","POST /api/auth/login","로그인","{name, password}","200 {user} + 세션 쿠키(Set-Cookie, 2시간)","401 AUTH_FAILED","공개","로그인","신규"],
+  ["16","POST /api/auth/logout","로그아웃(서버의 세션 폐기 + 쿠키 삭제)","—","204","—","전체","헤더","신규"],
+  ["17","GET /api/auth/me","내 정보·역할","—","200 {id, name, role}","401","전체","헤더","신규"],
+  ["18","GET /api/audit-logs","감사 로그 조회","from, to, actor, action, limit(기본 50), offset","200 [로그 배열] + 헤더 X-Total-Count","403","ADMIN","SC-06","신규"],
+  ["19","GET /healthz · /readyz","프로세스 생존 · 준비 상태(DB·MinIO·어댑터)","—","200 {status, checks{}}","503","공개(내부망)","운영","신규"],
+  ["20","POST /api/inspections/{id}/cancel","대기·진행 중 검사 취소","id","200 {id, status:\"CANCELLED\"}","403 · 404 · 409 INSPECTION_NOT_CANCELLABLE","전체(본인 · ADMIN은 전체)","SC-02","신규"],
+  ["21","POST /api/inspections/{id}/retest","끝난 검사(완료·실패·취소)를 새 검사로 다시 등록(이전 검사와 연결, 원본 재사용 가능)","id, reuse_original(기본 true)","202 {id, previous_inspection_id, status:\"WAITING\"}","404 · 409 PCB_MODEL_NOT_LINKED","전체","SC-03","신규"],
+  ["22","GET·POST·PATCH /api/pcb-models","PCB↔모델 연결 조회·등록·활성 전환","POST {pcb_id, model_id} · PATCH {is_active}","200 / 201","403 · 409 LINK_DUPLICATE · 422","조회 전체/변경 ADMIN","SC-05","신규"]
 ];
 
 /** DB 테이블: [테이블, 설명, 주요 컬럼, 구분] */
@@ -124,10 +123,10 @@ export const PATH_TESTS = [];
 /** 일정(제안, 3인 기준 설계값): [단계, 기간, 작업, 산출물, 완료 기준] */
 export const PLAN = [
   ["0단계 엔진 검증","0.5주","엔진 `/health` · `/predict/anomaly` 응답 스키마 확인, Anomaly Map·전처리 이미지 확보 방법(엔진 소스 수정 여부), 10MB 한도, GB10(ARM64) 호환 확인","검증 메모, 응답 샘플","응답 필드와 한도가 문서로 확정되고 MockAdapter 형식이 정해짐"],
-  ["1단계 기반","1주차","프로젝트 골격(FastAPI·SQLAlchemy·Alembic) · PostgreSQL · MinIO(Docker Compose) · 환경변수 · BE-01·02·12~15·17 인증·RBAC·헬스체크·오류 처리·시드·MinIO 연결","서버 골격, 마이그레이션, 로그인 API #16~18, #20","/healthz·/readyz 정상, 로그인·권한 테스트 통과, MinIO 저장·조회 확인"],
-  ["2단계 마스터 데이터","2주차","BE-10 PCB·모델·PCB↔모델 연결 · 사용자 관리","API #9~11, #23","연결·모델 상태 조합으로 검사 가능 여부 판정, 중복 연결 409 테스트 통과"],
-  ["3단계 검사 접수·대기열","3주차","BE-03~06·17 검사 접수 · MinIO 저장 · 대기열(1건씩) · InferenceAdapter(+Mock) · 판정 불변","API #2, #4, #5, #12, #14, #15","여러 건 접수 시 동시 1건만 ING, 엔진 실패 시 FAILED(판정 없음), MinIO 저장 테스트 통과"],
-  ["4단계 검토·이력·통계","4주차","BE-07~09·11·16 검토 확정 · 이력 · 통계 · 감사 로그 · 취소·재검사","API #1, #3, #6~8, #13, #19, #21, #22","불변 규칙·취소와 완료 동시 발생·재검사 연결·재시작 복구 시나리오 통과"],
+  ["1단계 기반","1주차","프로젝트 골격(FastAPI·SQLAlchemy·Alembic) · PostgreSQL · MinIO(Docker Compose) · 환경변수 · BE-01·02·12~15·17 인증·RBAC·헬스체크·오류 처리·시드·MinIO 연결","서버 골격, 마이그레이션, 로그인 API #15~17, #19","/healthz·/readyz 정상, 로그인·권한 테스트 통과, MinIO 저장·조회 확인"],
+  ["2단계 마스터 데이터","2주차","BE-10 PCB·모델·PCB↔모델 연결 · 사용자 관리","API #9~11, #22","연결·모델 상태 조합으로 검사 가능 여부 판정, 중복 연결 409 테스트 통과"],
+  ["3단계 검사 접수·대기열","3주차","BE-03~06·17 검사 접수 · MinIO 저장 · 대기열(1건씩) · InferenceAdapter(+Mock) · 판정 불변","API #2, #4, #5, #12, #13, #14","여러 건 접수 시 동시 1건만 ING, 엔진 실패 시 FAILED(판정 없음), MinIO 저장 테스트 통과"],
+  ["4단계 검토·이력·통계","4주차","BE-07~09·11·16 검토 확정 · 이력 · 통계 · 감사 로그 · 취소·재검사","API #1, #3, #6~8, #18, #20, #21","불변 규칙·취소와 완료 동시 발생·재검사 연결·재시작 복구 시나리오 통과"],
   ["5단계 통합·배포","5주차","웹 연동 · 보안 점검 · GB10 Docker Compose 배포(운영·테스트 분리) · 백업·복원 · 인수 시험","배포 문서, 백업 절차","인수 체크리스트 전 항목 통과, 비밀정보 스캔 0건"]
 ];
 
@@ -138,7 +137,7 @@ export const RISKS = [
   ["R-03","업로드 이미지가 외부 API로 전송됨(기업 실데이터)","정보 유출 우려","사용 전 동의·마스킹, 온프레미스 모델 교체 경로(어댑터), 전송 감사 기록"],
   ["R-04","검사 대기열 처리 중 서버 재시작","진행 중이던 검사 실패 처리","`WAITING`은 DB에 남아 이어서 처리, 남은 `ING`는 `FAILED`로 조정하고 재검사로 다시 등록(기획안 방식)"],
   ["R-05","공개 데이터셋(PKU 등) 라이선스 미확인","공개 배포 시 권리 문제","시안 문서의 조치 유지(확인 전까지 비공개 또는 제거 절차), 운영은 자체 촬영 이미지 사용"],
-  ["R-06","실제 불량 유형 입력 체계 부재","통계의 불량 유형 신뢰도 낮음","검사 관리에서 유형 선택 입력(`defect_type`)을 후속 확장으로 추가"],
+  ["R-06","불량 유형 입력 체계 부재(DB에 `defect_type` 컬럼 없음)","불량 유형 분포·TOP 5를 서버가 집계할 수 없음. 팀 기획안의 대시보드에도 불량 유형이 없어 이번 서버 설계에서 제외","시안의 불량 유형 도넛·TOP 5는 서버 연동 때 숨기거나 `예정`으로 표시. 검사 관리에서 유형을 선택 입력하는 `defect_type`은 후속 확장으로 정하고 그때 집계 항목을 추가"],
   ["R-07","HTTP(평문) 운영 — 로그인 비밀번호와 세션 쿠키가 암호화되지 않고 전송됨, 브라우저 카메라 API는 HTTP(localhost 제외)에서 동작하지 않음","같은 망의 제3자가 도청하면 계정 탈취, 웹 카메라 촬영 불가","시연·내부망 한정, 외부 공개 금지, `COOKIE_SECURE=false`는 HTTP 전용 설정, 휴대폰 촬영은 `capture` 파일 입력(기본 카메라 앱 사용)으로 대체, 외부 접속·웹 카메라가 필요할 때 HTTPS로 전환(인증서 + `COOKIE_SECURE=true`)"],
   ["R-08","MinIO 운영 부담·라이선스(서비스 추가, 키·백업·업그레이드 관리, AGPL과 배포판 정책 변화)","구성·장애 원인 후보 증가, 도입 전 라이선스 확인 필요","`ObjectStorage` 인터페이스로 격리, 도입 전 현재 버전의 라이선스·기능 범위를 확인(아직 확인하지 않음), `mc` 명령과 운영 절차 문서화"],
   ["R-09","DB의 Object Key와 MinIO 파일의 불일치(파일 없음·고아 객체)","이미지가 열리지 않거나 저장 공간 낭비","DB와 MinIO를 같은 기준 시점으로 백업·복원 시험, 주기적 키 존재 정합성 점검, 고아 파일은 기록하고 관리자 확인 후 정리, 삭제 전 공유 Key 확인"],
@@ -156,6 +155,7 @@ export const ACCEPT = [
   ["AC-06","보안","비밀정보 스캔 0건, CORS `*` 없음, 쿠키 httpOnly·SameSite=Lax(HTTP 환경은 Secure 제외), 다른 출처의 변경 요청 403"],
   ["AC-07","MinIO 저장","10MB 이하·허용 형식만 접수되고, 원본·결과 파일이 Object Key로 열리며 DB 키와 MinIO 파일이 서로 맞음(불일치 0건), 브라우저에서 MinIO 주소로 직접 접근할 수 없음"],
   ["AC-08","인증·역할","역할은 USER·ADMIN만 있고, 비밀번호 변경·재설정 시 그 계정의 기존 세션이 즉시 무효화되며, 로그인 오류 응답에 계정 존재 여부가 드러나지 않음"],
-  ["AC-09","취소·재검사","취소와 완료가 동시에 와도 종결 상태가 하나만 확정되고 취소된 검사에 늦게 온 결과는 반영되지 않으며, 재검사는 이전 검사와 연결됨"]
+  ["AC-09","취소·재검사","취소와 완료가 동시에 와도 종결 상태가 하나만 확정되고 취소된 검사에 늦게 온 결과는 반영되지 않으며, 재검사는 이전 검사와 연결됨"],
+  ["AC-10","대시보드·통계","4가지 판정 조합(AI PASS·사용자 PASS, AI FAIL·사용자 PASS, AI PASS·사용자 FAIL, AI FAIL·사용자 FAIL)과 검토 대기 건이 섞인 데이터로 일치율·오경보율·검출률의 분자·분모가 문서 공식과 같고, 분모가 0이면 null이며, `inspection_counts` 합계가 `total`과 같음. KST 자정 전후에 생성된 검사가 날짜별로 올바르게 나뉘고 날짜·PCB·모델 필터가 모든 집계에 적용되며, 대시보드 숫자가 `GET /api/inspections` 이력과 일치"]
 ];
 
