@@ -351,7 +351,7 @@ stateDiagram-v2
 ```
 .
 ├─ demo.html                 웹 MVP 시안 (단일 HTML, 서버 없이 실행)
-├─ demo2.html                리디자인 시안 v6 (개요 대시보드 · 전체 화면 틀, 공개: …/pcb-demo/demo2.html)
+├─ demo2.html                리디자인 시안 v7 (디자인 검수 반영 · 검토 화면 하단 고정 판정 바, 공개: …/pcb-demo/demo2.html)
 ├─ README.md
 ├─ docs/
 │  ├─ 00_필독_가이드/          완전정복 입문 가이드 (md · pdf)
