@@ -98,9 +98,6 @@ button.pill:hover:not(.active) { border-color: var(--border-strong); }
 .pill.role-admin { background: var(--primary); color: var(--primary-fg); font-weight: 700; }
 .pill.role-insp { background: color-mix(in srgb, var(--role-insp) 16%, transparent); color: var(--role-insp); font-weight: 700; }
 .pill .ic { width: 13px; height: 13px; }
-.perm { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-card); background: var(--bg-muted); font-size: 12px; line-height: 1.7; }
-.perm b { display: block; margin-bottom: 2px; color: var(--text-1); }
-.perm .ok { color: var(--good); } .perm .no { color: var(--text-3); }
 .grid2 + .card, .split + .card { margin-top: 14px; }
 .split > .card, .grid2 > .card { margin-top: 0; margin-bottom: 0; }
 .nav-item .lk { margin-left: auto; color: var(--text-3); display: inline-flex; }
@@ -108,20 +105,23 @@ button.pill:hover:not(.active) { border-color: var(--border-strong); }
 /* 사이드바 하단 — 시스템 상태 · 계정 프로필 */
 .sys-card { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-card); background: var(--bg-muted); width: 100%; text-align: left; display: block; }
 .sys-card:hover { background: var(--bg-hover); }
-.sys-card .sc-t { display: block; font-weight: 700; color: var(--text-1); margin-bottom: 6px; font-size: 12px; }
 .sys-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 1.9; color: var(--text-2); }
 .sys-row .st { font-weight: 600; }
 .sys-row .st.off { color: var(--bad); }
 .sys-row .st.ok { color: var(--good); }
 .avatar { width: 36px; height: 36px; flex: none; border-radius: var(--r-ctl); display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: var(--primary-fg); font-weight: 700; font-size: 14px; }
-@media (max-height: 860px) { .perm { display: none; } }
 .demo-reset { margin-top: 8px; font-size: 12px; color: var(--text-3); text-align: center; width: 100%; padding: 4px; }
 .demo-reset:hover { color: var(--text-1); text-decoration: underline; }
 /* 통계 · 데이터 */
 .drop { border: 2px dashed var(--border); border-radius: var(--r-card); padding: 22px; text-align: center; color: var(--text-3); background: var(--bg-muted); }
 .seg-row { display: flex; gap: 6px; flex-wrap: wrap; }
 /* 서버(PatchCore API) 온라인/오프라인 표시 */
-button.pill.api { gap: 6px; }
+/* 상단바 API 상태: 버튼 모양이 아니라 상태 표시(이름 + 상태값). 누르면 상세가 열린다 */
+.api-st { display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px; min-height: 32px; white-space: nowrap; }
+.api-st .api-name { font-size: 12px; color: var(--text-3); }
+.api-st b { font-size: 14px; font-weight: 600; color: var(--text-1); }
+.api-st.off b { color: var(--bad); }
+.api-st:hover b { text-decoration: underline; }
 .banner-off { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--r-card); margin-bottom: 14px; background: var(--b-red-bg); color: var(--b-red-fg); font-weight: 600; }
 .mode-note { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-radius: var(--r-card); margin-bottom: 14px; background: color-mix(in srgb, var(--role-insp) 12%, transparent); color: var(--text-2); font-size: 14px; }
 .mode-note .ic { color: var(--role-insp); }
@@ -527,7 +527,8 @@ body { background: var(--bg-app); }
 .nav-item .cnt { margin-left: auto; font-size: 12px; font-weight: 700; padding: 0 6px; line-height: 1.6; border-radius: var(--r-tag); background: var(--b-orange-bg); color: var(--b-orange-fg); }
 .nav-item.nav-more { display: none; }
 .side-foot { margin-top: auto; padding-top: 14px; font-size: 12px; color: var(--text-3); }
-.perm, .sys-card { background: var(--bg-muted); }
+.sys-card { background: var(--bg-muted); }
+.sys-row b { color: var(--text-1); font-weight: 600; }
 @media (max-width: 1199px) {
   .side { width: 76px; padding: 10px 6px; }
   .nav-item { flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 7px 2px; font-size: 12px; text-align: center; }
@@ -685,6 +686,7 @@ svg[data-chart] .ct { font-size: calc(12px * var(--k, 1)); }
 .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .chart-legend .swatch { width: 10px; height: 10px; border-radius: var(--r-tag); display: inline-block; }
 .chart-legend .lswatch { width: 14px; height: 2.5px; border-radius: 2px; display: inline-block; }
+.chart-note { font-size: 12px; color: var(--text-3); margin-top: 4px; }   /* 계열이 아닌 설명은 범례가 아니라 각주로 */
 
 /* 검토 대기 큐 미리보기 */
 .pq-list { display: flex; flex-direction: column; }
@@ -698,7 +700,7 @@ svg[data-chart] .ct { font-size: calc(12px * var(--k, 1)); }
 .pq-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pq-info b { font-size: 14px; font-weight: 600; color: var(--text-1); }
 .pq-sub { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pq-score { font-size: 17px; font-weight: 700; color: var(--bad); flex: none; }
+.pq-score { font-size: 14px; font-weight: 600; color: var(--bad); flex: none; }
 
 /* PCB 종류별 양품률 */
 .yield-list { display: flex; flex-direction: column; gap: 14px; flex: 1; }
@@ -983,7 +985,7 @@ kbd { font: inherit; font-size: 12px; padding: 0 5px; border: 1px solid var(--bo
 
 /* ── 터치 화면(태블릿·모바일·키오스크): 누르는 요소는 44px 이상 — 다른 규칙에 덮이지 않게 맨 끝에 둔다 ── */
 @media (max-width: 1199px), (pointer: coarse) {
-  .btn, .btn.sm, .btn.ghost, button.pill, .seg-pills button, .inp, select.inp, .pager .btn { min-height: 44px; }
+  .btn, .btn.sm, .btn.ghost, button.pill, .seg-pills button, .inp, select.inp, .pager .btn, .api-st { min-height: 44px; }
   .btn.sm, .btn.ghost { padding: 6px 14px; }
   .icon-btn, .top-btn, .db-zoom button { width: 44px; height: 44px; }
   .rv-pts button { min-height: 44px; }
@@ -1430,7 +1432,7 @@ function logout() { S.user = null; U.anim = true; history.replaceState(null, '',
  */
 function apiPill() {
   const on = S.api.online;
-  return `<button class="pill api ${on ? '' : 'red'}" onclick="openApiStatus()" title="외부 PatchCore 추론 API 연결 상태 — 눌러서 상세 보기" aria-label="PatchCore API ${on ? '온라인' : '오프라인'}"><span class="api-name">PatchCore</span>${on ? '온라인' : '오프라인'}</button>`;
+  return `<button class="api-st ${on ? '' : 'off'}" onclick="openApiStatus()" title="외부 PatchCore 추론 API 연결 상태 — 눌러서 상세 보기" aria-label="PatchCore API ${on ? '온라인' : '오프라인'}"><span class="api-name">PatchCore</span><b>${on ? '온라인' : '오프라인'}</b></button>`;
 }
 
 /** API 서버 상태 상세 모달을 연다 (관리자는 온/오프라인 전환 시연 가능). */
@@ -1484,9 +1486,8 @@ function viewLogin() {
  */
 function shell(content) {
   const st = getStats(), adm = isAdmin();
-  const perm = adm
-    ? `<div class="perm"><b>관리자 권한</b><span class="ok">✓ AI 판단 근거(Heatmap)</span><br><span class="ok">✓ 모델·임계값 변경</span><br><span class="ok">✓ PCB 등록 · 사용자 관리</span></div>`
-    : `<div class="perm"><b>검사원 권한</b><span class="ok">✓ 검사 실행 · 이상 건 판정</span><br><span class="no">✕ AI 판단 근거 열람</span><br><span class="no">✕ 모델·설정 변경</span></div>`;
+  // 사이드바 시스템 상태: 평소에는 한 줄 요약, 이상이 있는 항목만 아래에 펼친다 (상단바·대시보드와 같은 내용을 반복하지 않는다)
+  const sysBad = S.api.online ? [] : [['AI 모델', '중단'], ['추론 서버', '오프라인']];
   return `<div class="shell" data-role="${adm ? 'admin' : 'inspector'}">
     <header class="topbar">
       <div class="brand"><img src="./docs/assets/circuiteye_icon_256.png" alt=""><span class="brand-t">CircuitEye</span><small>PCB Inspection</small></div>
@@ -1501,12 +1502,10 @@ function shell(content) {
       <nav class="side" aria-label="주 메뉴">
         ${MENUS.map(m => `<button class="nav-item ${U.route === m.id ? 'active' : ''} ${m.sec ? 'sec' : ''}" ${U.route === m.id ? 'aria-current="page"' : ''} onclick="go('${m.id}')">${ic(m.icon, 'lg')}<span>${m.label}</span>${m.id === 'review' && st.pending ? `<span class="cnt">${st.pending}</span>` : ''}${m.adminEdit && !adm ? `<span class="lk" title="조회 전용">${ic('lock')}</span>` : ''}</button>`).join('')}
         <button class="nav-item nav-more ${MENUS.some(m => m.sec && m.id === U.route) ? 'active' : ''}" onclick="openMore()">${ic('dots', 'lg')}<span>더보기</span></button>
-        <div class="side-foot">${perm}
-          <div class="sys-card" role="button" tabindex="0" onclick="openApiStatus()" onkeydown="if(event.key==='Enter')openApiStatus()" title="누르면 서버 상태 상세"><span class="sc-t">시스템 상태</span>
-            <span class="sys-row">AI 모델 <span class="st ${S.api.online ? 'ok' : 'off'}">${S.api.online ? '정상' : '중단'}</span></span>
-            <span class="sys-row">데이터베이스 <span class="st ok">정상</span></span>
-            <span class="sys-row">저장소 <span class="st ok">정상</span></span>
-            <span class="sys-row">추론 서버 <span class="st ${S.api.online ? 'ok' : 'off'}">${S.api.online ? '정상' : '오프라인'}</span></span></div>
+        <div class="side-foot">
+          <div class="sys-card" role="button" tabindex="0" onclick="openApiStatus()" onkeydown="if(event.key==='Enter')openApiStatus()" title="누르면 서버 상태 상세">
+            <span class="sys-row"><b>시스템 상태</b><span class="st ${sysBad.length ? 'off' : 'ok'}">${sysBad.length ? `이상 ${sysBad.length}건` : '모두 정상'}</span></span>${sysBad.map(([k, v]) => `
+            <span class="sys-row">${k} <span class="st off">${v}</span></span>`).join('')}</div>
           <button class="demo-reset" onclick="resetDemo()">데모 데이터 초기화</button></div>
       </nav>
       <main class="main"><div class="main-inner">${content}</div></main>
@@ -1684,7 +1683,7 @@ function dashTrendChart(d, highlightToday = true) {
   // 좁은 화면은 viewBox를 실제 폭에 가깝게 잡는다 (글자는 fitChartText가 항상 12px로 맞춘다)
   const N = isNarrow(), W = N ? 360 : 600, H = N ? 230 : 228, L = N ? 32 : 42, R = N ? 26 : 38, T = 22, B = 28, n = d.labels.length;
   const maxTot = Math.max(40, Math.ceil(Math.max(...d.tot, 1) / 40) * 40);
-  const maxBad = Math.max(10, Math.ceil(Math.max(...d.bad, 1) / 5) * 5);
+  const maxBad = Math.max(8, Math.ceil((Math.max(...d.bad, 1) + 1) / 4) * 4);   // 4의 배수라 눈금 5개(0 · ¼ · ½ · ¾ · 최대)가 모두 정수로 고르게 떨어진다
   const plotW = W - L - R, plotH = H - T - B, slot = plotW / n;
   const bw = n <= 8 ? Math.min(34, slot * 0.46) : Math.max(4, slot * 0.62);
   const CX = i => L + slot * (i + 0.5);
@@ -1721,10 +1720,10 @@ function dashTrendChart(d, highlightToday = true) {
 
   return `<svg data-chart viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="일별 검사 건수 및 불량 추이">${grid}${bars}<polyline fill="none" stroke="var(--bar-defect)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${pts}" pointer-events="none"/>${dots}</svg>
     <div class="chart-legend">
-      <span><i class="swatch" style="background:var(--primary)"></i>오늘 검사 건수 (왼쪽 축)</span>
-      <span><i class="swatch" style="background:var(--bar-normal-soft)"></i>과거 일자 (시연용)</span>
+      <span><i class="swatch" style="background:var(--primary)"></i>검사 건수 (왼쪽 축)</span>
       <span><i class="lswatch" style="background:var(--bar-defect)"></i>불량·대기 건수 (오른쪽 축)</span>
     </div>
+    <p class="chart-note">진한 막대는 오늘(실제), 옅은 막대는 과거 일자(시연용 합성)입니다.</p>
     ${chartTable(['일자', '검사 건수', '불량·대기', '확정 불량'], d.labels.map((l, i) => [l, d.tot[i] + '건', d.bad[i] + '건', d.defects[i] + '건']))}`;
 }
 
