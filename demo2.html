@@ -348,7 +348,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .vz-in .ov { position: absolute; inset: 0; pointer-events: none; }
 /* 이상 의심 영역 표시(박스) — 모든 역할에 공통, 켜기/끄기 가능 */
 .mk { position: absolute; border: 2px solid #ef4444; border-radius: var(--r-tag); box-shadow: 0 0 0 1px rgba(255,255,255,.75); pointer-events: none; z-index: 2; }
-.mk i { position: absolute; left: -2px; bottom: 100%; margin-bottom: 2px; padding: 1px 7px; border-radius: var(--r-tag); background: #ef4444; color: #fff; font: 700 12px/1.5 inherit; font-style: normal; white-space: nowrap; }
+.mk i { position: absolute; left: -2px; bottom: 100%; margin-bottom: 2px; padding: 1px 7px; border-radius: var(--r-tag); background: #c81e1e; color: #fff; font: 700 12px/1.5 inherit; font-style: normal; white-space: nowrap; }
 .mk.sm { border-width: 1.5px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); }
 .mk-off .mk { display: none; }
 .photo:has(.mk):hover img { transform: none; }
@@ -1103,7 +1103,12 @@ kbd { font: inherit; font-size: 12px; padding: 0 5px; border: 1px solid var(--bo
   .rv-pts button { min-height: 44px; }
   .seg-pills button { min-width: 44px; }
   .tbl-toggle summary, details > summary { min-height: 44px; padding-block: 11px; }   /* display를 바꾸면 펼침 화살표와 글자 사이 간격이 사라진다 */
+  input[type=range] { height: 44px; }   /* 근거 투명도 슬라이더 [B3] */
 }
+/* 표 카드로 바뀌지 않는 태블릿 폭: 누르는 표 행 44px(43px이던 것) [B3] */
+@media (min-width: 701px) and (max-width: 1199px) { .tbl tr.click > td { height: 44px; } }
+/* 280px 폭: 상단바 항목이 화면 밖으로 밀리지 않게 간격만 줄인다 [R2] */
+@media (max-width: 340px) { .topbar { gap: 2px; padding: 0 6px; } }
 /* 터치 기기: 입력칸 글자가 16px보다 작으면 iOS Safari가 포커스할 때 화면을 확대한다 */
 @media (pointer: coarse) {
   .inp, select.inp, textarea.inp { font-size: 16px; }
