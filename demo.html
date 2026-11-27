@@ -71,7 +71,7 @@ button { cursor: pointer; border: 0; background: none; }
 .card + .card { margin-top: 14px; }
 .card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 .card-title .sp { flex: 1; }
-.page-title { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; }
+.page-title { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 4px; }
 .page-sub { color: var(--text-3); margin-bottom: 16px; }
 .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 11px; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--b-gray-bg); color: var(--b-gray-fg); }
 .pill.green { background: var(--b-green-bg); color: var(--b-green-fg); }
@@ -117,7 +117,7 @@ button.pill:hover:not(.active) { border-color: var(--border-strong); }
 .sys-row .st.ok { color: var(--good); }
 .prof { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-lg); background: var(--bg-muted); }
 .prof-top { display: flex; align-items: center; gap: 10px; }
-.avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: #fff; font-weight: 800; font-size: 14px; }
+.avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: #fff; font-weight: 700; font-size: 14px; }
 .prof-n { min-width: 0; line-height: 1.35; }
 .prof-n b { display: block; color: var(--text-1); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prof-n small { display: block; color: var(--text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -200,17 +200,17 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
    ═══════════════════════════════════════════════════════════════════════════ */
 .shell { display: flex; flex-direction: column; height: 100%; }
 .topbar { display: flex; align-items: center; gap: 12px; padding: 0 22px; height: 60px; background: var(--bg-card); border-bottom: 1px solid var(--border); flex: none; }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
 .brand img { width: 28px; height: 28px; border-radius: var(--r-md); }
-.brand small { font-weight: 500; color: var(--text-3); font-size: 13px; margin-left: 2px; }
+.brand small { font-weight: 400; color: var(--text-3); font-size: 13px; margin-left: 2px; }
 .top-sp { flex: 1; }
 .icon-btn { flex: none; width: 34px; height: 34px; border-radius: var(--r-md); display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); }
 .icon-btn:hover { background: var(--bg-muted); }
 .body-wrap { display: flex; flex: 1; min-height: 0; }
 .side { width: 220px; flex: none; padding: 18px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-card); border-right: 1px solid var(--border); overflow-y: auto; }
-.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-md); background: var(--bg-muted); color: var(--text-2); font-weight: 500; text-align: left; position: relative; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-md); background: var(--bg-muted); color: var(--text-2); font-weight: 400; text-align: left; position: relative; }
 .nav-item:hover { background: var(--bg-hover); }
-.nav-item.active { color: var(--text-1); font-weight: 800; background: var(--bg-hover); box-shadow: inset 3px 0 0 var(--primary); }
+.nav-item.active { color: var(--text-1); font-weight: 700; background: var(--bg-hover); box-shadow: inset 3px 0 0 var(--primary); }
 .nav-item .cnt { margin-left: auto; font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: var(--r-pill); background: var(--b-orange-bg); color: var(--b-orange-fg); }
 .side-foot { margin-top: auto; padding-top: 14px; font-size: 13px; color: var(--text-3); }
 .main { flex: 1; overflow-y: auto; padding: 24px 28px 40px; }
@@ -219,7 +219,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 18px; text-align: left; box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
 .kpi:hover { border-color: var(--border-strong); transform: translateY(-1px); }
 .kpi .l { color: var(--text-3); font-size: 14px; }
-.kpi .v { font-size: 32px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; }
+.kpi .v { font-size: 32px; font-weight: 700; letter-spacing: -.02em; margin-top: 4px; }
 .kpi .v.good { color: var(--good); } .kpi .v.bad { color: var(--bad); } .kpi .v.warn { color: var(--warn); }
 .split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
 .split.eq { align-items: stretch; }
@@ -229,7 +229,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .photo .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a958e; font-size: 13px; text-align: center; padding: 16px; }
 .photo.flash::after { content: ''; position: absolute; inset: 0; background: #fff; animation: flash .45s ease-out forwards; }
 @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
-.score-big { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.score-big { font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
 .thumb { width: 64px; height: 48px; border-radius: var(--r-md); border: 1px solid var(--border); background-repeat: no-repeat; flex: none; }
 .split.rv { grid-template-columns: minmax(260px, .62fr) 1.6fr; }
 .rv-list { display: flex; flex-direction: column; gap: 8px; max-height: 640px; overflow-y: auto; padding-right: 2px; }
@@ -433,7 +433,7 @@ circle.arc { transition: opacity .15s, stroke-width .15s; } circle.arc:hover { s
 .sum-lead { text-align: left; padding: 18px 22px; background: var(--bg-muted); border: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; transition: background .15s; }
 .sum-lead:hover { background: var(--bg-hover); }
 .sum-lead .l { font-size: 14px; color: var(--text-2); font-weight: 600; }
-.sum-lead .v { font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: var(--warn); font-variant-numeric: tabular-nums; }
+.sum-lead .v { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--warn); font-variant-numeric: tabular-nums; }
 .sum-lead .s { font-size: 13px; color: var(--text-2); }
 .sum-rest { padding: 18px 22px; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
 .sum-head { font-size: 14px; color: var(--text-2); } .sum-head b { font-size: 20px; color: var(--text-1); font-variant-numeric: tabular-nums; }
@@ -447,7 +447,7 @@ circle.arc { transition: opacity .15s, stroke-width .15s; } circle.arc:hover { s
 .statline { display: flex; flex-wrap: wrap; gap: 8px 36px; padding: 4px 2px 16px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .statline > div { display: flex; flex-direction: column; } .statline small { color: var(--text-2); font-size: 13px; }
 @media (max-width: 520px) { .statline { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; } }
-.statline b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .statline em { font-style: normal; font-size: 13px; color: var(--text-3); }
+.statline b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .statline em { font-style: normal; font-size: 13px; color: var(--text-3); }
 .sc { display: inline-flex; align-items: center; gap: 8px; min-width: 96px; }
 .sc i { position: relative; display: inline-block; width: 54px; height: 6px; border-radius: var(--r-sm); background: var(--bg-muted); overflow: hidden; flex: none; }
 .sc i b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar-normal); border-radius: var(--r-sm); }
@@ -557,7 +557,7 @@ html[data-theme="dark"] .nav-item .cnt { background: #f6c27a; color: #2a1c00; }
 .mk i { color: #fff; background: #d93a3a; }
 
 .rv-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
-.rv-bar-id { font-size: 18px; font-weight: 800; letter-spacing: -.015em; }
+.rv-bar-id { font-size: 18px; font-weight: 700; letter-spacing: -.015em; }
 .rv-bar-sp { flex: 1; }
 .db-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
 .db-st i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
@@ -1196,7 +1196,7 @@ function hourlyChart() {
     [['n', 'var(--bar-normal)'], ['d', 'var(--bar-defect)'], ['p', 'var(--bar-pending)']].forEach(([k, c]) => {
       const h = x[k] / max * (H - 40); if (h > 0) { y -= h; out += `<rect class="bar" style="animation-delay:${i * 50}ms" x="${X}" y="${y}" width="${bw}" height="${h}" rx="2" fill="${c}"/>`; }
     });
-    return `<g class="hr" role="button" aria-label="${x.h}시 ${x.n + x.d + x.p}건, 누르면 검사 이력으로 이동" data-tip="${x.h}시 · 정상 ${x.n} · 불량 ${x.d} · 대기 ${x.p} (합계 ${x.n + x.d + x.p}) — 클릭: 이력 보기" onclick="gotoHour(${x.h})">` + out + `<text class="ct" x="${X + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="${x.h === curH ? 'var(--primary)' : 'var(--text-3)'}" font-weight="${x.h === curH ? 800 : 400}">${x.h}</text><text class="bar-l ct" x="${X + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="10" fill="var(--text-2)">${x.n + x.d + x.p}</text><rect class="hit" x="${X - gap / 2}" y="0" width="${bw + gap}" height="${H - 16}"/></g>`;
+    return `<g class="hr" role="button" aria-label="${x.h}시 ${x.n + x.d + x.p}건, 누르면 검사 이력으로 이동" data-tip="${x.h}시 · 정상 ${x.n} · 불량 ${x.d} · 대기 ${x.p} (합계 ${x.n + x.d + x.p}) — 클릭: 이력 보기" onclick="gotoHour(${x.h})">` + out + `<text class="ct" x="${X + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="${x.h === curH ? 'var(--primary)' : 'var(--text-3)'}" font-weight="${x.h === curH ? 700 : 400}">${x.h}</text><text class="bar-l ct" x="${X + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="10" fill="var(--text-2)">${x.n + x.d + x.p}</text><rect class="hit" x="${X - gap / 2}" y="0" width="${bw + gap}" height="${H - 16}"/></g>`;
   }).join('');
   return `<svg data-chart viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="시간대별 검사 건수">${grid}${bars}</svg>
     <div class="row small muted" style="gap:14px"><span><span class="dot" style="color:var(--bar-normal);display:inline-block"></span> 정상</span><span><span class="dot" style="color:var(--bar-defect);display:inline-block"></span> 불량</span><span><span class="dot" style="color:var(--bar-pending);display:inline-block"></span> 검토 대기</span></div>${chartTable(['시간', '정상', '불량', '검토 대기', '합계'], data.map(x => [x.h + '시', x.n, x.d, x.p, x.n + x.d + x.p]))}`;
@@ -2232,7 +2232,7 @@ function trendChart(d) {
 function donutChart(byType) {
   const total = byType.reduce((a, t) => a + t.n, 0) || 1, R = 62, C = 2 * Math.PI * R; let off = 0;
   const arcs = byType.map(t => { const len = C * t.n / total, s = `<circle class="arc" data-k="${t.k}" data-tip="${t.k} · ${t.n}건 (${(t.n / total * 100).toFixed(1)}%)" data-len="${len}" data-off="${off}" data-c="${C}" r="${R}" cx="80" cy="80" fill="none" stroke="${t.c}" stroke-width="24" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`; off += len; return s; }).join('');
-  return `<svg viewBox="0 0 160 160" width="170" role="img" aria-label="불량 유형별 분포">${arcs}<text x="80" y="76" text-anchor="middle" font-size="12" fill="var(--text-3)">불량 건수</text><text x="80" y="98" text-anchor="middle" font-size="20" font-weight="800" fill="var(--text-1)">${total}</text></svg>`;
+  return `<svg viewBox="0 0 160 160" width="170" role="img" aria-label="불량 유형별 분포">${arcs}<text x="80" y="76" text-anchor="middle" font-size="12" fill="var(--text-3)">불량 건수</text><text x="80" y="98" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text-1)">${total}</text></svg>`;
 }
 
 /**
