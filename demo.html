@@ -500,7 +500,7 @@ circle.arc { transition: opacity .15s, stroke-width .15s; } circle.arc:hover { s
 .vw-dev iframe { display: block; border: 0; background: var(--bg-app); border-radius: var(--r-md); }
 .vw-dev.phone iframe { border-radius: 28px; }
 .vw-cap { color: var(--text-3); font-size: 13px; text-align: center; margin-top: 8px; }
-@media (max-width: 440px) { .brand-t { display: none; } .topbar { padding: 0 10px; } .icon-btn { width: 38px !important; } }
+@media (max-width: 440px) { .brand-t { display: none; } .topbar { padding: 0 10px; } }
 @media (max-width: 700px) { .qrow { display: grid; grid-template-columns: 84px 1fr auto; grid-template-areas: "t i a" "t r r"; align-items: center; row-gap: 4px; } .qrow .photo { grid-area: t; } .qrow .qinfo { grid-area: i; } .qrow .qact { grid-area: a; } .qrow .qres { grid-area: r; justify-content: flex-start; } .lbl-s { display: inline; } .lbl-f { display: none; } .sub-hint { display: none; } .nav-item.sec { display: none; } .nav-more { display: flex; } }
 @media (max-width: 520px) { .api-name { display: none; } .rank-row { grid-template-columns: 18px 72px 1fr 58px; } .topbar { gap: 6px; } .main { padding: 14px 12px 20px; } .rv-list { max-height: 360px; } }
 
@@ -603,7 +603,7 @@ html[data-theme="dark"] .nav-item .cnt { background: #f6c27a; color: #2a1c00; }
 .db-list-hd { font-size: 12px; font-weight: 700; color: var(--text-3); padding: 2px 8px 5px; letter-spacing: .01em; }
 .db-list button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 12px; padding: 7px 9px; border-radius: var(--r-md); color: var(--text-1); width: 100%; }
 .db-list button:hover { background: var(--bg-muted); }
-.db-list button.on { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.db-list button.on { background: var(--primary-soft); color: var(--text-1); font-weight: 700; }   /* 초록 글자는 연초록 바탕에서 4.22:1이라 본문색으로 [C2] */
 .db-list button i { width: 6px; height: 6px; border-radius: 50%; background: var(--bad); flex: none; }
 .db-list .none { font-size: 12px; color: var(--text-3); padding: 6px 8px; }
 .db-zoom { position: absolute; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 5; }
@@ -630,6 +630,21 @@ html[data-theme="dark"] .nav-item .cnt { background: #f6c27a; color: #2a1c00; }
 .rv-ev { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 @media (max-width: 1160px) { .rv-subgrid { grid-template-columns: 1fr; } .db-board { padding: 24px 20px; } }
 @media (max-width: 900px) { .db-list { position: static; width: auto; max-height: none; order: 2; } .db-board { flex-direction: column; gap: 14px; } .db-zoom { position: static; flex-direction: row; order: 3; } }
+
+/* ── 디자인 점검 보정 (DESIGN_AUDIT.md) ─────────────────────────────────── */
+/* 키보드 포커스 표시를 한 모양으로 [B4] */
+button:focus-visible, [tabindex]:focus-visible, a:focus-visible, tr.click:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* 의심 위치 점은 작아도 누르는 영역은 44px [B3] */
+.db-dot::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+/* 터치 화면(태블릿·모바일·터치 기기): 누르는 요소는 44px 이상 [B3] */
+@media (max-width: 1199px), (pointer: coarse) {
+  .btn, .btn.sm, button.pill, .inp, select.inp, .pager .btn, .db-list button, .sum-legend button { min-height: 44px; }
+  .icon-btn, .db-zoom button { width: 44px; height: 44px; }
+  details > summary { min-height: 44px; padding-block: 11px; }
+  input[type=range] { height: 44px; }
+}
+/* 280px 폭: 상단바 항목이 화면 밖으로 밀리지 않게 간격만 줄인다 [R2] */
+@media (max-width: 340px) { .topbar { gap: 2px; padding: 0 6px; } .topbar .pill { padding-inline: 8px; } }
 </style>
 </head>
 <body>
