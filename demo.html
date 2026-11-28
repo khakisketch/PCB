@@ -29,6 +29,7 @@
   --shadow: 0 1px 2px rgba(20, 24, 22, .05);
   --shadow-float: 0 18px 48px -8px rgba(20, 24, 22, .22);
   --bar-normal: #6fa384; --bar-defect: #c0463e; --bar-pending: #d49a5c;
+  --bar-defect-soft: #d47a72;   /* 추이 차트의 지난 날 막대: 흰 카드 위 3.1:1(그래픽 3:1 기준), 오늘 막대 5.0:1과 구분 [C1 C6] */
   --role-insp: #3b7bbf; --ease: cubic-bezier(.22, .8, .3, 1);
   --bg-board: #f2f4f2; --bg-subtle: #f7f8f7; --primary-soft: rgba(70, 116, 95, .11);
   --shadow-sm: 0 4px 12px -4px rgba(20, 24, 22, .10);
@@ -47,6 +48,7 @@ html[data-theme="dark"] {
   --shadow: 0 1px 3px rgba(0, 0, 0, .4);
   --shadow-float: 0 22px 54px rgba(0, 0, 0, .6);
   --bar-normal: #5b9378; --bar-defect: #e0766d; --bar-pending: #d49a5c;
+  --bar-defect-soft: #a8564f;   /* 다크 카드 위 3.4:1, 오늘 막대 5.7:1 */
   --role-insp: #86b4e8;
   --bg-board: #0f1512; --bg-subtle: #19211d; --primary-soft: rgba(111, 184, 148, .17);
   --shadow-sm: 0 6px 16px -6px rgba(0, 0, 0, .5);
@@ -2236,14 +2238,15 @@ function trendChart(d) {
   const grid = [0, .5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="var(--border)"/><text class="ct" x="${L - 6}" y="${Y(max * f) + 4}" text-anchor="end" font-size="10.5" fill="var(--text-3)">${Math.round(max * f)}</text>`).join("");
   const bars = d.labels.map((l, i) => {
     // 촘촘하면 마지막 날부터 몇 칸씩 걸러 표시 — 마지막 날짜는 늘 보이고, 날짜 라벨(약 32 + 간격 6)끼리 겹치지 않는다
-    const show = (n - 1 - i) % Math.max(1, Math.ceil(38 / step)) === 0, tip = `${l} · 불량·대기 ${d.bad[i]}건 / 전체 ${d.tot[i]}건 (${pct(i)}%)`;
-    return `<rect class="pt" style="animation-delay:${0.1 + i * 0.06}s" data-tip="${tip}" x="${X(i) - bw / 2}" y="${Y(d.bad[i])}" width="${bw}" height="${Y(0) - Y(d.bad[i])}" rx="3" fill="var(--bar-defect)"/>
+    const today = i === n - 1, show = (n - 1 - i) % Math.max(1, Math.ceil(38 / step)) === 0, tip = `${l}${today ? ' (오늘)' : ' (시연용)'} · 불량·대기 ${d.bad[i]}건 / 전체 ${d.tot[i]}건 (${pct(i)}%)`;
+    // 빨강은 의미상 맞지만 화면에서 가장 큰 색 면적이라, 오늘(실제 데이터) 막대만 진하게 · 지난 날(시연용 합성)은 연하게 [C1 C6]
+    return `<rect class="pt" style="animation-delay:${0.1 + i * 0.06}s" data-tip="${tip}" x="${X(i) - bw / 2}" y="${Y(d.bad[i])}" width="${bw}" height="${Y(0) - Y(d.bad[i])}" rx="3" fill="var(${today ? '--bar-defect' : '--bar-defect-soft'})"/>
       ${n <= 8 ? `<text class="ct" x="${X(i)}" y="${Y(d.bad[i]) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-1)">${d.bad[i]}</text>` : ""}
       ${show ? `<text class="ct" x="${X(i)}" y="${H - 24}" text-anchor="middle" font-size="10.5" fill="var(--text-3)">${l}</text>` : ""}
       ${show && n <= 8 && roomy ? `<text class="ct" x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--text-2)">${pct(i)}%</text>` : ""}`;
   }).join("");
   return `<svg data-chart viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="일별 불량·대기 건수와 전체 대비 비율">${grid}${bars}</svg>
-    <div class="small muted">막대 = 불량·대기 건수 · ${roomy ? '날짜 아래 % = 그날 전체 검사 대비 비율' : '그날 전체 대비 비율은 아래 "표로 보기"에 있습니다'}</div>${chartTable(['일자', '전체 검사', '불량·대기', '비율'], d.labels.map((l, i) => [l, d.tot[i], d.bad[i], pct(i) + '%']))}`;
+    <div class="small muted">막대 = 불량·대기 건수(진한 막대 = 오늘, 연한 막대 = 시연용 지난 날) · ${roomy ? '날짜 아래 % = 그날 전체 검사 대비 비율' : '그날 전체 대비 비율은 아래 "표로 보기"에 있습니다'}</div>${chartTable(['일자', '전체 검사', '불량·대기', '비율'], d.labels.map((l, i) => [l, d.tot[i], d.bad[i], pct(i) + '%']))}`;
 }
 
 /** 불량 유형 도넛 차트(SVG). */
