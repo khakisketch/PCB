@@ -211,6 +211,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .nav-item.active { color: var(--text-1); font-weight: 700; background: var(--bg-hover); }   /* 왼쪽 색 줄 없이 배경 · 굵기로 표시 [H3] */
 .nav-item.active > .ic { color: var(--primary); }   /* 접힌 메뉴는 라벨이 숨어 굵기가 안 보이므로 아이콘 색으로도 표시 */
 .nav-item .cnt { margin-left: auto; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: var(--r-pill); background: var(--b-orange-bg); color: var(--b-orange-fg); }
+.nav-pin[aria-pressed="true"] { color: var(--primary); } @media (max-width: 900px), (min-width: 1280px) { .nav-pin { display: none !important; } }
 .side-foot { margin-top: auto; padding-top: 16px; font-size: 13px; color: var(--text-3); }
 .main { flex: 1; overflow-y: auto; padding: 24px 28px 40px; }
 .main-inner { max-width: 1040px; margin: 0 auto; }
@@ -264,6 +265,9 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .modal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-float); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 24px 24px; }
 #toasts { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }
 .toast { background: var(--text-1); color: var(--bg-card); padding: 12px 16px; border-radius: var(--r-md); font-size: 14px; box-shadow: var(--shadow-float); animation: tin .25s ease; max-width: 340px; }
+.toast:has(button) { display: flex; align-items: center; gap: 12px; max-width: 420px; }
+.toast button { flex: none; min-height: 32px; padding: 4px 8px; background: none; border: 1px solid currentColor; border-radius: var(--r-md); color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+@media (max-width: 1199px), (pointer: coarse) { .toast button { min-height: 44px; min-width: 44px; } }
 @keyframes tin { from { transform: translateY(8px); opacity: 0; } }
 
 /* ── 모션 시스템 ─────────────────────────────────────────────
@@ -357,7 +361,7 @@ details[open] > *:not(summary) { animation: fadein .35s ease; }
 .modal-card.fmc { max-width: 980px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: min(86vh, 700px); }
 .fm-head { padding: 16px 16px 8px; border-bottom: 1px solid var(--border); }
 .fm-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.fm-path { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, Consolas, var(--font), monospace; font-size: 13px; }
+.fm-path { flex: 1 1 260px; min-width: 0; font-family: inherit; font-size: 13px; }
 .fm-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 8px; font-size: 13px; }
 .fm-crumbs button { background: none; border: 0; padding: 4px 8px; border-radius: var(--r-md); color: var(--text-2); cursor: pointer; font: inherit; }
 .fm-crumbs button:hover { background: var(--bg-muted); color: var(--text); }
@@ -365,6 +369,7 @@ details[open] > *:not(summary) { animation: fadein .35s ease; }
 .fm-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 188px 1fr; }
 .fm-side { border-right: 1px solid var(--border); padding: 8px; overflow-y: auto; background: var(--bg-muted); display: flex; flex-direction: column; gap: 2px; }
 .fm-side button { display: flex; gap: 8px; align-items: center; text-align: left; background: none; border: 0; padding: 8px 8px; border-radius: var(--r-md); cursor: pointer; color: var(--text-2); font: inherit; font-size: 13px; }
+.fm-side .fm-local { justify-content: center; text-align: center; flex-wrap: wrap; }   /* 좁아서 한 줄에 안 들어가면 아이콘 아래로 내려 가운데에 둔다 */
 .fm-side button:hover, .fm-side button.on { background: var(--bg-card); color: var(--text); }
 .fm-side .lbl { font-size: 12px; color: var(--text-3); margin: 8px 8px 2px; letter-spacing: .02em; }
 .fm-body { overflow-y: auto; padding: 4px 8px; }
@@ -782,6 +787,7 @@ const ICONS = {
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  pin: '<path d="M12 17v5M8 3h8l-1 6 3 3v2H6v-2l3-3z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/>',
   check: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
@@ -978,14 +984,16 @@ function thumbStyle(r) {
 /**
  * 토스트 알림을 3초간 표시하고, 같은 글을 숨은 알림 영역(#srLive, 경고 문구는 #srAlert)에 넣어 화면 낭독기가 읽게 한다.
  * @param {string} msg 표시할 메시지 (경고 낱말이 있으면 경고 모양 · 즉시 낭독)
+ * @param {{label: string, fn: Function}} [act] 알림 안에 넣을 동작 버튼(있으면 6초간 표시)
  */
-function toast(msg) {
+function toast(msg, act) {
   const warn = /오프라인|끊겨|연결할 수|불가|없습니다|부족|제외|초과|차단|사유 미입력|만 전환|만 추가/.test(msg);
   const el = document.createElement('div'); el.className = 'toast ' + (warn ? 'warn' : 'ok'); el.textContent = msg;
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act.label; b.onclick = () => { el.remove(); act.fn(); }; el.appendChild(b); }
   const box = document.getElementById('toasts'); box.appendChild(el); while (box.children.length > 3) box.firstElementChild.remove();   // 연달아 뜨면 화면을 덮으므로 최근 3개만 둔다
   // 새로 붙인 요소의 role="status"는 화면 낭독기가 읽지 않아, 처음부터 있는 숨은 알림 영역에 같은 글을 넣어 읽힌다(경고는 role="alert" 영역).
-  const live = document.getElementById(warn ? 'srAlert' : 'srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 2750);
+  const live = document.getElementById(warn ? 'srAlert' : 'srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg + (act ? ` — ${act.label} 버튼` : ''); }, 60);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, act ? 6000 : 2750);
 }
 
 /* ── 모션 헬퍼 ── */
@@ -1189,6 +1197,7 @@ function shell(content) {
       <nav class="side${wideRail() ? ' open' : ''}" aria-label="주 메뉴">
         ${MENUS.map(m => `<button class="nav-item ${U.route === m.id ? 'active' : ''} ${m.sec ? 'sec' : ''}" ${U.route === m.id ? 'aria-current="page"' : ''} onclick="go('${m.id}')">${ic(m.icon, 'lg')}<span><span class="lbl-f">${m.label}</span><span class="lbl-s">${m.short}</span></span>${m.id === 'review' && st.pending ? `<span class="sr">, 검토 대기 </span><span class="cnt">${st.pending}</span><span class="sr">건</span>` : ''}${m.adminEdit && !adm ? `<span class="lk" title="조회 전용">${ic('lock')}</span>` : ''}</button>`).join('')}
         <button class="nav-item nav-more ${MENUS.some(m => m.sec && m.id === U.route) ? 'active' : ''}" onclick="openMore()" aria-label="더보기">${ic('dots', 'lg')}<span><span class="lbl-f">더보기</span><span class="lbl-s">더보기</span></span></button>
+        <button class="nav-item nav-pin" onclick="toggleRailPin()" aria-pressed="${railPin}" title="메뉴를 항상 펼쳐 둡니다">${ic('pin', 'lg')}<span><span class="lbl-f">메뉴 고정</span><span class="lbl-s">고정</span></span></button>
         <div class="side-foot">${perm}
           <div class="sys-card" role="button" tabindex="0" onclick="openApiStatus()" onkeydown="if(event.key==='Enter')openApiStatus()" title="누르면 서버 상태 상세" aria-label="시스템 상태: AI 모델 ${S.api.online ? '정상' : '중단'}, 데이터베이스 정상, 저장소 정상, 서버 상태 ${S.api.online ? '정상' : '오프라인'}"><span class="sc-t">시스템 상태</span>
             <span class="sys-row">AI 모델 <span class="st ${S.api.online ? 'ok' : 'off'}"><i></i>${S.api.online ? '정상' : '중단'}</span></span>
@@ -1278,7 +1287,11 @@ function fmtBytes(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toF
  * @param {{name: string, src: string, size?: number, seed?: number, sample?: boolean}} o 이미지 정보
  * @returns {object} 대기열 항목 (st: wait | run | done)
  */
-function newQueueItem(o) { return { uid: ++U.qSeq, name: o.name, src: o.src, key: o.key || '', size: o.size || 0, seed: o.seed || 7, sample: !!o.sample, path: o.path || '', st: 'wait', rec: null }; }
+function newQueueItem(o) {
+  const q = { uid: ++U.qSeq, name: o.name, src: o.src, key: o.key || '', size: o.size || 0, seed: o.seed || 7, sample: !!o.sample, path: o.path || '', dim: '', st: 'wait', rec: null };
+  const im = new Image(); im.onload = () => { q.dim = im.naturalWidth + ' × ' + im.naturalHeight; if (q.rec) q.rec.dim = q.dim; }; im.src = q.src;   // 사진의 실제 크기(가로 × 세로)를 읽어 둔다
+  return q;
+}
 
 /** 대기열에 이미지를 추가하고 화면을 갱신한다. @param {object[]} list newQueueItem 입력 배열 */
 function queueAdd(list) { list.forEach(o => U.queue.push(newQueueItem(o))); render(); }
@@ -1382,7 +1395,7 @@ async function runBatch() {
     const n = last + 1, rng = makeRng((Date.now() + n * 97) % 100000), ai = score >= thr ? 'ANOMALY' : 'NORMAL', bx = boxesOf(q.key || q.name);
     const rec = { n, id: 'INS-' + String(n).padStart(6, '0'), pcb: U.pcb, score, thr, ver: S.model.active, ai, final: ai === 'NORMAL' ? 'NORMAL' : null, memo: '',
       at: prevAt + 120000 + Math.round(rng() * 60000), ms: 380 + Math.round(rng() * 160),
-      spot: bx.length ? spotOf(bx) : { x: 20 + Math.round(rng() * 60), y: 22 + Math.round(rng() * 56), r: 10 + Math.round(rng() * 6) }, boxes: bx, img: q.src };
+      spot: bx.length ? spotOf(bx) : { x: 20 + Math.round(rng() * 60), y: 22 + Math.round(rng() * 56), r: 10 + Math.round(rng() * 6) }, boxes: bx, img: q.src, dim: q.dim || '' };
     S.inspections.push(rec); q.rec = rec; q.st = 'done'; ok++; if (ai === 'ANOMALY') anom++;
     redraw();
   }
@@ -1390,7 +1403,8 @@ async function runBatch() {
   U.running = false;
   if (aborted) { if (S.user) render(); return; }   // 로그아웃·데모 초기화로 중단: 새 상태에는 아무것도 저장하지 않는다
   render();
-  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`);
+  const firstAnom = U.queue.find(q => q.rec && q.rec.final === null);   // 검사가 끝나면 알림에서 바로 검사 관리로 갈 수 있게
+  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`, !stopped && firstAnom ? { label: '검사 관리로 이동', fn: () => openReview(firstAnom.rec.n) } : undefined);
 }
 
 /**
@@ -1595,7 +1609,7 @@ function fmInner() {
       <div class="fm-crumbs">${crumbs}</div><div class="fm-err" id="fmErr" role="alert">${esc(m.err)}</div>
       <div class="row mt6"><input class="inp" style="max-width:260px" id="fmQ" placeholder="이 폴더에서 파일 이름 검색" value="${esc(m.q)}" oninput="fmSearch(this.value)" aria-label="이 폴더에서 파일 이름 검색"><span class="small muted">서버 OS: <b>${esc(os)}</b> · ${os === 'Windows' ? '경로는 대소문자를 구분하지 않음' : '경로는 대소문자를 구분'}</span></div></div>
     <div class="fm-main"><div class="fm-side"><div class="lbl">빠른 이동</div>${sc('/', '저장소 전체')}${sc('/입고', '입고 (촬영 사진)')}${sc('/보관', '보관 (검사 완료)')}
-        <div class="lbl">내 컴퓨터</div><button onclick="fmLocal()">${ic('upload')}내 컴퓨터에서 파일 선택</button></div>
+        <div class="lbl">내 컴퓨터</div><button class="fm-local" onclick="fmLocal()">${ic('upload')}내 컴퓨터에서 파일 선택</button></div>
       <div class="fm-body" id="fmBody">${fmBodyHtml()}</div></div>
     <div class="fm-foot" id="fmFoot">${fmFootHtml()}</div>`;
 }
@@ -2015,7 +2029,7 @@ function openDetail(n) {
   const r = S.inspections.find(x => x.n === n); if (!r) return;
   openModal(`<div class="row between"><b style="font-size:18px">${r.id}</b><button class="icon-btn" onclick="closeModal()" aria-label="닫기">${ic('x')}</button></div>
     <div class="photo zoomable" role="button" tabindex="0" style="margin:12px 0" title="클릭하면 크게 볼 수 있습니다" onclick="openViewer(${r.n})"><img src="${r.img}" alt="${r.id}">${markerHtml(r)}<span class="zoom-hint">${ic('zoom')}확대</span></div>
-    <dl class="kv"><dt>PCB 종류 / 모델</dt><dd>${pcbTag(r.pcb)} · Industrial PatchCore ${r.ver}</dd><dt>이미지 출처</dt><dd>${esc(srcOf(r).full)}</dd><dt>검사 시각</dt><dd>${mdhm(r.at)} · 처리 ${r.ms}ms</dd>
+    <dl class="kv"><dt>PCB 종류 / 모델</dt><dd>${pcbTag(r.pcb)} · Industrial PatchCore ${r.ver}</dd><dt>이미지 출처</dt><dd>${esc(srcOf(r).full)}</dd><dt>검사 시각</dt><dd>${mdhm(r.at)} · 처리 ${r.ms}ms</dd>${r.dim ? `<dt>이미지 크기</dt><dd>${esc(r.dim)} px</dd>` : ''}
       <dt>AI 점수</dt><dd>${r.score.toFixed(2)} (당시 임계값 ${r.thr.toFixed(2)})</dd><dt>AI 판정</dt><dd>${aiBadge(r.ai)}</dd><dt>최종 판정</dt><dd>${finalBadge(r)}</dd><dt>판정 사유</dt><dd>${esc(r.memo) || '<span class="muted">—</span>'}</dd></dl>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn outline" onclick="downloadImage(${r.n})">${ic('download')}이미지 다운로드</button><button class="btn primary" onclick="openReview(${r.n})">검사 관리에서 열기</button></div>`);
 }
@@ -2422,7 +2436,7 @@ function viewSettings() {
     <div class="grid2"><div class="card"><div class="card-title">${ic('camera', 'lg')}카메라</div>
         <div class="field"><label>촬영 장치</label><select class="inp" onchange="setSetting('camera',this.value)">${opt(['기본 카메라 (USB 현미경)', '노트북 내장 카메라', '이미지 업로드만 사용'], S.settings.camera)}</select></div>
         <div class="field"><label>촬영 해상도</label><select class="inp" onchange="setSetting('resolution',this.value)">${opt(['1280 × 720', '1920 × 1080', '3840 × 2160'], S.settings.resolution)}</select></div>
-        <div class="note">촬영 품질 자동 검사 · Best Frame 선정은 후속 확장 항목입니다.</div></div>
+        <div class="note">촬영 해상도는 "촬영 추가"에만 적용됩니다. 올린 사진은 파일의 실제 크기를 읽어 검사 상세 창에 표시합니다. 촬영 품질 자동 검사 · Best Frame 선정은 후속 확장 항목입니다.</div></div>
       <div class="card"><div class="card-title">${ic('db', 'lg')}저장소</div>
         <div class="row between small"><span class="muted">검사 이미지 · 결과</span><b>${bytes.toFixed(1)} GB / 100 GB</b></div><div class="usage" style="margin:8px 0 12px"><i style="width:${bytes}%"></i></div>
         <div class="field"><label>이미지 보관 기간</label><select class="inp" ${adm ? '' : 'disabled'} onchange="setSetting('retention',this.value)">${opt(['30일', '90일', '180일', '1년', '무제한'], S.settings.retention)}</select>${S.settings.retention === '무제한' ? '<div class="note" style="margin-top:8px">무제한은 이미지를 자동 삭제하지 않습니다. 저장 용량(100 GB)이 가득 차면 새 이미지를 저장할 수 없으니 용량을 확인하세요.</div>' : ''}</div>
@@ -2464,7 +2478,11 @@ window.addEventListener('resize', () => { const w = trendW(); if (w !== lastTren
    마우스 위치(railPtr)를 직접 기억해 render()가 메뉴를 다시 그려도(:hover 판정이 늦거나 포커스가 사라져도) 펼침을 유지한다. */
 let railPtr = false;
 /** 1280px 이상은 공간이 있어 메뉴를 늘 펼쳐 라벨을 보인다(통계 · 데이터 · 모델 아이콘만으로는 구분이 어려움) [B5 W1] */
-function wideRail() { return innerWidth >= 1280; }
+function wideRail() { return innerWidth >= 1280 || railPin; }
+/** 메뉴 고정(항상 펼치기) 여부 — 이 브라우저에 기억한다. 저장소를 못 쓰는 환경에서는 이번 접속 동안만 유지. */
+let railPin = false; try { railPin = localStorage.getItem('ce-rail-pin') === '1'; } catch (e) {}
+/** 메뉴 고정을 켜고 끈다. */
+function toggleRailPin() { railPin = !railPin; try { localStorage.setItem('ce-rail-pin', railPin ? '1' : '0'); } catch (e) {} render(); const b = document.querySelector('.nav-pin'); if (b) b.focus(); }
 function syncRail() { const sd = document.querySelector('.side'); if (sd) sd.classList.toggle('open', railPtr || wideRail() || sd.matches(':has(:focus-visible)')); }
 window.addEventListener('resize', syncRail);
 document.addEventListener('mouseover', e => { railPtr = !!e.target.closest('.side'); syncRail(); });

@@ -295,7 +295,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .modal-card.fmc { max-width: 980px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: min(86vh, 700px); }
 .fm-head { padding: 16px 16px 8px; border-bottom: 1px solid var(--border); }
 .fm-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.fm-path { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, Consolas, var(--font), monospace; font-size: 14px; }
+.fm-path { flex: 1 1 260px; min-width: 0; font-family: inherit; font-size: 14px; }
 .fm-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 8px; font-size: 14px; }
 .fm-crumbs button { background: none; border: 0; padding: 4px 8px; border-radius: var(--r-ctl); color: var(--text-2); cursor: pointer; font: inherit; }
 .fm-crumbs button:hover { background: var(--bg-muted); color: var(--text); }
@@ -303,6 +303,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .fm-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 188px 1fr; }
 .fm-side { border-right: 1px solid var(--border); padding: 8px; overflow-y: auto; background: var(--bg-muted); display: flex; flex-direction: column; gap: 2px; }
 .fm-side button { display: flex; gap: 8px; align-items: center; text-align: left; background: none; border: 0; padding: 8px 8px; border-radius: var(--r-ctl); cursor: pointer; color: var(--text-2); font: inherit; font-size: 14px; }
+.fm-side .fm-local { justify-content: center; text-align: center; flex-wrap: wrap; }   /* 좁아서 한 줄에 안 들어가면 아이콘 아래로 내려 가운데에 둔다 */
 .fm-side button:hover, .fm-side button.on { background: var(--bg-card); color: var(--text); }
 .fm-side .lbl { font-size: 12px; color: var(--text-3); margin: 8px 8px 2px; letter-spacing: .02em; }
 .fm-body { overflow-y: auto; padding: 4px 8px; }
@@ -1360,7 +1361,8 @@ function createInitialState(keep = {}) {
       { name: '박현장', role: '검사원', company: '디엘정보기술', status: '활성' }
     ],
     api: keep.api || { online: true, ms: 142, checkedAt: Date.now() },   // 외부 PatchCore API 연결 상태 (시연용)
-    settings: { camera: '기본 카메라 (USB 현미경)', resolution: '1920 × 1080', retention: '90일', shortcuts: '사용', serverOs: 'Linux', storagePath: '/srv/circuiteye/storage', dbKind: 'PostgreSQL' },
+    statsSeenAt: Date.now() - 8 * 86400000,   // 통계 화면을 마지막으로 연 때 (시연용 처음 값: 8일 전 — 기본 주기 7일이면 알림이 뜬다)
+    settings: { statsRemind: '7일마다', camera: '기본 카메라 (USB 현미경)', resolution: '1920 × 1080', retention: '90일', shortcuts: '사용', serverOs: 'Linux', storagePath: '/srv/circuiteye/storage', dbKind: 'PostgreSQL' },
     result: null,       // 검사 화면의 최근 API 응답
     demoSeq: 0          // 시연용 점수 순환 인덱스
   };
@@ -1493,16 +1495,25 @@ function openModal(html) {
   m.onclick = e => { if (e.target === m) closeModal(); };
 }
 
+/** 통계 분석 알림 주기(일). 설정의 "통계 분석 알림"에서 관리자가 고른다. */
+const STATS_DAYS = { '매일': 1, '3일마다': 3, '7일마다': 7, '14일마다': 14, '30일마다': 30 };
+/**
+ * 통계 분석 알림 대상인지 본다: 정한 주기가 지나도록 통계 화면을 열지 않았으면 대상이다.
+ * @returns {?{days: number, every: string}} 대상이면 지난 날수와 주기, 아니면 null (알림을 껐을 때 포함)
+ */
+function statsDue() { const p = STATS_DAYS[S.settings.statsRemind]; if (!p) return null; const days = Math.floor((Date.now() - (S.statsSeenAt || 0)) / 86400000); return days >= p ? { days, every: S.settings.statsRemind } : null; }
+
 /** 상단바 알림 창(종 버튼 아래에 붙는 작은 창 — 화면을 막지 않는다): 검토 대기 건(최근 5건)과 AI 서버 상태를 보여 준다. 건을 누르면 그 건의 검토 화면으로 간다. */
 function openNotif() {
   if (document.getElementById('notif')) return closeNotif(true);   // 열려 있을 때 종을 다시 누르면 닫는다
   const pend = S.inspections.filter(x => x.final === null).sort((a, b) => b.n - a.n), top = pend.slice(0, 5);
-  const off = !S.api.online;
+  const off = !S.api.online, due = statsDue();
   const html = `<div class="row between"><b style="font-size: 17px">알림</b><button class="icon-btn" onclick="closeNotif(true)" aria-label="닫기">${ic('x')}</button></div>
     ${off ? `<div class="nf-alert" role="alert"><b>AI 서버 오프라인</b><span>검사를 새로 시작할 수 없습니다. 이미 저장된 건의 검토는 계속할 수 있습니다.</span></div>` : ''}
     <h3 class="nf-t">검토 대기 <b>${pend.length}</b>건</h3>
     ${top.length ? `<ul class="nf-list">${top.map(r => `<li><button onclick="closeNotif();openReview(${r.n})"><span class="nf-id">${r.id}</span><span class="nf-m">${r.pcb} · AI ${r.score.toFixed(2)} · ${mdhm(r.at)}</span></button></li>`).join('')}</ul>${pend.length > top.length ? `<p class="small muted">외 ${pend.length - top.length}건</p>` : ''}`
       : '<p class="muted nf-empty">검토할 건이 없습니다.</p>'}
+    ${due ? `<h3 class="nf-t">통계 분석</h3><ul class="nf-list"><li><button onclick="closeNotif();go('stats')"><span class="nf-id">통계 분석을 확인할 때입니다</span><span class="nf-m">${S.statsSeenAt ? `마지막 확인 ${due.days}일 전` : '확인 기록 없음'} · 알림 주기 ${due.every}</span></button></li></ul>` : ''}
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn primary" onclick="closeNotif();go('review')">검토 화면으로</button></div>`;
   const bell = document.querySelector(NOTIF_BTN), p = document.createElement('div');
   p.id = 'notif'; p.className = 'notif-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '알림'); p.innerHTML = html;
@@ -1651,7 +1662,7 @@ function shell(content) {
       <div class="brand"><img src="./docs/assets/circuiteye_icon_256.png" alt=""><span class="brand-t">CircuitEye</span><small>PCB Inspection</small></div>
       ${apiPill()}
       <div class="top-sp"></div>
-      <button class="top-btn" onclick="openNotif()" aria-haspopup="dialog" aria-expanded="false" aria-label="알림, 검토 대기 ${st.pending}건" title="알림">${ic('bell')}${st.pending ? `<i class="bcnt">${st.pending}</i>` : ''}</button>
+      <button class="top-btn" onclick="openNotif()" aria-haspopup="dialog" aria-expanded="false" aria-label="알림, 검토 대기 ${st.pending}건${statsDue() ? ', 통계 분석 알림 1건' : ''}" title="알림">${ic('bell')}${st.pending + (statsDue() ? 1 : 0) ? `<i class="bcnt">${st.pending + (statsDue() ? 1 : 0)}</i>` : ''}</button>
       <button class="top-btn" onclick="toggleTheme()" aria-label="테마 전환" title="테마 전환">${ic(S.theme === 'dark' ? 'sun' : 'moon')}</button>
       <button class="top-btn" onclick="logout()" aria-label="로그아웃" title="로그아웃">${ic('out')}</button>
       <div class="top-prof" title="${esc(S.user.company)}"><span class="avatar">${esc(S.user.name.slice(0, 1))}</span><span class="tp-n"><b>${esc(S.user.name)}</b><small>${adm ? '관리자' : '검사원'}</small></span></div>
@@ -2063,16 +2074,14 @@ function fmtBytes(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toF
  * @param {{name: string, src: string, size?: number, seed?: number, sample?: boolean}} o 이미지 정보
  * @returns {object} 대기열 항목 (st: wait | run | done)
  */
-function newQueueItem(o) { return { uid: ++U.qSeq, name: o.name, src: o.src, key: o.key || '', size: o.size || 0, seed: o.seed || 7, sample: !!o.sample, path: o.path || '', dim: '', st: 'wait', rec: null }; }
+function newQueueItem(o) {
+  const q = { uid: ++U.qSeq, name: o.name, src: o.src, key: o.key || '', size: o.size || 0, seed: o.seed || 7, sample: !!o.sample, path: o.path || '', dim: '', st: 'wait', rec: null };
+  const im = new Image(); im.onload = () => { q.dim = im.naturalWidth + ' × ' + im.naturalHeight; if (q.rec) q.rec.dim = q.dim; }; im.src = q.src;   // 사진의 실제 크기(가로 × 세로)를 읽어 둔다
+  return q;
+}
 
 /** 대기열에 이미지를 추가하고 화면을 갱신한다. @param {object[]} list newQueueItem 입력 배열 */
-function queueAdd(list) {
-  list.forEach(o => {
-    const q = newQueueItem(o); U.queue.push(q);
-    const im = new Image(); im.onload = () => { q.dim = im.naturalWidth + ' × ' + im.naturalHeight; if (q.rec) q.rec.dim = q.dim; }; im.src = q.src;   // 사진의 실제 크기(가로 × 세로)를 읽어 둔다
-  });
-  render();
-}
+function queueAdd(list) { list.forEach(o => U.queue.push(newQueueItem(o))); render(); }
 
 /** 촬영 버튼: 샘플 촬영 이미지를 대기열에 추가한다 (시안 — 실제 카메라 연동은 설정 화면의 카메라 항목에서 제공 예정). */
 function capture() {
@@ -2399,7 +2408,7 @@ function fmInner() {
       <div class="fm-crumbs">${crumbs}</div><div class="fm-err" id="fmErr" role="alert">${esc(m.err)}</div>
       <div class="row mt6"><input class="inp" style="max-width:260px" id="fmQ" placeholder="이 폴더에서 파일 이름 검색" value="${esc(m.q)}" oninput="fmSearch(this.value)" aria-label="이 폴더에서 파일 이름 검색"><span class="small muted">서버 OS: <b>${esc(os)}</b> · ${os === 'Windows' ? '경로는 대소문자를 구분하지 않음' : '경로는 대소문자를 구분'}</span></div></div>
     <div class="fm-main"><div class="fm-side"><div class="lbl">빠른 이동</div>${sc('/', '저장소 전체')}${sc('/입고', '입고 (촬영 사진)')}${sc('/보관', '보관 (검사 완료)')}
-        <div class="lbl">내 컴퓨터</div><button onclick="fmLocal()">${ic('upload')}내 컴퓨터에서 파일 선택</button></div>
+        <div class="lbl">내 컴퓨터</div><button class="fm-local" onclick="fmLocal()">${ic('upload')}내 컴퓨터에서 파일 선택</button></div>
       <div class="fm-body" id="fmBody">${fmBodyHtml()}</div></div>
     <div class="fm-foot" id="fmFoot">${fmFootHtml()}</div>`;
 }
@@ -3306,7 +3315,7 @@ function viewModels() {
  * @param {string} key S.settings의 키
  * @param {string} v 선택값
  */
-function setSetting(key, v) { S.settings[key] = v; toast('설정을 저장했습니다'); if (key === 'retention') render(); }   // 보관 기간은 안내 문구(무제한 경고)가 바뀌므로 다시 그린다
+function setSetting(key, v) { S.settings[key] = v; toast('설정을 저장했습니다'); if (key === 'retention' || key === 'statsRemind') render(); }   // 보관 기간은 안내 문구(무제한 경고)가 바뀌므로 다시 그린다
 
 /** 사용자 추가 모달을 연다 (관리자). */
 function openUserForm() {
@@ -3349,6 +3358,9 @@ function viewSettings() {
         <div class="field"><label for="setKeys">검토 화면 단축키</label><select class="inp" id="setKeys" onchange="setSetting('shortcuts',this.value)">${opt(['사용', '사용 안 함'], S.settings.shortcuts || '사용')}</select></div>
         <dl class="keys-list">${[['N', '정상 확정'], ['D', '불량 확정'], ['← →', '이전 · 다음 건'], ['Ctrl+Z', '직전 판정 되돌리기'], ['Ctrl+Y', '되돌린 판정 다시 적용']].map(k => `<div><dt><kbd>${k[0]}</kbd></dt><dd>${k[1]}</dd></div>`).join('')}</dl>
         <div class="note">입력 칸에 글을 쓰는 중이거나 창이 열려 있으면 동작하지 않습니다.</div></div>
+      <div class="card"><div class="card-title">통계 분석 알림</div>
+        <div class="field"><label for="setStats">알림 주기</label><select class="inp" id="setStats" ${adm ? '' : 'disabled'} onchange="setSetting('statsRemind',this.value)">${opt(['사용 안 함', ...Object.keys(STATS_DAYS)], S.settings.statsRemind || '사용 안 함')}</select></div>
+        <div class="note">정한 주기 동안 통계 화면을 열지 않으면 상단 알림(종)에 "통계 분석을 확인할 때입니다"가 뜹니다. 통계 화면을 열면 그날부터 다시 셉니다. 주기는 관리자만 바꿀 수 있습니다.</div></div>
       <div class="card"><div class="card-title">참고</div><div class="muted small">담당자 피드백에 따라 <b>추론 서버 설정</b>은 MVP 범위에서 제외했습니다. PatchCore API 엔드포인트와 인증키는 서버 환경변수로 고정 관리합니다.</div></div></div>
       <div class="card"><div class="card-title">저장소</div>
         <div class="row between small"><span class="muted">검사 이미지 · 결과</span><b>${bytes.toFixed(1)} GB / 100 GB (${Math.min(100, bytes).toFixed(1)}%)</b></div><div class="usage" style="margin:8px 0 12px"><i style="width:${Math.min(100, bytes)}%"></i></div>
@@ -3370,6 +3382,7 @@ function render() {
   const app = document.getElementById('app'), prev = document.querySelector('.main'), top = prev ? prev.scrollTop : 0;
   if (!S.user) { app.innerHTML = viewLogin(); playEnter(app); return; }
   const views = { dashboard: viewDashboard, inspect: viewInspect, review: viewReview, history: viewHistory, stats: viewStats, data: viewData, models: viewModels, settings: viewSettings };
+  if (U.route === 'stats') S.statsSeenAt = Date.now();   // 통계 화면을 열면 통계 분석 알림 주기를 다시 센다
   app.innerHTML = shell((views[U.route] || viewDashboard)());
   const m = document.querySelector('.main'); if (m) m.scrollTop = top;
   fitChartText();
