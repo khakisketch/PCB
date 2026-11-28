@@ -76,7 +76,7 @@
 | `guide_print.html` | 완전정복 가이드 |
 | `design_review_print.html` | UI 디자인 개선 제안서 (8p) — 근거 캡처는 `design_review/` |
 
-PDF 재생성: Edge 헤드리스 `--print-to-pdf --no-pdf-header-footer` (머리글 · 바닥글의 날짜와 파일 경로 제거).
+PDF 재생성: Edge 헤드리스 `--print-to-pdf --no-pdf-header-footer` (머리글 · 바닥글의 날짜와 파일 경로 제거). 헤드리스 Edge가 끝나지 않으면 Playwright(Edge)로 같은 Chromium 인쇄를 쓴다: `page.pdf({ preferCSSPageSize: true, printBackground: true, displayHeaderFooter: false })` — 2026-11-28 화면·기능 설계서는 이 방법으로 만들었다.
 
 ### 설계서 생성 (`docs/03_설계서/backend/` → `docs/03_설계서/`)
 
