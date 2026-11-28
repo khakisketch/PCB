@@ -76,7 +76,10 @@
 | `guide_print.html` | 완전정복 가이드 |
 | `design_review_print.html` | UI 디자인 개선 제안서 (8p) — 근거 캡처는 `design_review/` |
 
-PDF 재생성: Edge 헤드리스 `--print-to-pdf --no-pdf-header-footer` (머리글 · 바닥글의 날짜와 파일 경로 제거). 헤드리스 Edge가 끝나지 않으면 Playwright(Edge)로 같은 Chromium 인쇄를 쓴다: `page.pdf({ preferCSSPageSize: true, printBackground: true, displayHeaderFooter: false })` — 2026-11-28 화면·기능 설계서는 이 방법으로 만들었다.
+PDF 재생성: Edge `--headless --print-to-pdf --no-pdf-header-footer --virtual-time-budget=8000`. `--no-pdf-header-footer`는 머리글 · 바닥글의 날짜와 파일 경로를 없앤다. `--virtual-time-budget`은 웹 글꼴(Pretendard)을 받을 때까지 기다린다. 빼면 맑은 고딕으로 찍히고, 화면·기능 설계서는 22쪽 → 23쪽이 된다.
+- `--headless=new`는 쓰지 않는다. 이 PC의 Edge 120에서는 아주 작은 페이지도 PDF · 스크린샷이 끝나지 않는다. Edge를 업데이트한 뒤에는 다시 확인한다.
+- Playwright `page.pdf`는 기본 설정이면 태그 없는 PDF를 만든다.
+- 자세한 내용: CASE-004 29절.
 
 ### 설계서 생성 (`docs/03_설계서/backend/` → `docs/03_설계서/`)
 
