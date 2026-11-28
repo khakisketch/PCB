@@ -2,7 +2,9 @@
  * 상세 설계서(.md) → 인쇄용 HTML(dev_spec_print.html) 변환기.
  * 사용: node docs/assets/print/build_spec_print.mjs
  * 이후 Edge 헤드리스로 PDF 출력 (결과 PDF는 docs/03_설계서/ 에 배치):
- *   msedge --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=<out.pdf> <dev_spec_print.html>
+ *   msedge --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=<out.pdf> <dev_spec_print.html>
+ *   --virtual-time-budget: 웹 글꼴(Pretendard)을 받을 때까지 기다린다(빼면 맑은 고딕으로 찍혀 쪽 수가 바뀜).
+ *   --headless=new는 쓰지 않는다(작업 PC의 Edge 120에서 출력이 끝나지 않음, docs/README.md 참고).
  * 지원 문법: # 제목, 표, 코드 펜스, 목록(*, 1.), 인용(>), --- 구분선, 원시 <img> 줄, **굵게**, `코드`, [링크](url)
  */
 import { readFileSync, writeFileSync } from 'node:fs';
