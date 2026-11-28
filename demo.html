@@ -75,11 +75,12 @@ button { cursor: pointer; border: 0; background: none; }
 .card-title .sp { flex: 1; }
 .page-title { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 4px; }
 .page-sub { color: var(--text-3); margin-bottom: 16px; }
-.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 11px; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--b-gray-bg); color: var(--b-gray-fg); }
+/* 이름은 pill이지만 상태는 4px 사각 태그. 필터는 밑줄 탭(.rv-chips), 보기 전환은 묶음 버튼(.vw-seg)으로 모양을 나눈다 [B1 Y2] */
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-sm); font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--b-gray-bg); color: var(--b-gray-fg); }
 .pill.green { background: var(--b-green-bg); color: var(--b-green-fg); }
 .pill.orange { background: var(--b-orange-bg); color: var(--b-orange-fg); }
 .pill.red { background: var(--b-red-bg); color: var(--b-red-fg); }
-.pill.lg { font-size: 14px; padding: 4px 14px; }
+.pill.lg { font-size: 14px; padding: 4px 10px; }
 button.pill { cursor: pointer; border: 1px solid transparent; }
 button.pill.active { background: var(--text-1); color: var(--bg-card); }
 button.pill:hover:not(.active) { border-color: var(--border-strong); }
@@ -241,9 +242,15 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .rv-search .inp { width: 100%; padding-right: 34px; }
 .rv-search .x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
 .rv-search .inp:placeholder-shown + .x { display: none; }
-.rv-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.rv-chips b { margin-left: 2px; font-variant-numeric: tabular-nums; }
-.rv-sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 2px; }
+/* 상태 필터: 알약 칩 대신 밑줄 탭(demo2 방식). 좁으면 줄바꿈 없이 가로로 민다 [B1 Y2] */
+.rv-chips { flex: 1 1 100%; display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.rv-chips::-webkit-scrollbar { display: none; }
+.rv-chips button { flex: none; padding: 8px 10px; font-size: 14px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .15s, border-color .15s; }
+.rv-chips button:hover { color: var(--text-1); }
+.rv-chips button.on { color: var(--text-1); font-weight: 600; border-bottom-color: var(--text-1); }
+.rv-chips b { margin-left: 4px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.rv-chips .on b { color: var(--text-1); }
+.rv-sep { flex: none; width: 1px; height: 18px; background: var(--border-strong); margin: 0 6px; }
 .rv-count { margin: 0 0 8px; }
 .srctag { display: inline-block; padding: 0 7px; border-radius: var(--r-md); font-size: 12px; font-weight: 600; line-height: 1.7; background: var(--bg-muted); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
 .rv-item { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: var(--r-lg); text-align: left; width: 100%; background: var(--bg-card); }
@@ -639,7 +646,7 @@ tr.click:focus-visible > td:last-child { box-shadow: inset -2px 0 var(--primary)
 .db-dot::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
 /* 터치 화면(태블릿·모바일·터치 기기): 누르는 요소는 44px 이상 [B3] */
 @media (max-width: 1199px), (pointer: coarse) {
-  .btn, .btn.sm, button.pill, .inp, select.inp, .pager .btn, .db-list button, .sum-legend button { min-height: 44px; }
+  .btn, .btn.sm, button.pill, .inp, select.inp, .pager .btn, .db-list button, .sum-legend button, .rv-chips button, .vw-seg button { min-height: 44px; }
   .icon-btn, .db-zoom button { width: 44px; height: 44px; }
   .tbl-toggle summary, details > summary { min-height: 44px; padding-block: 11px; }
   input[type=range] { height: 44px; }
@@ -1831,8 +1838,8 @@ function rvMatch(r, q) {
 /** 상태 필터 칩 HTML. 칩의 건수는 현재 검색어를 적용한 결과 기준이다. */
 function rvChipsHtml() {
   const base = S.inspections.filter(r => rvMatch(r, U.rvQ)), cnt = id => base.filter(RV_FILTERS[id]).length;
-  const chip = (id, label, cls) => `<button class="pill ${U.rvFilter === id ? 'active' : cls}" aria-pressed="${U.rvFilter === id}" onclick="U.rvFilter='${id}';render()">${label} <b>${cnt(id)}</b></button>`;
-  return chip('all', '전체', '') + chip('pending', '검토 대기', 'orange') + chip('done', '검토 완료', 'green') + '<span class="rv-sep"></span>' + chip('normal', '정상', 'green') + chip('defect', '불량', 'red');
+  const tab = (id, label) => `<button class="${U.rvFilter === id ? 'on' : ''}" aria-pressed="${U.rvFilter === id}" onclick="U.rvFilter='${id}';render()">${label}<b>${cnt(id)}</b></button>`;
+  return tab('all', '전체') + tab('pending', '검토 대기') + tab('done', '검토 완료') + '<span class="rv-sep" aria-hidden="true"></span>' + tab('normal', '정상') + tab('defect', '불량');
 }
 
 /** 목록 위의 결과 건수 문구. @param {number} total 조건에 맞는 전체 건수 @param {number} shown 화면에 보이는 건수(최대 60) */
@@ -1876,7 +1883,7 @@ function viewReview() {
     const modes = [['orig', '원본'], ['heat', 'Heatmap'], ['mask', 'Mask'], ['overlay', 'Overlay']];
     const evidence = isAdmin() ? `
       <div class="card-title mt16">AI 판단 근거 <span class="pill">관리자 전용</span></div>
-      <div class="row mb8">${modes.map(([k, l]) => `<button class="pill ${U.evMode === k ? 'active' : ''}" onclick="U.evMode='${k}';render()">${l}</button>`).join('')}
+      <div class="row mb8"><div class="vw-seg" role="group" aria-label="근거 보기 방식">${modes.map(([k, l]) => `<button class="${U.evMode === k ? 'on' : ''}" aria-pressed="${U.evMode === k}" onclick="U.evMode='${k}';render()">${l}</button>`).join('')}</div>
         <label class="small muted" style="margin-left:auto">투명도 <input type="range" min="20" max="100" value="${U.evOpacity}" oninput="U.evOpacity=+this.value;document.getElementById('evLayer').innerHTML=evidenceLayer(S.inspections.find(r=>r.n===U.rvSel),U.evMode,U.evOpacity)"></label></div>
       <div class="photo zoomable" role="button" tabindex="0" title="클릭하면 크게 볼 수 있습니다(선택한 판단 근거 포함)" onclick="openViewer(${cur.n})"><img src="${cur.img}" alt="AI 판단 근거 원본" style="${U.evMode === 'mask' && cur.ai === 'ANOMALY' ? 'visibility:hidden' : ''}"><div id="evLayer">${evidenceLayer(cur, U.evMode, U.evOpacity)}</div>${U.evMode === 'orig' ? markerHtml(cur) : ''}<span class="zoom-hint">${ic('zoom')}확대</span></div>
       <div class="note">${cur.ai === 'ANOMALY' ? 'AI가 어떤 영역을 근거로 이상으로 판단했는지 보여주는 자료입니다 (시안: 샘플 이미지는 데이터셋 정답 위치, 그 외는 시뮬레이션).' : 'AI 정상 판정 — 표시할 이상 영역이 없습니다.'} 실제 Heatmap · Mask · Overlay는 API 확장 이후 연동됩니다.</div>`
@@ -1954,7 +1961,7 @@ function viewReview() {
       ${evidence}`;
   }
   return `${pageHead('검사 관리', '이상 의심 건 확인 · 최종 판정 · 사유 기록', `<span class="pill orange lg">${st.pending}건 대기</span>`)}
-    <div class="rv-tools"><div class="rv-search"><input class="inp" id="rvSearch" type="text" autocomplete="off" placeholder="ID · 번호 · 메모 · 출처 검색 (예: INS-000120)" aria-label="검사 검색" value="${esc(U.rvQ)}" oninput="rvSearch(this.value)" onkeydown="if(event.key==='Enter')rvFirst()"><button class="icon-btn x" onclick="rvSearch('', true)" aria-label="검색어 지우기" title="검색어 지우기">${ic('x')}</button></div><div class="rv-chips" id="rvChips">${rvChipsHtml()}</div></div>
+    <div class="rv-tools"><div class="rv-search"><input class="inp" id="rvSearch" type="text" autocomplete="off" placeholder="ID · 번호 · 메모 · 출처 검색 (예: INS-000120)" aria-label="검사 검색" value="${esc(U.rvQ)}" oninput="rvSearch(this.value)" onkeydown="if(event.key==='Enter')rvFirst()"><button class="icon-btn x" onclick="rvSearch('', true)" aria-label="검색어 지우기" title="검색어 지우기">${ic('x')}</button></div><div class="rv-chips" id="rvChips" role="group" aria-label="상태 필터">${rvChipsHtml()}</div></div>
     <div class="split rv">
       <div><div class="small muted rv-count" id="rvCount">${rvCountHtml(hits.length, list.length)}</div><div class="rv-list" id="rvList">${list.map(r => `<button class="rv-item ${r.n === U.rvSel ? 'sel' : ''}" onclick="U.rvSel=${r.n};U.rvMemo='';U.evMode='orig';U.dbDef=0;U.dbZ=1;render()"><div class="thumb" style="${thumbStyle(r)}"></div><div style="flex:1;min-width:0"><div class="rv-h"><span class="t">${r.id}</span>${finalBadge(r)}</div><div class="small muted">${pcbTag(r.pcb)} · 점수 <b>${r.score.toFixed(2)}</b> · ${hhmm(r.at)}</div></div></button>`).join('') || '<div class="empty">조건에 맞는 검사가 없습니다.<br><button class="btn sm outline mt10" onclick="rvReset()">검색·필터 초기화</button></div>'}</div></div>
       <div class="card" id="rvCard">${detail}</div></div>`;
