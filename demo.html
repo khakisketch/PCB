@@ -1206,7 +1206,7 @@ function shell(content) {
       <button class="icon-btn" onclick="logout()" aria-label="로그아웃" title="로그아웃">${ic('out')}</button>
     </header>
     <div class="body-wrap">
-      <nav class="side" aria-label="주 메뉴">
+      <nav class="side${wideRail() ? ' open' : ''}" aria-label="주 메뉴">
         ${MENUS.map(m => `<button class="nav-item ${U.route === m.id ? 'active' : ''} ${m.sec ? 'sec' : ''}" ${U.route === m.id ? 'aria-current="page"' : ''} onclick="go('${m.id}')">${ic(m.icon, 'lg')}<span><span class="lbl-f">${m.label}</span><span class="lbl-s">${m.short}</span></span>${m.id === 'review' && st.pending ? `<span class="cnt">${st.pending}</span>` : ''}${m.adminEdit && !adm ? `<span class="lk" title="조회 전용">${ic('lock')}</span>` : ''}</button>`).join('')}
         <button class="nav-item nav-more ${MENUS.some(m => m.sec && m.id === U.route) ? 'active' : ''}" onclick="openMore()" aria-label="더보기">${ic('dots', 'lg')}<span><span class="lbl-f">더보기</span><span class="lbl-s">더보기</span></span></button>
         <div class="side-foot">${perm}
@@ -2542,7 +2542,10 @@ window.addEventListener('resize', () => { const w = trendW(); if (w !== lastTren
 /* 왼쪽 메뉴 펼침 상태(.open): 마우스가 메뉴 위에 있거나 키보드 포커스가 메뉴에 있을 때.
    마우스 위치(railPtr)를 직접 기억해 render()가 메뉴를 다시 그려도(:hover 판정이 늦거나 포커스가 사라져도) 펼침을 유지한다. */
 let railPtr = false;
-function syncRail() { const sd = document.querySelector('.side'); if (sd) sd.classList.toggle('open', railPtr || sd.matches(':has(:focus-visible)')); }
+/** 1280px 이상은 공간이 있어 메뉴를 늘 펼쳐 라벨을 보인다(통계 · 데이터 · 모델 아이콘만으로는 구분이 어려움) [B5 W1] */
+function wideRail() { return innerWidth >= 1280; }
+function syncRail() { const sd = document.querySelector('.side'); if (sd) sd.classList.toggle('open', railPtr || wideRail() || sd.matches(':has(:focus-visible)')); }
+window.addEventListener('resize', syncRail);
 document.addEventListener('mouseover', e => { railPtr = !!e.target.closest('.side'); syncRail(); });
 document.documentElement.addEventListener('mouseleave', () => { railPtr = false; syncRail(); });
 document.addEventListener('focusin', () => syncRail());
