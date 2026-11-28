@@ -218,7 +218,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .main-inner { max-width: 1040px; margin: 0 auto; }
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
 .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 18px; text-align: left; box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
-.kpi:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.kpi:hover { border-color: var(--border-strong); }
 .kpi .l { color: var(--text-3); font-size: 14px; }
 .kpi .v { font-size: 32px; font-weight: 700; letter-spacing: -.02em; margin-top: 4px; }
 .kpi .v.good { color: var(--good); } .kpi .v.bad { color: var(--bad); } .kpi .v.warn { color: var(--warn); }
@@ -293,7 +293,6 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .side.anim .nav-item.active { animation: navIn .5s var(--ease); }
 /* 호버 · 눌림 */
 .btn { transition: background .15s, transform .12s var(--ease), box-shadow .2s, border-color .15s; }
-.btn:hover:not(:disabled) { transform: translateY(-1px); }
 .btn:active:not(:disabled), .pill:active, .icon-btn:active, .nav-item:active, .rv-item:active { transform: scale(.97); }
 .card { transition: box-shadow .25s, border-color .25s; }
 .card:hover { border-color: var(--border-strong); }
@@ -301,11 +300,10 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .kpi:hover { box-shadow: var(--shadow-float); }
 .nav-item { transition: background .2s, color .2s, transform .2s var(--ease); }
 .icon-btn, .pill { transition: background .2s, transform .12s var(--ease), color .2s; }
-.icon-btn:hover { transform: rotate(-8deg) scale(1.06); }
 .rv-item { transition: background .2s, border-color .2s, transform .12s var(--ease), box-shadow .25s; }
 .tbl td { transition: background .15s; }
 .inp { transition: border-color .15s, box-shadow .2s; }
-.brand img { transition: transform .45s var(--ease); } .brand:hover img { transform: rotate(-10deg) scale(1.08); }
+/* 버튼 떠오름 · 아이콘과 로고 회전 같은 장식 hover 모션은 두지 않는다(눌림 축소 · 확대 가능한 사진의 확대만 유지) [M1] */
 .photo img { transition: transform .8s var(--ease); } .photo:hover img { transform: scale(1.04); }
 details[open] > *:not(summary) { animation: fadein .35s ease; }
 @media (hover: hover) and (min-width: 901px) { .nav-item:hover { transform: translateX(3px); } }
@@ -428,7 +426,7 @@ circle.arc { transition: opacity .15s, stroke-width .15s; } circle.arc:hover { s
 .sum-lead { text-align: left; padding: 18px 22px; background: var(--bg-muted); border: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; transition: background .15s; }
 .sum-lead:hover { background: var(--bg-hover); }
 .sum-lead .l { font-size: 14px; color: var(--text-2); font-weight: 600; }
-.sum-lead .v { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--warn); font-variant-numeric: tabular-nums; }
+.sum-lead .v { font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--warn); font-variant-numeric: tabular-nums; }
 .sum-lead .s { font-size: 13px; color: var(--text-2); }
 .sum-rest { padding: 18px 22px; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
 .sum-head { font-size: 14px; color: var(--text-2); } .sum-head b { font-size: 20px; color: var(--text-1); font-variant-numeric: tabular-nums; }
@@ -437,7 +435,7 @@ circle.arc { transition: opacity .15s, stroke-width .15s; } circle.arc:hover { s
 .sum-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--text-2); }
 .sum-legend button { background: none; border: 0; padding: 0; color: inherit; display: inline-flex; align-items: center; gap: 7px; } .sum-legend button:hover b { text-decoration: underline; }
 .sum-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; } .sum-legend b { color: var(--text-1); font-variant-numeric: tabular-nums; }
-@media (max-width: 700px) { .sum { grid-template-columns: 1fr; } .sum-lead { border-right: 0; border-bottom: 1px solid var(--border); } .sum-lead .v { font-size: 40px; } }
+@media (max-width: 700px) { .sum { grid-template-columns: 1fr; } .sum-lead { border-right: 0; border-bottom: 1px solid var(--border); } }
 /* 통계 한 줄 요약 */
 .statline { display: flex; flex-wrap: wrap; gap: 8px 36px; padding: 4px 2px 16px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .statline > div { display: flex; flex-direction: column; } .statline small { color: var(--text-2); font-size: 13px; }
