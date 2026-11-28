@@ -214,6 +214,9 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .modal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: var(--shadow-float); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 24px 24px; }
 #toasts { position: fixed; right: 16px; top: 76px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }   /* 아래쪽 고정 판정 바를 가리지 않게 위쪽에 띄운다 */
 .toast { background: var(--text-1); color: var(--bg-card); padding: 12px 16px; border-radius: var(--r-card); font-size: 14px; box-shadow: var(--shadow-float); animation: tin .25s ease; max-width: 340px; }
+.toast:has(button) { display: flex; align-items: center; gap: 12px; max-width: 400px; }
+.toast button { flex: none; min-height: 32px; padding: 4px 8px; background: none; border: 1px solid currentColor; border-radius: var(--r-ctl); color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+@media (max-width: 1199px), (pointer: coarse) { .toast button { min-height: 44px; min-width: 44px; } }
 @keyframes tin { from { transform: translateY(8px); opacity: 0; } }
 
 /* ── 모션 시스템 ─────────────────────────────────────────────
@@ -292,7 +295,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .modal-card.fmc { max-width: 980px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: min(86vh, 700px); }
 .fm-head { padding: 16px 16px 8px; border-bottom: 1px solid var(--border); }
 .fm-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.fm-path { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.fm-path { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, Consolas, var(--font), monospace; font-size: 14px; }
 .fm-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 8px; font-size: 14px; }
 .fm-crumbs button { background: none; border: 0; padding: 4px 8px; border-radius: var(--r-ctl); color: var(--text-2); cursor: pointer; font: inherit; }
 .fm-crumbs button:hover { background: var(--bg-muted); color: var(--text); }
@@ -308,6 +311,9 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .fm-row.dim { opacity: .5; cursor: default; }
 .fm-row.hd { cursor: default; font-size: 12px; color: var(--text-3); position: sticky; top: 0; background: var(--bg-card); z-index: 1; } .fm-row.hd:hover { background: var(--bg-card); }
 .fm-row input { accent-color: var(--primary); width: 16px; height: 16px; }
+.fm-all { grid-column: span 2; display: flex; align-items: center; gap: 8px; cursor: pointer; } .fm-all-g { padding: 8px 16px 0; font-size: 12px; color: var(--text-3); } .fm-all input { accent-color: var(--primary); width: 16px; height: 16px; }
+.fm-vw { padding-left: 8px; padding-right: 8px; } .fm-vw .ic { width: 16px; height: 16px; }
+@media (max-width: 1199px), (pointer: coarse) { .fm-all { min-height: 44px; min-width: 44px; } }
 .fm-nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .fm-row .bk-ico { width: 46px; height: 34px; }
 .fm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; padding: 8px; }
@@ -490,7 +496,7 @@ body { background: var(--bg-app); word-break: keep-all; overflow-wrap: break-wor
 }
 .main-inner > .page-head > div:first-child { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-width: 0; }
 .main-inner > .page-head .page-title { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 0; }
-.main-inner > .page-head .page-sub { font-size: 12px; margin: 0; color: var(--text-3); }
+.main-inner > .page-head .page-sub { font-size: 14px; margin: 0; color: var(--text-3); }
 .main-inner > .page-head .page-act { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 /* ── 상단바: 로고 · API 상태 · 알림 · 테마 · 프로필 ──────────────────────── */
@@ -503,7 +509,8 @@ body { background: var(--bg-app); word-break: keep-all; overflow-wrap: break-wor
 }
 .top-btn:hover { background: var(--bg-muted); border-color: var(--border-strong); color: var(--text-1); }
 .top-btn .ic { width: 18px; height: 18px; }
-.modal-card.notif { max-width: 420px; }
+.notif-pop { position: fixed; z-index: 70; width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 100px); overflow-y: auto; padding: 16px; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--r-card); box-shadow: var(--shadow-float); }
+body:has(.notif-pop) #toasts { top: auto; bottom: 96px; }   /* 알림 창과 같은 자리에 겹치지 않게, 창이 열린 동안만 아래로 */
 .nf-t { font-size: 14px; font-weight: 600; margin: 16px 0 8px; } .nf-t b { color: var(--b-orange-fg); }
 .nf-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .nf-list li { border-bottom: 1px solid var(--border); }
@@ -864,6 +871,7 @@ button.sys-tile:hover { background: var(--bg-subtle); }
 .tabs button b { margin-left: 4px; font-weight: 600; color: var(--text-3); }
 .tabs button.on b { color: var(--text-1); }
 kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: var(--r-tag); background: var(--bg-card); color: var(--text-2); }
+.keys-list { display: grid; gap: 8px; margin: 12px 0; font-size: 14px; } .keys-list div { display: flex; align-items: center; gap: 12px; } .keys-list dt { flex: none; min-width: 72px; } .keys-list dd { margin: 0; color: var(--text-2); }
 
 /* ── 검토 화면: 3단 고정(목록 | 기판 이미지 | 판정 정보) + 하단 고정 판정 바 ─────────────────
    페이지 스크롤이 없고, 판정 버튼은 항상 화면 아래에 있다. 스크롤은 목록과 정보 칸 안에서만 생긴다. */
@@ -1235,6 +1243,7 @@ const PRESETS = {
 const ICONS = {
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/>',
   check: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
@@ -1351,7 +1360,7 @@ function createInitialState(keep = {}) {
       { name: '박현장', role: '검사원', company: '디엘정보기술', status: '활성' }
     ],
     api: keep.api || { online: true, ms: 142, checkedAt: Date.now() },   // 외부 PatchCore API 연결 상태 (시연용)
-    settings: { camera: '기본 카메라 (USB 현미경)', resolution: '1920 × 1080', retention: '90일', serverOs: 'Linux', storagePath: '/srv/circuiteye/storage', dbKind: 'PostgreSQL' },
+    settings: { camera: '기본 카메라 (USB 현미경)', resolution: '1920 × 1080', retention: '90일', shortcuts: '사용', serverOs: 'Linux', storagePath: '/srv/circuiteye/storage', dbKind: 'PostgreSQL' },
     result: null,       // 검사 화면의 최근 API 응답
     demoSeq: 0          // 시연용 점수 순환 인덱스
   };
@@ -1438,15 +1447,17 @@ function thumbStyle(r) {
    3. 공통 UI — 토스트 · 모달 · 테마 · 라우팅
    ═══════════════════════════════════════════════════════════════════════════ */
 /**
- * 토스트 알림을 3초간 표시하고, 같은 글을 숨은 알림 영역(#srLive)에 넣어 화면 낭독기가 읽게 한다.
+ * 토스트 알림을 3초간(동작 버튼이 있으면 6초간) 표시하고, 같은 글을 숨은 알림 영역(#srLive)에 넣어 화면 낭독기가 읽게 한다. 최근 3개만 남긴다.
  * @param {string} msg 표시할 메시지
+ * @param {{label: string, fn: Function}} [act] 알림 안에 넣을 동작 버튼(예: 되돌리기)
  */
-function toast(msg) {
-  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
-  document.getElementById('toasts').appendChild(el);
+function toast(msg, act) {
+  const box = document.getElementById('toasts'), el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act.label; b.onclick = () => { el.remove(); act.fn(); }; el.appendChild(b); }
+  box.appendChild(el); while (box.children.length > 3) box.firstElementChild.remove();   // 연달아 뜨면 화면을 덮으므로 최근 3개만 둔다
   // 화면 낭독기용: 처음부터 있는 숨은 알림 영역(aria-live)에 같은 글을 넣어 읽힌다(새로 붙인 요소만으로는 읽히지 않음).
-  const live = document.getElementById('srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 2750);
+  const live = document.getElementById('srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg + (act ? ` — ${act.label} 버튼` : ''); }, 60);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, act ? 6000 : 2750);
 }
 
 /* ── 모션 헬퍼 ── */
@@ -1482,18 +1493,31 @@ function openModal(html) {
   m.onclick = e => { if (e.target === m) closeModal(); };
 }
 
-/** 상단바 알림 창: 검토 대기 건(최근 5건)과 AI 서버 상태를 보여 준다. 건을 누르면 그 건의 검토 화면으로 간다. */
+/** 상단바 알림 창(종 버튼 아래에 붙는 작은 창 — 화면을 막지 않는다): 검토 대기 건(최근 5건)과 AI 서버 상태를 보여 준다. 건을 누르면 그 건의 검토 화면으로 간다. */
 function openNotif() {
+  if (document.getElementById('notif')) return closeNotif(true);   // 열려 있을 때 종을 다시 누르면 닫는다
   const pend = S.inspections.filter(x => x.final === null).sort((a, b) => b.n - a.n), top = pend.slice(0, 5);
   const off = !S.api.online;
-  openModal(`<div class="row between"><b style="font-size: 17px">알림</b><button class="icon-btn" onclick="closeModal()" aria-label="닫기">${ic('x')}</button></div>
+  const html = `<div class="row between"><b style="font-size: 17px">알림</b><button class="icon-btn" onclick="closeNotif(true)" aria-label="닫기">${ic('x')}</button></div>
     ${off ? `<div class="nf-alert" role="alert"><b>AI 서버 오프라인</b><span>검사를 새로 시작할 수 없습니다. 이미 저장된 건의 검토는 계속할 수 있습니다.</span></div>` : ''}
     <h3 class="nf-t">검토 대기 <b>${pend.length}</b>건</h3>
-    ${top.length ? `<ul class="nf-list">${top.map(r => `<li><button onclick="closeModal();openReview(${r.n})"><span class="nf-id">${r.id}</span><span class="nf-m">${r.pcb} · AI ${r.score.toFixed(2)} · ${mdhm(r.at)}</span></button></li>`).join('')}</ul>${pend.length > top.length ? `<p class="small muted">외 ${pend.length - top.length}건</p>` : ''}`
+    ${top.length ? `<ul class="nf-list">${top.map(r => `<li><button onclick="closeNotif();openReview(${r.n})"><span class="nf-id">${r.id}</span><span class="nf-m">${r.pcb} · AI ${r.score.toFixed(2)} · ${mdhm(r.at)}</span></button></li>`).join('')}</ul>${pend.length > top.length ? `<p class="small muted">외 ${pend.length - top.length}건</p>` : ''}`
       : '<p class="muted nf-empty">검토할 건이 없습니다.</p>'}
-    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn primary" onclick="closeModal();go('review')">검토 화면으로</button></div>`);
-  document.querySelector('#modal .modal-card').classList.add('notif');
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn primary" onclick="closeNotif();go('review')">검토 화면으로</button></div>`;
+  const bell = document.querySelector(NOTIF_BTN), p = document.createElement('div');
+  p.id = 'notif'; p.className = 'notif-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '알림'); p.innerHTML = html;
+  document.body.appendChild(p);
+  if (bell) { const r = bell.getBoundingClientRect(); p.style.top = r.bottom + 8 + 'px'; p.style.right = Math.max(8, Math.min(innerWidth - r.right, innerWidth - 8 - p.offsetWidth)) + 'px'; bell.setAttribute('aria-expanded', 'true'); }
+  (p.querySelector('.nf-list button') || p.querySelector('button')).focus();
 }
+const NOTIF_BTN = '.top-btn[onclick="openNotif()"]';
+/** 알림 창을 닫는다. @param {boolean} [refocus] true면 포커스를 종 버튼으로 돌려준다(Esc · 닫기 버튼) */
+function closeNotif(refocus) {
+  const p = document.getElementById('notif'); if (!p) return;
+  p.remove(); const bell = document.querySelector(NOTIF_BTN); if (bell) { bell.setAttribute('aria-expanded', 'false'); if (refocus) bell.focus(); }
+}
+// 창 밖을 누르면 닫는다(종 버튼은 openNotif가 여닫는다).
+document.addEventListener('pointerdown', e => { const p = document.getElementById('notif'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest(NOTIF_BTN))) closeNotif(); });
 
 /** 닫기 페이드 타이머 (닫는 중에 새 모달이 열리면 취소해 내용이 지워지지 않게 한다). */
 let modalTimer = 0;
@@ -1514,7 +1538,7 @@ function closeModal() {
   m.classList.add('closing'); clearTimeout(modalTimer);
   modalTimer = setTimeout(() => { m.classList.add('hidden'); m.classList.remove('closing'); m.innerHTML = ''; }, 150);
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.getElementById('notif')) closeNotif(true); else closeModal(); } });
 
 /**
  * 라이트/다크 테마를 적용한다.
@@ -1533,6 +1557,7 @@ function toggleTheme() {
  * @param {string} id MENUS의 id
  */
 function go(id) {
+  closeNotif();
   U.route = id; U.hpage = 1; U.anim = true;
   history.replaceState(null, '', '#' + id + (S.theme === 'dark' ? '-dark' : ''));
   render(); const m = document.querySelector('.main'); if (m) m.scrollTop = 0;
@@ -1557,7 +1582,7 @@ function login(key) {
 }
 
 /** 로그아웃하고 로그인 화면으로 돌아간다. */
-function logout() { S.user = null; U.anim = true; history.replaceState(null, '', '#login' + (S.theme === 'dark' ? '-dark' : '')); render(); }
+function logout() { closeNotif(); S.user = null; U.anim = true; history.replaceState(null, '', '#login' + (S.theme === 'dark' ? '-dark' : '')); render(); }
 
 /**
  * 외부 PatchCore API 서버 상태 배지(온라인/오프라인)를 생성한다. 누르면 상태 상세 모달이 열린다.
@@ -1626,7 +1651,7 @@ function shell(content) {
       <div class="brand"><img src="./docs/assets/circuiteye_icon_256.png" alt=""><span class="brand-t">CircuitEye</span><small>PCB Inspection</small></div>
       ${apiPill()}
       <div class="top-sp"></div>
-      <button class="top-btn" onclick="openNotif()" aria-haspopup="dialog" aria-label="알림, 검토 대기 ${st.pending}건" title="알림">${ic('bell')}${st.pending ? `<i class="bcnt">${st.pending}</i>` : ''}</button>
+      <button class="top-btn" onclick="openNotif()" aria-haspopup="dialog" aria-expanded="false" aria-label="알림, 검토 대기 ${st.pending}건" title="알림">${ic('bell')}${st.pending ? `<i class="bcnt">${st.pending}</i>` : ''}</button>
       <button class="top-btn" onclick="toggleTheme()" aria-label="테마 전환" title="테마 전환">${ic(S.theme === 'dark' ? 'sun' : 'moon')}</button>
       <button class="top-btn" onclick="logout()" aria-label="로그아웃" title="로그아웃">${ic('out')}</button>
       <div class="top-prof" title="${esc(S.user.company)}"><span class="avatar">${esc(S.user.name.slice(0, 1))}</span><span class="tp-n"><b>${esc(S.user.name)}</b><small>${adm ? '관리자' : '검사원'}</small></span></div>
@@ -2038,10 +2063,16 @@ function fmtBytes(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toF
  * @param {{name: string, src: string, size?: number, seed?: number, sample?: boolean}} o 이미지 정보
  * @returns {object} 대기열 항목 (st: wait | run | done)
  */
-function newQueueItem(o) { return { uid: ++U.qSeq, name: o.name, src: o.src, key: o.key || '', size: o.size || 0, seed: o.seed || 7, sample: !!o.sample, path: o.path || '', st: 'wait', rec: null }; }
+function newQueueItem(o) { return { uid: ++U.qSeq, name: o.name, src: o.src, key: o.key || '', size: o.size || 0, seed: o.seed || 7, sample: !!o.sample, path: o.path || '', dim: '', st: 'wait', rec: null }; }
 
 /** 대기열에 이미지를 추가하고 화면을 갱신한다. @param {object[]} list newQueueItem 입력 배열 */
-function queueAdd(list) { list.forEach(o => U.queue.push(newQueueItem(o))); render(); }
+function queueAdd(list) {
+  list.forEach(o => {
+    const q = newQueueItem(o); U.queue.push(q);
+    const im = new Image(); im.onload = () => { q.dim = im.naturalWidth + ' × ' + im.naturalHeight; if (q.rec) q.rec.dim = q.dim; }; im.src = q.src;   // 사진의 실제 크기(가로 × 세로)를 읽어 둔다
+  });
+  render();
+}
 
 /** 촬영 버튼: 샘플 촬영 이미지를 대기열에 추가한다 (시안 — 실제 카메라 연동은 설정 화면의 카메라 항목에서 제공 예정). */
 function capture() {
@@ -2142,7 +2173,7 @@ async function runBatch() {
     const n = last + 1, rng = makeRng((Date.now() + n * 97) % 100000), ai = score >= thr ? 'ANOMALY' : 'NORMAL', bx = boxesOf(q.key || q.name);
     const rec = { n, id: 'INS-' + String(n).padStart(6, '0'), pcb: U.pcb, score, thr, ver: S.model.active, ai, final: ai === 'NORMAL' ? 'NORMAL' : null, memo: '',
       at: prevAt + 120000 + Math.round(rng() * 60000), ms: 380 + Math.round(rng() * 160),
-      spot: bx.length ? spotOf(bx) : { x: 20 + Math.round(rng() * 60), y: 22 + Math.round(rng() * 56), r: 10 + Math.round(rng() * 6) }, boxes: bx, img: q.src };
+      spot: bx.length ? spotOf(bx) : { x: 20 + Math.round(rng() * 60), y: 22 + Math.round(rng() * 56), r: 10 + Math.round(rng() * 6) }, boxes: bx, img: q.src, dim: q.dim || '' };
     S.inspections.push(rec); q.rec = rec; q.st = 'done'; ok++; if (ai === 'ANOMALY') anom++;
     redraw();
   }
@@ -2150,7 +2181,8 @@ async function runBatch() {
   U.running = false;
   if (aborted) { if (S.user) render(); return; }   // 로그아웃·데모 초기화로 중단: 새 상태에는 아무것도 저장하지 않는다
   render();
-  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`);
+  const firstAnom = U.queue.find(q => q.rec && q.rec.final === null);
+  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`, !stopped && firstAnom ? { label: '검토하기', fn: () => openReview(firstAnom.rec.n) } : undefined);
 }
 
 /**
@@ -2352,7 +2384,7 @@ function fsImages(node, base) {
 function openFileManager() {
   if (U.running) return;
   U.fm = { path: fsNode(U.fmLast || '/입고') ? (U.fmLast || '/입고') : '/', sel: new Set(), q: '', view: (U.fm && U.fm.view) || 'list', err: '', ents: [], last: -1 };
-  openModal(fmInner()); document.querySelector('#modal .modal-card').classList.add('fmc');
+  openModal(fmInner()); fmSyncAll(); document.querySelector('#modal .modal-card').classList.add('fmc');
 }
 
 /** 팝업 전체 내용 */
@@ -2363,13 +2395,12 @@ function fmInner() {
   return `<div class="fm-head"><div class="row between"><b style="font-size: 17px">서버 저장소에서 선택</b><button class="icon-btn" onclick="closeModal()" aria-label="닫기">${ic('x')}</button></div>
       <div class="fm-bar mt8"><button class="btn sm outline" onclick="fmUp()" ${m.path === '/' ? 'disabled' : ''} title="상위 폴더">↑ 위로</button>
         <input class="inp fm-path" id="fmPath" value="${esc(fsDisplay(m.path))}" aria-label="경로 (Linux · Windows 표기 모두 입력 가능)" spellcheck="false" onkeydown="if(event.key==='Enter')fmGoText(this.value)">
-        <button class="btn sm outline" onclick="fmGoText(document.getElementById('fmPath').value)">이동</button>
-        <button class="btn sm ${m.view === 'list' ? 'primary' : 'outline'}" onclick="fmView('list')">목록</button><button class="btn sm ${m.view === 'grid' ? 'primary' : 'outline'}" onclick="fmView('grid')">격자</button></div>
+        <button class="btn sm outline fm-vw" onclick="fmView('${m.view === 'list' ? 'grid' : 'list'}')" aria-label="${m.view === 'list' ? '격자로 보기' : '목록으로 보기'}" title="${m.view === 'list' ? '격자로 보기' : '목록으로 보기'}">${ic(m.view === 'list' ? 'grid' : 'list')}</button></div>
       <div class="fm-crumbs">${crumbs}</div><div class="fm-err" id="fmErr" role="alert">${esc(m.err)}</div>
       <div class="row mt6"><input class="inp" style="max-width:260px" id="fmQ" placeholder="이 폴더에서 파일 이름 검색" value="${esc(m.q)}" oninput="fmSearch(this.value)" aria-label="이 폴더에서 파일 이름 검색"><span class="small muted">서버 OS: <b>${esc(os)}</b> · ${os === 'Windows' ? '경로는 대소문자를 구분하지 않음' : '경로는 대소문자를 구분'}</span></div></div>
     <div class="fm-main"><div class="fm-side"><div class="lbl">빠른 이동</div>${sc('/', '저장소 전체')}${sc('/입고', '입고 (촬영 사진)')}${sc('/보관', '보관 (검사 완료)')}
         <div class="lbl">내 컴퓨터</div><button onclick="fmLocal()">${ic('upload')}내 컴퓨터에서 파일 선택</button></div>
-      <div class="fm-body" id="fmBody" role="listbox" aria-multiselectable="true" aria-label="폴더 내용">${fmBodyHtml()}</div></div>
+      <div class="fm-body" id="fmBody">${fmBodyHtml()}</div></div>
     <div class="fm-foot" id="fmFoot">${fmFootHtml()}</div>`;
 }
 
@@ -2384,30 +2415,31 @@ function fmBodyHtml() {
   if (!ents.length) return `<div class="empty">${ic('folder')}${q ? '검색 결과가 없습니다' : '비어 있는 폴더입니다'}</div>`;
   const info = e => { if (e.k !== 'd') return null; const im = fsImages(e.x, e.p); return { total: im.length, n: im.filter(v => m.sel.has(v.p)).length }; };
   const dim = e => e.k === 'o';
+  const vis = ents.filter(e => e.k === 'f'), all = vis.length && vis.every(e => m.sel.has(e.p));
+  const allBox = `<input type="checkbox" id="fmAll" ${all ? 'checked' : ''} ${vis.length ? '' : 'disabled'} onchange="fmAllToggle()" aria-label="보이는 이미지 모두 선택">`;   // 일부 선택(-) 표시는 fmSyncAll()
   const lbl = (e, f) => esc(e.x.n) + (e.k === 'd' ? ` 폴더, 이미지 ${f.total}장` : e.k === 'o' ? ', 이미지 아님' : '');   // 항목 이름 — 안의 체크박스 라벨까지 섞여 파일명이 두 번 읽히지 않게
-  if (m.view === 'grid') return `<div class="fm-grid">${ents.map((e, i) => { const f = e.k === 'd' ? info(e) : null, on = e.k === 'f' ? m.sel.has(e.p) : f && f.total && f.n === f.total;
+  if (m.view === 'grid') return `<label class="fm-all fm-all-g">${allBox}<span aria-hidden="true">전체 선택</span></label><div class="fm-grid" role="listbox" aria-multiselectable="true" aria-label="폴더 내용">${ents.map((e, i) => { const f = e.k === 'd' ? info(e) : null, on = e.k === 'f' ? m.sel.has(e.p) : f && f.total && f.n === f.total;
     return `<div class="fm-card ${on ? 'sel' : ''} ${dim(e) ? 'dim' : ''}" role="option" aria-label="${lbl(e, f)}" ${dim(e) ? 'aria-disabled="true"' : `tabindex="0" aria-selected="${!!on}"`} onclick="fmClick(${i},event)">${dim(e) ? '' : `<input type="checkbox" tabindex="-1" ${on ? 'checked' : ''} onclick="event.stopPropagation()" onchange="fmToggle(${i},event.shiftKey)" aria-label="${esc(e.x.n)} 선택">`}
       <div class="th">${e.k === 'f' ? `<img loading="lazy" src="${esc(sampleSrc(e.x.f))}" alt="">` : ic(e.k === 'd' ? 'folder' : 'db')}</div>
       <div class="fm-nm" title="${esc(e.x.n)}">${esc(e.x.n)}</div><div class="small muted">${e.k === 'd' ? `이미지 ${f.total}장${f.n ? ` · ${f.n} 선택` : ''}` : e.k === 'f' ? fmtBytes(e.x.sz) : '이미지 아님'}</div></div>`; }).join('')}</div>`;
-  return `<div class="fm-row hd" aria-hidden="true"><span></span><span></span><span>이름</span><span class="fm-dt">수정한 날짜</span><span>크기</span></div>` + ents.map((e, i) => {
+  return `<div class="fm-row hd"><label class="fm-all">${allBox}</label><span aria-hidden="true">이름</span><span class="fm-dt" aria-hidden="true">수정한 날짜</span><span aria-hidden="true">크기</span></div><div role="listbox" aria-multiselectable="true" aria-label="폴더 내용">` + ents.map((e, i) => {
     const f = e.k === 'd' ? info(e) : null, on = e.k === 'f' ? m.sel.has(e.p) : f && f.total && f.n === f.total;
     return `<div class="fm-row ${on ? 'sel' : ''} ${dim(e) ? 'dim' : ''}" role="option" aria-label="${lbl(e, f)}" ${dim(e) ? 'aria-disabled="true"' : `tabindex="0" aria-selected="${!!on}"`} onclick="fmClick(${i},event)">${dim(e) ? '<span></span>' : `<input type="checkbox" tabindex="-1" ${on ? 'checked' : ''} onclick="event.stopPropagation()" onchange="fmToggle(${i},event.shiftKey)" aria-label="${esc(e.x.n)} 선택">`}
       <span class="bk-ico">${e.k === 'f' ? `<img loading="lazy" src="${esc(sampleSrc(e.x.f))}" alt="">` : ic(e.k === 'd' ? 'folder' : 'db')}</span><span class="fm-nm" title="${esc(e.x.n)}">${esc(e.x.n)}${e.k === 'o' ? ' <span class="small muted">· 이미지 아님</span>' : ''}</span>
-      <span class="small muted fm-dt">${e.k === 'd' ? '' : esc(e.x.t || '')}</span><span class="small muted">${e.k === 'd' ? `${f.total}장${f.n ? ` (${f.n} 선택)` : ''}` : fmtBytes(e.x.sz)}</span></div>`; }).join('');
+      <span class="small muted fm-dt">${e.k === 'd' ? '' : esc(e.x.t || '')}</span><span class="small muted">${e.k === 'd' ? `${f.total}장${f.n ? ` (${f.n} 선택)` : ''}` : fmtBytes(e.x.sz)}</span></div>`; }).join('') + '</div>';
 }
 
-/** 하단 바: 선택 장수 · 일괄 선택 · 추가 버튼 */
+/** 하단 바: 선택 장수 · 추가 버튼 */
 function fmFootHtml() {
-  const m = U.fm, n = m.sel.size, room = MAX_BATCH - U.queue.length, here = fsNode(m.path), deep = here ? fsImages(here.node, m.path).length : 0;
-  return `<button class="btn sm outline" onclick="fmSelAll()" ${deep ? '' : 'disabled'}>이 폴더 이미지 모두 선택 (하위 포함 ${deep}장)</button><button class="btn sm outline" onclick="fmClear()" ${n ? '' : 'disabled'}>선택 해제</button>
-    <span class="sp"></span><span class="small ${n > room ? '' : 'muted'}" ${n > room ? 'style="color:var(--bad);font-weight:600"' : ''}><b>${n}장</b> 선택${n > room ? ` · 대기열 여유 ${Math.max(0, room)}장만 추가됩니다` : ` · 대기열 여유 ${room}장`}</span>
+  const m = U.fm, n = m.sel.size, room = MAX_BATCH - U.queue.length;
+  return `<span class="sp"></span><span class="small ${n > room ? '' : 'muted'}" ${n > room ? 'style="color:var(--bad);font-weight:600"' : ''}><b>${n}장</b> 선택${n > room ? ` · 대기열 여유 ${Math.max(0, room)}장만 추가됩니다` : ` · 대기열 여유 ${room}장`}</span>
     <button class="btn" onclick="closeModal()">취소</button><button class="btn primary" id="fmAdd" onclick="fmAdd()" ${n ? '' : 'disabled'}>검사 대기열에 추가</button>`;
 }
 
 /** 팝업 일부(목록 · 하단)만 다시 그린다 (검색 입력칸의 커서를 유지). */
-function fmRedrawBody() { const b = document.getElementById('fmBody'), f = document.getElementById('fmFoot'); if (b) b.innerHTML = fmBodyHtml(); if (f) f.innerHTML = fmFootHtml(); }
+function fmRedrawBody() { const b = document.getElementById('fmBody'), f = document.getElementById('fmFoot'); if (b) b.innerHTML = fmBodyHtml(); if (f) f.innerHTML = fmFootHtml(); fmSyncAll(); }
 /** 팝업 전체를 다시 그린다. */
-function fmRedraw() { const c = document.querySelector('#modal .modal-card'); if (c) c.innerHTML = fmInner(); }
+function fmRedraw() { const c = document.querySelector('#modal .modal-card'); if (c) c.innerHTML = fmInner(); fmSyncAll(); }
 /** 폴더로 이동한다. @param {string} p 저장소 상대 경로 @param {number} [enc] 1이면 URI 인코딩된 경로 */
 function fmGo(p, enc) { if (enc) p = decodeURIComponent(p).replace(/%2F/g, '/'); const h = fsNode(p); if (!h || !h.node.d) return; U.fm.path = U.fmLast = h.path; U.fm.q = ''; U.fm.err = ''; U.fm.last = -1; fmRedraw(); }
 /** 상위 폴더로 이동한다. */
@@ -2415,7 +2447,7 @@ function fmUp() { const s = U.fm.path.split('/').filter(Boolean); s.pop(); fmGo(
 /** 입력칸에 쓴 경로로 이동한다 (Linux · Windows 표기 모두). */
 function fmGoText(t) { const r = fsParse(t); if (r.err) { U.fm.err = r.err; const e = document.getElementById('fmErr'); if (e) e.textContent = r.err; return; } fmGo(r.path); }
 /** 보기 방식(목록 · 격자)을 바꾼다. */
-function fmView(v) { U.fm.view = v; fmRedraw(); }
+function fmView(v) { U.fm.view = v; fmRedraw(); const b = document.querySelector('#modal .fm-vw'); if (b) b.focus(); }
 /** 현재 폴더 안에서 이름으로 거른다. */
 function fmSearch(q) { U.fm.q = q; U.fm.last = -1; fmRedrawBody(); }
 /** 항목 행을 눌렀을 때: 폴더는 열고, 이미지는 선택을 바꾼다. */
@@ -2431,10 +2463,10 @@ function fmToggle(i, shift) {
   }
   fmRedrawBody();
 }
-/** 현재 폴더의 이미지를 하위 폴더까지 모두 선택한다. */
-function fmSelAll() { const h = fsNode(U.fm.path); if (h) fsImages(h.node, U.fm.path).forEach(v => U.fm.sel.add(v.p)); fmRedrawBody(); }
-/** 선택을 모두 해제한다. */
-function fmClear() { U.fm.sel.clear(); fmRedrawBody(); }
+/** 머리 줄 체크박스: 지금 보이는 이미지(하위 폴더 제외)를 모두 선택하고, 이미 모두 선택돼 있으면 해제한다. */
+function fmAllToggle() { const m = U.fm, vis = m.ents.filter(e => e.k === 'f'), all = vis.length && vis.every(e => m.sel.has(e.p)); vis.forEach(e => all ? m.sel.delete(e.p) : m.sel.add(e.p)); fmRedrawBody(); const c = document.getElementById('fmAll'); if (c) c.focus(); }
+/** 머리 줄 체크박스의 "일부 선택" 표시를 맞춘다 (indeterminate는 속성으로 쓸 수 없어 그린 뒤에 넣는다). */
+function fmSyncAll() { const c = document.getElementById('fmAll'); if (!c) return; const vis = U.fm.ents.filter(e => e.k === 'f'), n = vis.filter(e => U.fm.sel.has(e.p)).length; c.indeterminate = n > 0 && n < vis.length; }
 /** 내 컴퓨터의 파일 선택 창으로 전환한다. */
 function fmLocal() { closeModal(); pickFile(); }
 /** 선택한 이미지를 검사 대기열에 추가한다 (이미 담긴 경로 · 최대 장수 초과분은 제외). */
@@ -2709,19 +2741,21 @@ function viewReview() {
           <textarea class="inp" id="rvMemo" placeholder="정상 확정이면 가불량 사유, 불량 확정이면 불량 내용" oninput="U.rvMemo=this.value">${esc(U.rvMemo || cur.memo)}</textarea>
         </div>
         <p class="note ${f === 'PENDING' ? 'hint' : ''}">${f === 'PENDING' ? '확정하면 다음 검토 대기 건으로 넘어갑니다.' : '이미 확정된 건입니다. 다시 확정하면 최종 판정이 바뀌고, AI 최초 판정은 그대로 남습니다.'}</p>
+        ${f === 'PENDING' ? '' : `<button class="btn sm outline" onclick="revertReview(${cur.n})">검토 대기로 되돌리기</button>`}
         ${evidence}
       </div>
 
       <dl class="rv-kv">
         <div><dt>모델</dt><dd>PatchCore ${esc(cur.ver)}</dd></div>
         <div><dt>처리 시간</dt><dd>${cur.ms}ms</dd></div>
+        ${cur.dim ? `<div><dt>이미지 크기</dt><dd>${esc(cur.dim)} px</dd></div>` : ''}
         <div><dt>이미지 출처</dt><dd>${esc(srcOf(cur).full)}</dd></div>
       </dl>
 
       <div class="rv-dock">
         <span class="rv-dock-ai">AI <b class="${anom ? 'bad' : ''}">${anom ? '이상 의심' : '정상'}</b> · <span class="w">점수 </span><b>${cur.score.toFixed(2)}</b> / 임계값 ${cur.thr.toFixed(2)}</span>
         ${pager(anom ? ` · 심각도 ${sev[1]}` : '')}
-        <span class="rv-keys"><kbd>N</kbd> 정상 <kbd>D</kbd> 불량 <kbd>←</kbd><kbd>→</kbd> 이동</span>
+        ${S.settings.shortcuts === '사용 안 함' ? '' : '<span class="rv-keys"><kbd>N</kbd> 정상 <kbd>D</kbd> 불량 <kbd>←</kbd><kbd>→</kbd> 이동 <kbd>Ctrl+Z</kbd> 되돌리기</span>'}
         <span class="sp"></span>
         <button class="btn primary" onclick="submitReview(${cur.n},'NORMAL')">${ic('ok')}정상 확정</button>
         <button class="btn danger" onclick="submitReview(${cur.n},'DEFECT')">${ic('x')}불량 확정</button>
@@ -2746,20 +2780,38 @@ function viewReview() {
 function submitReview(n, decision) {
   const r = S.inspections.find(x => x.n === n); if (!r) return;
   const memo = (document.getElementById('rvMemo') || { value: '' }).value.trim();
-  const wasPending = r.final === null; r.final = decision; r.memo = memo; U.rvMemo = '';
+  const wasPending = r.final === null;
+  (U.undo = U.undo || []).push({ s: S, n, pf: r.final, pm: r.memo, nf: decision, nm: memo }); U.redo = [];
+  r.final = decision; r.memo = memo; U.rvMemo = '';
   const rescue = r.ai === 'ANOMALY' && decision === 'NORMAL';
-  toast(`${r.id} ${decision === 'NORMAL' ? '정상' : '불량'} 확정${rescue ? ' (가불량 구제)' : ''}${decision === 'DEFECT' && !memo ? ' · 사유 미입력' : ''}`);
+  toast(`${r.id} ${decision === 'NORMAL' ? '정상' : '불량'} 확정${rescue ? ' (가불량 구제)' : ''}${decision === 'DEFECT' && !memo ? ' · 사유 미입력' : ''}`, { label: '되돌리기', fn: undoReview });
   // 목록 순서(번호 내림차순)에서 방금 건 다음의 대기 건으로 간다. 건너뛴 건으로 되돌아가지 않게 하고, 끝이면 맨 위로 돌아간다
   if (wasPending) { const pend = S.inspections.filter(x => x.final === null).sort((a, b) => b.n - a.n); const next = pend.find(x => x.n < r.n) || pend[0]; U.rvSel = next ? next.n : r.n; U.dbDef = 0; U.dbZ = 1; }
   render();
 }
 
-/* 검토 화면 단축키: N 정상 확정 · D 불량 확정 · ← → 이전/다음.
+/** 최종 판정 값의 이름. @param {?string} f null · NORMAL · DEFECT */
+function finalName(f) { return f === null ? '검토 대기' : f === 'NORMAL' ? '정상' : '불량'; }
+/** 판정 변경 기록 한 건을 적용하고 그 건의 검토 화면을 연다(되돌리기 · 다시 적용 공용). 데모를 초기화한 뒤의 옛 기록은 무시한다. */
+function applyFinal(e, final, memo) { const r = e.s === S && S.inspections.find(x => x.n === e.n); if (!r) return null; r.final = final; r.memo = memo; openReview(r.n); return r; }
+/** 직전 판정을 되돌린다 (Ctrl+Z · 알림의 "되돌리기"). AI 최초 판정은 건드리지 않는다. */
+function undoReview() { const e = (U.undo || []).pop(); if (!e) return; const r = applyFinal(e, e.pf, e.pm); if (!r) return; (U.redo = U.redo || []).push(e); toast(`${r.id} 판정을 되돌렸습니다 (${finalName(e.pf)})`, { label: '다시 적용', fn: redoReview }); }
+/** 되돌린 판정을 다시 적용한다 (Ctrl+Y). */
+function redoReview() { const e = (U.redo || []).pop(); if (!e) return; const r = applyFinal(e, e.nf, e.nm); if (!r) return; U.undo.push(e); toast(`${r.id} 판정을 다시 적용했습니다 (${finalName(e.nf)})`, { label: '되돌리기', fn: undoReview }); }
+/** 확정한 건을 검토 대기로 되돌린다. @param {number} n 검사 번호 */
+function revertReview(n) {
+  const r = S.inspections.find(x => x.n === n); if (!r || r.final === null) return;
+  (U.undo = U.undo || []).push({ s: S, n, pf: r.final, pm: r.memo, nf: null, nm: r.memo }); U.redo = [];
+  r.final = null; openReview(n); toast(`${r.id} 검토 대기로 되돌렸습니다`, { label: '되돌리기', fn: undoReview });
+}
+
+/* 검토 화면 단축키: N 정상 확정 · D 불량 확정 · ← → 이전/다음 · Ctrl+Z 되돌리기 · Ctrl+Y 다시 적용 (설정에서 끌 수 있다).
    입력 중이거나 모달·확대 뷰어가 열려 있으면 동작하지 않는다. 한글 입력 상태에서도 되도록 글자가 아니라 키 위치(code)로 본다. */
 document.addEventListener('keydown', e => {
-  if (!S.user || U.route !== 'review' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (!S.user || U.route !== 'review' || S.settings.shortcuts === '사용 안 함' || e.metaKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (!document.getElementById('modal').classList.contains('hidden') || document.getElementById('vz')) return;
-  if (e.code === 'ArrowRight') rvStep(1);
+  if (e.ctrlKey) { if (e.code === 'KeyZ' && !e.shiftKey) undoReview(); else if (e.code === 'KeyY' || e.code === 'KeyZ') redoReview(); else return; }
+  else if (e.code === 'ArrowRight') rvStep(1);
   else if (e.code === 'ArrowLeft') rvStep(-1);
   else if ((e.code === 'KeyN' || e.code === 'KeyD') && U.rvSel != null) submitReview(U.rvSel, e.code === 'KeyN' ? 'NORMAL' : 'DEFECT');
   else return;
@@ -3288,11 +3340,15 @@ function viewSettings() {
   const adm = isAdmin(), opt = (arr, cur) => arr.map(x => `<option ${x === cur ? 'selected' : ''}>${x}</option>`).join('');
   const bytes = S.inspections.length * 0.153;
   return `${pageHead('설정', '카메라 · 저장소 · 사용자 관리')}
-    ${adm ? '' : `<div class="mode-note">${ic('lock', 'lg')}<span><b>부분 조회</b> — 카메라 설정만 변경할 수 있고, 보관 기간·사용자 관리는 관리자만 수정할 수 있습니다.</span></div>`}
+    ${adm ? '' : `<div class="mode-note">${ic('lock', 'lg')}<span><b>부분 조회</b> — 카메라 · 단축키 설정만 변경할 수 있고, 보관 기간·사용자 관리는 관리자만 수정할 수 있습니다.</span></div>`}
     <div class="grid2" style="align-items:start"><div><div class="card"><div class="card-title">카메라</div>
         <div class="field"><label>촬영 장치</label><select class="inp" onchange="setSetting('camera',this.value)">${opt(['기본 카메라 (USB 현미경)', '노트북 내장 카메라', '이미지 업로드만 사용'], S.settings.camera)}</select></div>
         <div class="field"><label>촬영 해상도</label><select class="inp" onchange="setSetting('resolution',this.value)">${opt(['1280 × 720', '1920 × 1080', '3840 × 2160'], S.settings.resolution)}</select></div>
-        <div class="note">촬영 품질 자동 검사 · Best Frame 선정은 후속 확장 항목입니다.</div></div>
+        <div class="note">촬영 해상도는 "촬영 추가"에만 적용됩니다. 올린 사진은 파일의 실제 크기를 읽어 검토 화면에 표시합니다. 촬영 품질 자동 검사 · Best Frame 선정은 후속 확장 항목입니다.</div></div>
+      <div class="card"><div class="card-title">키보드 단축키</div>
+        <div class="field"><label for="setKeys">검토 화면 단축키</label><select class="inp" id="setKeys" onchange="setSetting('shortcuts',this.value)">${opt(['사용', '사용 안 함'], S.settings.shortcuts || '사용')}</select></div>
+        <dl class="keys-list">${[['N', '정상 확정'], ['D', '불량 확정'], ['← →', '이전 · 다음 건'], ['Ctrl+Z', '직전 판정 되돌리기'], ['Ctrl+Y', '되돌린 판정 다시 적용']].map(k => `<div><dt><kbd>${k[0]}</kbd></dt><dd>${k[1]}</dd></div>`).join('')}</dl>
+        <div class="note">입력 칸에 글을 쓰는 중이거나 창이 열려 있으면 동작하지 않습니다.</div></div>
       <div class="card"><div class="card-title">참고</div><div class="muted small">담당자 피드백에 따라 <b>추론 서버 설정</b>은 MVP 범위에서 제외했습니다. PatchCore API 엔드포인트와 인증키는 서버 환경변수로 고정 관리합니다.</div></div></div>
       <div class="card"><div class="card-title">저장소</div>
         <div class="row between small"><span class="muted">검사 이미지 · 결과</span><b>${bytes.toFixed(1)} GB / 100 GB (${Math.min(100, bytes).toFixed(1)}%)</b></div><div class="usage" style="margin:8px 0 12px"><i style="width:${Math.min(100, bytes)}%"></i></div>
