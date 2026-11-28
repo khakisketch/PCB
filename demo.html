@@ -652,6 +652,25 @@ tr.click:focus-visible > td:last-child { box-shadow: inset -2px 0 var(--primary)
   input[type=range] { height: 44px; }
   .rv-search .inp { padding-right: 52px; }   /* 44px 지우기 버튼이 입력 글자를 가리지 않게 */
 }
+/* 폰(≤700px): 표를 카드 목록으로 — 1행에 제목(c-main)과 판정(c-tag), 2행부터 나머지 칸(demo2와 같은 방식) [R1 U12] */
+@media (max-width: 700px) {
+  .tbl.cards, .tbl.cards tbody { display: block; }
+  .tbl.cards thead { display: none; }
+  .tbl.cards tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 2px; border-bottom: 1px solid var(--border); }
+  .tbl.cards tr:last-child { border-bottom: 0; }
+  .tbl.cards td { display: block; padding: 0; border: 0; font-size: 14px; color: var(--text-2); white-space: normal; min-width: 0; }
+  .tbl.cards td.c-main { order: -2; flex: 1 1 0; min-width: 55%; font-weight: 600; color: var(--text-1); }
+  .tbl.cards td.c-tag { order: -1; flex: none; }
+  .tbl.cards tr::after { content: ''; order: -1; flex-basis: 100%; height: 0; margin-top: -4px; }
+  .tbl.cards td.c-full { flex: 1 1 100%; }
+  .tbl.cards td.c-hide { display: none; }
+  .tbl.cards td[data-l]::before { content: attr(data-l) ' '; color: var(--text-3); font-size: 12px; font-weight: 400; }
+  .tbl.cards td.empty { flex: 1 1 100%; text-align: center; }
+  .tbl.cards tr.click:hover td, .tbl.cards tr.sel td { background: none; }
+  .tbl.cards tr.sel { background: var(--bg-muted); }
+  .tbl.cards tr.click:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .tbl.cards tr.click:focus-visible > td { box-shadow: none; }
+}
 /* 280px 폭: 상단바 항목이 화면 밖으로 밀리지 않게 간격만 줄인다 [R2] */
 @media (max-width: 340px) { .topbar { gap: 2px; padding: 0 6px; } .topbar .pill { padding-inline: 8px; } }
 </style>
@@ -1256,8 +1275,8 @@ function viewDashboard() {
       </div>
     </div>
     <div class="card mt14"><div class="card-title">최근 검사<span class="sp"></span><button class="btn sm" onclick="go('history')">전체 이력</button></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>번호</th><th>PCB 종류</th><th>AI 점수</th><th>AI 판정</th><th>최종 판정</th><th>시각</th></tr></thead><tbody>
-      ${recent.map(r => `<tr tabindex="0" class="click" onclick="openDetail(${r.n})"><td>${r.n}</td><td>${pcbTag(r.pcb)}</td><td>${r.score.toFixed(2)}</td><td>${aiBadge(r.ai)}</td><td>${finalBadge(r)}</td><td>${hhmm(r.at)}</td></tr>`).join('')}</tbody></table></div></div>`;
+      <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>번호</th><th>PCB 종류</th><th>AI 점수</th><th>AI 판정</th><th>최종 판정</th><th>시각</th></tr></thead><tbody>
+      ${recent.map(r => `<tr tabindex="0" class="click" onclick="openDetail(${r.n})"><td class="c-main" data-l="번호">${r.n}</td><td>${pcbTag(r.pcb)}</td><td data-l="AI 점수">${r.score.toFixed(2)}</td><td data-l="AI">${aiBadge(r.ai)}</td><td class="c-tag">${finalBadge(r)}</td><td>${hhmm(r.at)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 /**
@@ -1738,13 +1757,13 @@ function bankCardHtml(adm) {
   if (!S.pcbs.some(p => p.id === U.bankPcb)) U.bankPcb = S.pcbs[0].id;
   const cur = U.bankPcb, files = S.banks[cur] || [], imgs = files.filter(f => f.kind === 'image').length, banks = files.length - imgs;
   const sum = S.pcbs.map(p => { const a = S.banks[p.id] || [], im = a.filter(f => f.kind === 'image').length;
-    return `<tr tabindex="0" class="click ${p.id === cur ? 'sel' : ''}" data-pcb="${esc(p.id)}" onclick="setBankPcb(this.dataset.pcb)"><td>${pcbTag(p.id)}</td><td>공개 Memory Bank ${S.model.active} <span class="muted small">(Industrial PatchCore)</span></td><td>${im}장</td><td>${a.length - im}개</td><td>${a.length ? '<span class="pill orange">자체 데이터 있음 · 학습 연결 예정</span>' : '<span class="pill green">공개 뱅크 사용 중</span>'}</td></tr>`; }).join('');
+    return `<tr tabindex="0" class="click ${p.id === cur ? 'sel' : ''}" data-pcb="${esc(p.id)}" onclick="setBankPcb(this.dataset.pcb)"><td class="c-main">${pcbTag(p.id)}</td><td class="c-full">공개 Memory Bank ${S.model.active} <span class="muted small">(Industrial PatchCore)</span></td><td data-l="정상 이미지">${im}장</td><td data-l="뱅크 파일">${a.length - im}개</td><td class="c-tag">${a.length ? '<span class="pill orange">자체 데이터 있음 · 학습 연결 예정</span>' : '<span class="pill green">공개 뱅크 사용 중</span>'}</td></tr>`; }).join('');
   const kindPill = f => f.kind === 'image' ? '<span class="pill green">정상 이미지</span>' : '<span class="pill">Memory Bank 파일</span>';
   const upload = adm ? `<div class="drop dz" role="button" tabindex="0" onclick="document.getElementById('bankInput').click()" onkeydown="if(event.key==='Enter')document.getElementById('bankInput').click()" ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event,'bank')">${ic('upload', 'lg')}<div class="mt6"><b>${esc(cur)} 데이터뱅크 파일을 끌어다 놓거나 클릭해서 선택</b></div><div class="small dz-note">정상 PCB 사진(PNG · JPG …) 또는 Memory Bank 파일(.zip · .npy · .pt · .pth · .ckpt · .faiss · .pkl · .bin · .json) · 여러 개 동시 선택 가능</div></div>`
     : `<div class="mode-note">${ic('lock', 'lg')}<span><b>조회 전용</b> — 데이터뱅크 업로드·삭제는 관리자만 할 수 있습니다.</span></div>`;
   return `<div class="card"><div class="card-title">${ic('db', 'lg')}PCB 종류별 데이터뱅크<span class="pill">시연</span></div>
       <div class="muted small mb10">PCB 종류마다 <b>정상 기준 이미지</b>나 <b>Memory Bank 파일</b>을 모아 두는 곳입니다. 지금의 검사는 외부 PatchCore API의 공개 Memory Bank를 사용하며, 여기에 올린 자체 데이터는 이후 자체 모델(Custom PatchCore) 학습·기준 데이터로 연결할 예정입니다.</div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>PCB 종류</th><th>현재 적용 기준</th><th>정상 이미지</th><th>뱅크 파일</th><th>상태</th></tr></thead><tbody>${sum}</tbody></table></div>
+      <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>PCB 종류</th><th>현재 적용 기준</th><th>정상 이미지</th><th>뱅크 파일</th><th>상태</th></tr></thead><tbody>${sum}</tbody></table></div>
       <div class="divider"></div>
       <div class="row mb10"><b>${pcbTag(cur)} 데이터뱅크</b><span class="muted small">정상 이미지 ${imgs}장 · 뱅크 파일 ${banks}개</span><span class="sp"></span>
         <select class="inp" style="width:auto" aria-label="데이터뱅크 PCB 종류" onchange="setBankPcb(this.value)">${S.pcbs.map(p => `<option ${p.id === cur ? 'selected' : ''}>${esc(p.id)}</option>`).join('')}</select></div>
@@ -2019,8 +2038,8 @@ function viewHistory() {
       ${sel('result', [['all', '결과: 전체'], ['NORMAL', '결과: 정상'], ['DEFECT', '결과: 불량'], ['PENDING', '결과: 검토 대기']])}
       <input class="inp" style="width:170px" placeholder="검사 ID · 번호 검색" value="${esc(U.hf.q)}" onchange="U.hf.q=this.value;U.hpage=1;render()">
       ${U.hf.hour != null ? `<button class="pill" onclick="U.hf.hour=null;U.hpage=1;render()" title="시간 필터 해제">${U.hf.hour}시대 ✕</button>` : ''}<span class="muted small">${all.length}건</span><button class="btn sm outline" style="margin-left:auto" onclick="exportCsv()">${ic('download')}CSV 다운로드</button></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>번호</th><th>PCB 종류</th><th>AI 점수</th><th>AI 판정</th><th>최종 판정</th><th>검사 시각</th>${isAdmin() ? '<th>당시 임계값</th><th>모델</th>' : ''}</tr></thead><tbody>
-      ${rows.map(r => `<tr tabindex="0" class="click ${r.ai === 'ANOMALY' ? 'anom' : ''}" onclick="openDetail(${r.n})"><td>${r.n}</td><td>${pcbTag(r.pcb)}</td><td><span class="sc">${r.score.toFixed(2)}<i class="${r.score >= r.thr ? 'hi' : ''}"><b style="width:${Math.round(r.score * 100)}%"></b></i></span></td><td>${aiBadge(r.ai)}</td><td>${finalBadge(r)}</td><td>${mdhm(r.at)}</td>${isAdmin() ? `<td>${r.thr.toFixed(2)}</td><td>${r.ver}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${isAdmin() ? 8 : 6}" class="empty">${ic('history')}조건에 맞는 검사가 없습니다.<br><button class="btn sm outline mt10" onclick="U.hf={period:'all',pcb:'all',result:'all',q:''};U.hpage=1;render()">필터 초기화</button></td></tr>`}</tbody></table></div>
+      <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>번호</th><th>PCB 종류</th><th>AI 점수</th><th>AI 판정</th><th>최종 판정</th><th>검사 시각</th>${isAdmin() ? '<th>당시 임계값</th><th>모델</th>' : ''}</tr></thead><tbody>
+      ${rows.map(r => `<tr tabindex="0" class="click ${r.ai === 'ANOMALY' ? 'anom' : ''}" onclick="openDetail(${r.n})"><td class="c-main" data-l="번호">${r.n}</td><td>${pcbTag(r.pcb)}</td><td data-l="AI 점수"><span class="sc">${r.score.toFixed(2)}<i class="${r.score >= r.thr ? 'hi' : ''}"><b style="width:${Math.round(r.score * 100)}%"></b></i></span></td><td data-l="AI">${aiBadge(r.ai)}</td><td class="c-tag">${finalBadge(r)}</td><td>${mdhm(r.at)}</td>${isAdmin() ? `<td class="c-hide">${r.thr.toFixed(2)}</td><td class="c-hide">${r.ver}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${isAdmin() ? 8 : 6}" class="empty">${ic('history')}조건에 맞는 검사가 없습니다.<br><button class="btn sm outline mt10" onclick="U.hf={period:'all',pcb:'all',result:'all',q:''};U.hpage=1;render()">필터 초기화</button></td></tr>`}</tbody></table></div>
       <div class="pager"><button class="btn sm" ${U.hpage <= 1 ? 'disabled' : ''} onclick="U.hpage--;render()">이전</button><span class="small muted">${U.hpage} / ${pages}</span><button class="btn sm" ${U.hpage >= pages ? 'disabled' : ''} onclick="U.hpage++;render()">다음</button></div>
     </div>`;
 }
