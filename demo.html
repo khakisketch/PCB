@@ -211,7 +211,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .nav-item.active { color: var(--text-1); font-weight: 700; background: var(--bg-hover); }   /* 왼쪽 색 줄 없이 배경 · 굵기로 표시 [H3] */
 .nav-item.active > .ic { color: var(--primary); }   /* 접힌 메뉴는 라벨이 숨어 굵기가 안 보이므로 아이콘 색으로도 표시 */
 .nav-item .cnt { margin-left: auto; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: var(--r-pill); background: var(--b-orange-bg); color: var(--b-orange-fg); }
-.nav-pin[aria-pressed="true"] { color: var(--primary); } @media (max-width: 900px), (min-width: 1280px) { .nav-pin { display: none !important; } }
+.nav-pin[aria-pressed="true"] { color: var(--primary); } @media (pointer: coarse) { .nav-pin { min-height: 44px; } } @media (max-width: 900px), (min-width: 1280px) { .nav-pin { display: none !important; } }
 .side-foot { margin-top: auto; padding-top: 16px; font-size: 13px; color: var(--text-3); }
 .main { flex: 1; overflow-y: auto; padding: 24px 28px 40px; }
 .main-inner { max-width: 1040px; margin: 0 auto; }
