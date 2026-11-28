@@ -531,7 +531,7 @@ body:has(.notif-pop) #toasts { top: auto; bottom: 96px; }   /* 알림 창과 같
 
 /* ── 내비게이션 ─────────────────────────────────────────────────────────────
    ≥1200px 이름 있는 사이드바(224px) · 701~1199px 레일(아이콘 + 12px 라벨) · ≤700px 하단 탭 5개(4 + 더보기)
-   메뉴 이름은 모든 크기에서 같다: 대시보드 / 검사 / 검토 / 이력 / 통계 / 데이터 / 모델 / 설정 */
+   메뉴 이름은 모든 크기에서 같다: 홈 / 검사 / 검토 / 이력 / 통계 / 데이터 / 모델 / 설정 */
 .side {
   width: 224px; flex: none; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px;
   background: var(--frame); border-right: 1px solid var(--border); overflow-y: auto;
@@ -1251,7 +1251,7 @@ function spotOf(bx) { const b = bx[0]; return { x: Math.round(b.x + b.w / 2), y:
 const sampleItem = name => ({ name, src: sampleSrc(name), key: name, sample: true });
 /** 사이드 메뉴 정의 (8메뉴). 이름은 화면 크기와 무관하게 하나만 쓴다 — 사이드바·레일·하단 탭·페이지 제목이 모두 같다. */
 const MENUS = [
-  { id: 'dashboard', label: '대시보드', icon: 'grid' },
+  { id: 'dashboard', label: '홈', icon: 'grid' },
   { id: 'inspect',   label: '검사', icon: 'scan' },
   { id: 'review',    label: '검토', icon: 'check' },
   { id: 'history',   label: '이력', icon: 'history' },
@@ -1978,10 +1978,9 @@ function viewDashboard() {
         </div>
       </div>`;
 
-  return `${pageHead('대시보드', adm ? `활성 모델 Industrial PatchCore ${esc(S.model.active)} · 임계값 ${S.model.threshold.toFixed(2)}` : `${esc(S.user.name)} 검사원`, `
+  return `${pageHead('PCB 대시보드', adm ? `활성 모델 Industrial PatchCore ${esc(S.model.active)} · 임계값 ${S.model.threshold.toFixed(2)}` : `${esc(S.user.name)} 검사원`, `
       <span class="dash-upd ${S.api.online ? '' : 'off'}" title="마지막 검사 기록 기준 갱신 시각">갱신 ${mdhm(d.latestAt)}</span>
       <div class="seg-pills" role="group" aria-label="조회 기간">${periodBtns}</div>
-      ${adm ? `<button class="btn sm outline" onclick="exportCsv(true)">${ic('download')}CSV 내보내기</button>` : ''}
     `)}
     ${!S.api.online ? `<div class="banner-off">${ic('lock', 'lg')}<span>PatchCore API 서버 오프라인 — 신규 검사가 중단되었습니다. 기존 이력 조회와 검토 판정은 정상 이용할 수 있습니다.</span></div>` : ''}
 
@@ -2121,14 +2120,6 @@ function capture() {
   toast('촬영 완료 — 대기열에 추가했습니다 (시안: 샘플 이미지)');
 }
 
-/** 샘플 세트(정상 기판 4 · 불량 6종 각 1장)를 대기열에 한 번에 추가한다. 파일명으로 정답 불량 위치가 연결된다. */
-function loadSampleSet() {
-  if (U.running) return;
-  const names = [...SAMPLE_NORM.slice(0, 4), ...SAMPLE_ANOM.slice(0, 6)], room = MAX_BATCH - U.queue.length;
-  if (room < names.length) return toast(`대기열 자리가 부족합니다 (${names.length}장 필요 · 최대 ${MAX_BATCH}장)`);
-  queueAdd(names.map(sampleItem)); toast(`샘플 ${names.length}장을 추가했습니다 (공개 PCB 사진)`);
-}
-
 /** 파일 선택 창을 연다 (여러 장 선택 가능). */
 function pickFile() { if (!U.running) document.getElementById('fileInput').click(); }
 
@@ -2262,7 +2253,6 @@ function viewInspect() {
         <div class="insp-more">
           <button class="btn sm outline" ${U.running ? 'disabled' : ''} onclick="capture()">${ic('camera')}촬영 추가</button>
           <button class="btn sm outline" id="fmOpen" ${U.running ? 'disabled' : ''} onclick="openFileManager()" title="서버(${esc(S.settings.serverOs)}) 저장소 ${esc(S.settings.storagePath)} 에서 폴더·사진을 고릅니다">${ic('folder')}서버 저장소에서 선택</button>
-          <button class="btn sm outline" ${U.running ? 'disabled' : ''} onclick="loadSampleSet()" title="공개 PCB 사진 10장(정상 4장 + 불량 6종)을 대기열에 넣습니다">샘플 10장 불러오기</button>
         </div>
       </div>
       <div class="card"><div class="card-title">검사 목록 <span class="muted small">${total}장</span><span class="sp"></span>${done.length && !U.running ? `<button class="btn ghost" onclick="queueClearDone()">완료 항목 치우기</button>` : ''}<button class="btn ghost" ${U.running || !total ? 'disabled' : ''} onclick="queueClear()">목록 비우기</button></div>
@@ -3321,7 +3311,6 @@ function viewData() {
       <div class="card"><div class="card-title">내보내기</div>
         <div class="muted small mb12">이력 전체를 UTF-8(BOM) CSV로 내려받습니다. 엑셀에서 한글이 깨지지 않습니다.</div>
         <button class="btn primary block" onclick="exportCsv(true)">${ic('download')}전체 이력 CSV (${n}건)</button>
-        <div style="height:8px"></div><button class="btn outline block" onclick="exportStatsCsv()">${ic('chart')}통계 요약 CSV</button>
         <div class="note">.xlsx 출력은 후속 확장(OpenPyXL) 항목입니다.</div></div></div>
     <div class="card"><div class="card-title">보관 · 정리${adm ? '' : ' <span class="muted small">관리자 전용</span>'}</div>
       <div class="row between"><div style="flex:1;min-width:200px"><b>만료 이미지 정리</b><div class="small muted mt4">${S.settings.retention === '무제한' ? '보관 기간이 <b>무제한</b>이라 이미지를 자동 삭제하지 않습니다. 필요하면 설정 화면에서 기간을 정하세요.' : `보관 기간(${S.settings.retention})이 지난 원본 이미지를 삭제합니다. 검사 결과 기록은 유지됩니다.`}</div></div>

@@ -767,7 +767,7 @@ function spotOf(bx) { const b = bx[0]; return { x: Math.round(b.x + b.w / 2), y:
 const sampleItem = name => ({ name, src: sampleSrc(name), key: name, sample: true });
 /** 사이드 메뉴 정의 (8메뉴 — 과업지시서 구현결과(예상) 화면 구성 참고) */
 const MENUS = [
-  { id: 'dashboard', label: '대시보드', short: '홈', icon: 'grid' },
+  { id: 'dashboard', label: '홈', short: '홈', icon: 'grid' },
   { id: 'inspect',   label: 'PCB 검사', short: '검사', icon: 'scan' },
   { id: 'review',    label: '검사 관리', short: '관리', icon: 'check' },
   { id: 'history',   label: '검사 이력', short: '이력', icon: 'history' },
@@ -1307,14 +1307,6 @@ function capture() {
   toast('촬영 완료 — 대기열에 추가했습니다 (시안: 샘플 이미지)');
 }
 
-/** 샘플 세트(정상 기판 4 · 불량 6종 각 1장)를 대기열에 한 번에 추가한다. 파일명으로 정답 불량 위치가 연결된다. */
-function loadSampleSet() {
-  if (U.running) return;
-  const names = [...SAMPLE_NORM.slice(0, 4), ...SAMPLE_ANOM.slice(0, 6)], room = MAX_BATCH - U.queue.length;
-  if (room < names.length) return toast(`대기열 자리가 부족합니다 (${names.length}장 필요 · 최대 ${MAX_BATCH}장)`);
-  queueAdd(names.map(sampleItem)); toast(`샘플 ${names.length}장을 추가했습니다 (공개 PCB 사진)`);
-}
-
 /** 파일 선택 창을 연다 (여러 장 선택 가능). */
 function pickFile() { if (!U.running) document.getElementById('fileInput').click(); }
 
@@ -1442,8 +1434,7 @@ function viewInspect() {
         ${ic('upload', 'lg')}<div class="mt6"><b>PCB 사진을 여기로 끌어다 놓으세요</b></div><div class="small dz-note">또는 클릭해서 파일 선택 — <b>여러 장 동시 선택 가능</b> · 최대 ${MAX_BATCH}장 · PNG · JPG · BMP · WebP</div></div>
       <div class="row mt10" style="flex-wrap:wrap;gap:8px">
         <button class="btn sm outline" ${U.running ? 'disabled' : ''} onclick="capture()">${ic('camera')}촬영 추가</button>
-        <button class="btn sm outline" id="fmOpen" ${U.running ? 'disabled' : ''} onclick="openFileManager()" title="서버(${esc(S.settings.serverOs)})에 저장된 사진을 폴더째 둘러보며 여러 장을 고릅니다 · 현재 저장소: ${esc(S.settings.storagePath)}">${ic('folder')}서버 저장소에서 선택</button>
-        <button class="btn sm outline" ${U.running ? 'disabled' : ''} onclick="loadSampleSet()" title="공개 PCB 사진 10장(정상 기판 4장 + 불량 6종) — 정상·불량이 섞여 있어 의심 영역 표시를 바로 볼 수 있습니다">${ic('chip')}샘플 10장 불러오기</button></div></div>
+        <button class="btn sm outline" id="fmOpen" ${U.running ? 'disabled' : ''} onclick="openFileManager()" title="서버(${esc(S.settings.serverOs)})에 저장된 사진을 폴더째 둘러보며 여러 장을 고릅니다 · 현재 저장소: ${esc(S.settings.storagePath)}">${ic('folder')}서버 저장소에서 선택</button></div></div>
     <div class="card"><div class="card-title">검사 목록 · 결과<span class="sp"></span>${done.length && !U.running ? `<button class="btn sm outline" onclick="queueClearDone()">완료 항목 치우기</button>` : ''}</div>
       ${total ? `<div class="qsum"><div class="bar-track"><div class="bar-fill ok" style="width:${pct}%"></div></div><b>${done.length} / ${total}</b><span class="pill green">정상 ${done.length - anom.length}</span><span class="pill orange">이상 의심 ${anom.length}</span>${anom.length && !U.running ? `<button class="btn sm primary" onclick="openReview(${anom[0].rec.n})">이상 의심 건 판정하기</button>` : ''}</div>
         <div class="qlist">${q.map(row).join('')}</div>` : `<div class="empty">${ic('upload')}검사할 이미지가 없습니다.<br>위 영역에 사진을 끌어다 놓거나 파일을 선택하세요.</div>`}</div>
@@ -2355,7 +2346,6 @@ function viewData() {
       <div class="card"><div class="card-title">${ic('download', 'lg')}내보내기</div>
         <div class="muted small mb10">검사 이력 전체를 UTF-8(BOM) CSV로 내려받습니다. 엑셀에서 한글이 깨지지 않습니다.</div>
         <button class="btn primary block" onclick="exportCsv(true)">${ic('download')}전체 검사 이력 CSV (${n}건)</button>
-        <div style="height:8px"></div><button class="btn outline block" onclick="exportStatsCsv()">${ic('chart')}통계 요약 CSV</button>
         <div class="note">.xlsx 출력은 후속 확장(OpenPyXL) 항목입니다.</div></div></div>
     <div class="card"><div class="card-title">${ic('lock', 'lg')}보관 · 정리${adm ? '' : '<span class="sp"></span><span class="pill">관리자 전용</span>'}</div>
       <div class="row between"><div><b>만료 이미지 정리</b><div class="small muted">${S.settings.retention === '무제한' ? '보관 기간이 <b>무제한</b>이라 이미지를 자동 삭제하지 않습니다. 필요하면 시스템 설정에서 기간을 정하세요.' : `보관 기간(${S.settings.retention})이 지난 원본 이미지를 삭제합니다. 검사 결과 기록은 유지됩니다.`}</div></div>
