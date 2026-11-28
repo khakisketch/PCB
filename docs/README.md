@@ -61,7 +61,10 @@
 | `10_stats_light.png` · `11_data_light.png` | `SC-07` 통계 분석 · `SC-08` 데이터 관리 (라이트 · 관리자) |
 | `05_history_light.png` · `06_models_light.png` | `SC-04` 검사 이력 / `SC-05` PCB·모델 관리 (라이트) |
 | `07_mobile_inspect.png` · `08_mobile_review_dark.png` | 모바일(420px) 하단 탭바(4탭 + 더보기) — PCB 검사 / 검사 관리 (다크) |
-| `09_demo_viewer.png` | 환경별 UI 데모 뷰어 (데스크톱 · 태블릿 · 스마트폰 나란히 보기) |
+| `09_demo_viewer.png` | 환경별 UI 데모 뷰어 — 기본 데스크톱 프레임(태블릿 · 스마트폰 · 나란히 보기로 전환 가능) |
+| `12_filemanager_light.png` | `SC-02` 서버 저장소 파일 고르기 창 (라이트 · 관리자) |
+
+`demo.html` 기준이며, 2026-11-28에 디자인 점검 반영 화면으로 다시 찍었습니다(같은 파일 이름 · 크기, 04만 근거 이미지가 들어오게 높이 1280 → 1720px).
 
 ### PDF 렌더링 원본 (`print/`)
 

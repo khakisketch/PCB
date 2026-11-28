@@ -12,9 +12,6 @@
 ![과제](https://img.shields.io/badge/과제_2-외관불량_판정·데이터_정형화-0f172a?style=flat-square)
 ![Vision](https://img.shields.io/badge/Vision-PatchCore_이상탐지-2563eb?style=flat-square)
 ![Backend](https://img.shields.io/badge/Backend-FastAPI_·_PostgreSQL_·_MinIO-0d9488?style=flat-square)
-![Queue](https://img.shields.io/badge/검사-대기열_1건씩-16a34a?style=flat-square)
-![Demo](https://img.shields.io/badge/시안-v2.0-475569?style=flat-square)
-![Spec](https://img.shields.io/badge/백엔드_설계-v1.4-475569?style=flat-square)
 ![Status](https://img.shields.io/badge/단계-MVP_통합-d97706?style=flat-square)
 
 [**온라인 데모**](https://hy040504.github.io/pcb-demo/) &nbsp;·&nbsp;
@@ -41,43 +38,19 @@
 |---|---|
 | **문제** | 중소 제조기업은 고가 검사장비와 전용 AI 도입이 어렵고, 불량 학습 데이터도 부족합니다. |
 | **해법** | 정상 PCB 사진만으로 동작하는 `PatchCore` 이상탐지를 외부 엔진 API로 호출하고, 판정은 사람이 확인합니다. |
-| **지금 있는 것** | 클릭해 볼 수 있는 **웹 시안**(8메뉴 · 샘플 이미지 54장)과 **설계서 2종**(화면·기능 / 백엔드)입니다. 실제 서버는 아직 구현 전입니다. |
+| **지금 있는 것** | 클릭해 볼 수 있는 **웹 시안 2종**(`demo.html` · 리디자인 `demo2.html`, 8메뉴 · 샘플 이미지 54장)과 **설계서 2종**(화면·기능 / 백엔드)입니다. 실제 서버는 아직 구현 전입니다. |
 | **다음 단계** | 엔진 응답 검증 → FastAPI 서버 · MinIO · 검사 대기열 구현 → 웹 연동 · GB10 배포 |
 
 ## 목차
 
-1. [화면 미리보기](#1-화면-미리보기)
-2. [빠른 시작](#2-빠른-시작)
-3. [최근 업데이트](#3-최근-업데이트)
-4. [배경과 해결 과제](#4-배경과-해결-과제)
-5. [아이디어 타당성 검증](#5-아이디어-타당성-검증)
-6. [핵심 아키텍처](#6-핵심-아키텍처)
-7. [백엔드 설계 요약](#7-백엔드-설계-요약)
-8. [화면 구성](#8-화면-구성)
-9. [추진 일정](#9-추진-일정)
-10. [기술 스택](#10-기술-스택)
-11. [저장소 구조와 문서 보관함](#11-저장소-구조와-문서-보관함)
-12. [팀 구성](#12-팀-구성)
+**써 보기** — [1. 빠른 시작](#1-빠른-시작) · [2. 화면 미리보기](#2-화면-미리보기) · [3. 화면 구성](#3-화면-구성)  
+**왜 · 어떻게** — [4. 배경과 해결 과제](#4-배경과-해결-과제) · [5. 아이디어 타당성 검증](#5-아이디어-타당성-검증) · [6. 핵심 아키텍처](#6-핵심-아키텍처)  
+**구현 계획** — [7. 백엔드 설계 요약](#7-백엔드-설계-요약) · [8. 기술 스택](#8-기술-스택) · [9. 추진 일정](#9-추진-일정)  
+**참고** — [10. 최근 업데이트](#10-최근-업데이트) · [11. 저장소 구조와 문서 보관함](#11-저장소-구조와-문서-보관함) · [12. 팀 구성](#12-팀-구성)
 
 ---
 
-## 1. 화면 미리보기
-
-| 대시보드 (SC-01) · 라이트 | 검사 관리 + AI 판단 근거 (SC-03) · 다크 · 관리자 |
-|:---:|:---:|
-| <img src="./docs/assets/screenshots/02_dashboard_light.png" alt="대시보드" /> | <img src="./docs/assets/screenshots/04_review_overlay_dark.png" alt="검사 관리 Overlay" /> |
-| **PCB 검사 (SC-02)** | **PCB·모델 관리 (SC-05)** |
-| <img src="./docs/assets/screenshots/03_inspect_light.png" alt="PCB 검사" /> | <img src="./docs/assets/screenshots/06_models_light.png" alt="PCB 모델 관리" /> |
-| **검사 이력 (SC-04)** | **환경별 UI 데모 뷰어 (기본 진입)** |
-| <img src="./docs/assets/screenshots/05_history_light.png" alt="검사 이력" /> | <img src="./docs/assets/screenshots/09_demo_viewer.png" alt="환경별 UI 데모 뷰어" /> |
-| **통계 분석 (SC-07)** | **데이터 관리 (SC-08)** |
-| <img src="./docs/assets/screenshots/10_stats_light.png" alt="통계 분석" /> | <img src="./docs/assets/screenshots/11_data_light.png" alt="데이터 관리" /> |
-
-> **샘플 이미지 출처**: 데모의 PCB 사진은 공개 데이터셋입니다 — 정상 기판은 **PCB-DSLR**(TU Wien, CC BY 4.0) · **Roboflow `pcb_component_detection_2`**(CC BY 4.0) · **PKU-Market-PCB 원본 기판**, 불량 시연은 **PKU-Market-PCB**(베이징대, 실제 기판 사진에 불량을 **합성**한 데이터셋). 의심 영역 박스는 PKU 정답 위치로 표시한 시연 값이며 실제 AI 결과가 아닙니다. **PKU-Market-PCB는 라이선스가 확인되지 않아 공개 배포 전 확인이 필요합니다.** 출처·라이선스는 [`docs/assets/demo_images/SOURCES.md`](./docs/assets/demo_images/SOURCES.md), 원본 데이터셋 목록은 [`docs/assets/samples/README.md`](./docs/assets/samples/README.md)를 보세요.
-
----
-
-## 2. 빠른 시작
+## 1. 빠른 시작
 
 설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일 [`demo.html`](./demo.html)을 브라우저(Chrome · Edge)로 열면 됩니다. 리디자인 시안은 [`demo2.html`](https://hy040504.github.io/pcb-demo/demo2.html)입니다.
 
@@ -96,39 +69,57 @@
 
 ---
 
-## 3. 최근 업데이트
+## 2. 화면 미리보기
 
-전체 내역은 [**패치 노트 (CHANGELOG)**](./docs/패치노트_CHANGELOG.md)에 있습니다.
+| 대시보드 (SC-01) · 라이트 | 검사 관리 + AI 판단 근거 (SC-03) · 다크 · 관리자 |
+|:---:|:---:|
+| <img src="./docs/assets/screenshots/02_dashboard_light.png" alt="대시보드" /> | <img src="./docs/assets/screenshots/04_review_overlay_dark.png" alt="검사 관리 Overlay" /> |
+| **PCB 검사 (SC-02)** | **PCB·모델 관리 (SC-05)** |
+| <img src="./docs/assets/screenshots/03_inspect_light.png" alt="PCB 검사" /> | <img src="./docs/assets/screenshots/06_models_light.png" alt="PCB 모델 관리" /> |
+| **검사 이력 (SC-04)** | **환경별 UI 데모 뷰어 (기본 진입)** |
+| <img src="./docs/assets/screenshots/05_history_light.png" alt="검사 이력" /> | <img src="./docs/assets/screenshots/09_demo_viewer.png" alt="환경별 UI 데모 뷰어" /> |
+| **통계 분석 (SC-07)** | **데이터 관리 (SC-08)** |
+| <img src="./docs/assets/screenshots/10_stats_light.png" alt="통계 분석" /> | <img src="./docs/assets/screenshots/11_data_light.png" alt="데이터 관리" /> |
 
-### 2026-11-24 ~ 28 · 시안 디자인 검수 · 점검 · 정리
+캡처는 `demo.html` 기준이며 2026-11-28 디자인 점검 반영 화면입니다. 파일 목록과 촬영 조건은 [docs/README.md](./docs/README.md#웹-시안-화면-캡처-screenshots)에 있습니다.
 
-| 영역 | 내용 |
-|---|---|
-| **demo2 디자인 검수** | 외부 검수 지적 23건 반영(대비, 검토 화면 하단 고정 판정 바, 폰 카드형 표, 내비게이션, 장식 제거) — [CASE-004](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
-| **demo 작업대 · 다크 모드** | demo2의 의심 위치 작업대를 `demo.html` 검사 관리에 이식, 다크 모드에서 어둡던 글씨 · 알림 색 보정 — [CASE-001](./docs/cases/사례-01-demo-작업대-이식과-다크-모드-가독성-2026-11-24.md) |
-| **디자인 점검 (두 시안)** | 66개 규칙 점검으로 280px 가로 넘침 · 대비 미달 · 44px 미만 터치 영역 · 키보드 접근 · 글자 크기와 굵기 단계 정리, 이어서 코드 리뷰 지적 13건과 미적용 제안 8건 반영(간격 4/8, `demo.html` 폰 카드형 표 · 1280px 이상 메뉴 이름 · 대시보드 '검토 시작' 하나만 주 버튼 · 상태 사각 태그와 밑줄 탭) — [DESIGN_AUDIT.md](./DESIGN_AUDIT.md) |
-| **안 쓰는 코드 정리** | 화면에서 부르지 않던 함수 · CSS를 지움(`demo.html` 106줄, `demo2.html` 58줄, 화면 변화 없음) |
-| **검증** | Playwright로 두 시안 × 9화면 × 7폭(280~1920px) + 다크를 렌더링 점검(가로 넘침 · 대비 미달 · 잘림 0), Edge · Firefox · WebKit 회귀. 실제 기기와 화면 낭독기로는 확인하지 않음 |
+> **샘플 이미지 출처**: 데모의 PCB 사진은 공개 데이터셋입니다 — 정상 기판은 **PCB-DSLR**(TU Wien, CC BY 4.0) · **Roboflow `pcb_component_detection_2`**(CC BY 4.0) · **PKU-Market-PCB 원본 기판**, 불량 시연은 **PKU-Market-PCB**(베이징대, 실제 기판 사진에 불량을 **합성**한 데이터셋). 의심 영역 박스는 PKU 정답 위치로 표시한 시연 값이며 실제 AI 결과가 아닙니다. **PKU-Market-PCB는 라이선스가 확인되지 않아 공개 배포 전 확인이 필요합니다.** 출처·라이선스는 [`docs/assets/demo_images/SOURCES.md`](./docs/assets/demo_images/SOURCES.md), 원본 데이터셋 목록은 [`docs/assets/samples/README.md`](./docs/assets/samples/README.md)를 보세요.
 
-### 2026-11-23 · 백엔드 설계 확정 · 문서 정리
+---
 
-| 영역 | 내용 |
-|---|---|
-| **백엔드 설계서 v1.4** | 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 병합하고, v1.3에서 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가, v1.4에서 대시보드·통계를 팀 기획안 9.9절 기준 `GET /api/dashboard` 하나로 통합(응답 형식 변경, 조회용 View 4개 · `DashboardService` 추가). 저장소는 **MinIO**, 검사는 **대기열에서 1건씩**, 판정 `PASS/FAIL` · 역할 `USER/ADMIN` · DB는 PostgreSQL만 · 이력 목록은 `limit/offset`(기본 50) · 이미지 10MB 이하. 기능 17 · API 22 · 테이블 8 · 보안 규칙 7 |
-| **인증** | argon2id 해시 + DB 세션 쿠키(2시간) + 비밀번호 변경 시 세션 폐기 + CSRF(Origin) 검사 |
-| **서버 설계에서 뺀 시안 기능** | 서버 폴더 파일 관리자 · 데이터뱅크 파일 관리 · 보관 기간 정리 · 임계값 변경 · CSV 내보내기 (기획안에 없어 후속 후보로 분류, 시안 화면은 그대로) |
-| **문서 정리** | 설계서 5개 파일을 [`docs/03_설계서/`](./docs/03_설계서/)로 이동, 중복이던 `프로토타입_PCB_품질검사_웹MVP.html`을 삭제하고 `demo.html`로 통일 |
+## 3. 화면 구성
 
-### 2026-11-20 · 웹 시안 v2.0
+<p align="center"><img src="./docs/assets/illustrations/illust_4_lego_mvp.jpg" alt="모듈형 MVP 전략" width="72%" /></p>
 
-| 영역 | v2.0 변경 내용 |
-|---|---|
-| **환경별 데모 뷰어** | 시안 기본 화면을 데스크톱/태블릿/스마트폰 기기 프레임 뷰어로 유지 — 실제 웹은 별도 구현 예정 |
-| **구조 개편** | 담당자 피드백으로 12화면 → **6메뉴**, 이후 과업지시서 구현결과(예상) 화면을 참고해 **통계 분석 · 데이터 관리를 더한 8메뉴**로 확장 (설계서 v2.2) |
-| **AI 연동 방식** | PatchCore **직접 구현 대신 외부 API 호출만**(`InferenceAdapter`), 자체 모델은 `Custom PatchCore (추후 지원)` |
-| **권한** | 검사원 / 관리자 분리 — Heatmap · Mask · Overlay(AI 판단 근거)는 **관리자 전용** |
-| **서버 저장소 파일 관리자** | PCB 검사에서 팝업으로 서버 저장소 폴더를 탐색하며 이미지·폴더를 **다중 선택**해 대기열에 추가(시안은 가상 폴더) |
-| **검증** | 헤드리스 브라우저 스모크 테스트(KPI 120=108+7+5, 판정 불변, 스냅샷, 권한 잠금, 필터·CSV, 모달·테마) 통과 |
+### 웹 콘솔 (8메뉴 + 로그인, 900px 이하는 하단 탭바, `demo.html`은 1280px 이상에서 메뉴 이름 표시)
+
+| 화면 ID | 메뉴 | MVP 핵심 기능 |
+|:---:|---|---|
+| `SC-00` | 로그인 | 단일 카드, 수요기업 프리셋 4종 (검사원 / 관리자) |
+| `SC-01` | 대시보드 | 검사 현황 · 정상/불량 통계 · 검토 대기 현황 |
+| `SC-02` | PCB 검사 | PCB 종류 선택 · 사진 여러 장 드래그 앤 드롭/다중 선택 · 일괄 PatchCore API 호출 |
+| `SC-03` | 검사 관리 | 검사원 최종 판정 · 판정 사유 · 피드백 (+ 관리자 AI 판단 근거) |
+| `SC-04` | 검사 이력 | 결과 조회 · 검색 · 이미지 및 CSV 다운로드 |
+| `SC-05` | PCB·모델 관리 | PCB 종류 등록 · 모델 연결 · 모델 버전/임계값 관리 |
+| `SC-06` | 시스템 설정 | 카메라 · 저장소(보관 기간 · 서버 OS · 경로 · DB) · 사용자 관리 |
+| `SC-07` | 통계 분석 | 기간별 검사 추이(7 · 14일) · 품질 지표 · 통계 CSV (과거 일별 추이는 시연용 합성). 불량 유형 분포는 `demo2.html`에만 있고(실제 이력의 이미지 라벨 집계), `demo.html`은 서버 근거 데이터가 없어 MVP에서 제외 |
+| `SC-08` | 데이터 관리 | 데이터 현황 · PCB 종류별 데이터뱅크 업로드(관리자) · CSV 가져오기(컬럼 매핑 시연) · 내보내기 · 만료 이미지 정리(관리자) |
+
+사이드바 좌측 하단에는 **시스템 상태**(AI 모델 · 데이터베이스 · 저장소 · 서버)와 **계정 프로필 · 로그아웃** 블록이 있습니다.
+
+**후속 확장 예정:** 촬영 품질 자동 검사·보정, Best Frame 선정, Heatmap·Mask·Overlay 실데이터, 픽셀 직접 비교 정밀 검사, 자체 Memory Bank 학습 연결, PCB 종류 자동 인식, 전기적 결함 검사, 대량 배치 고도화(폴더 감시 · ZIP · 백그라운드 큐).
+
+### 단기간 완성도를 높이는 3가지 개발 기법
+
+<p align="center">
+  <img src="./docs/assets/illustrations/strategy_1_four_golden_cases.jpg" alt="4대 골든 시연 케이스" width="32%" />
+  <img src="./docs/assets/illustrations/strategy_2_mock_first_pipeline.jpg" alt="Mock-First 병렬 개발" width="32%" />
+  <img src="./docs/assets/illustrations/strategy_3_csv_mapper_funnel.jpg" alt="만능 CSV 매퍼" width="32%" />
+</p>
+
+- **4대 골든 시연 케이스:** 정상 통과 / 표면 스크래치 가불량 구제 / 배선 단선 + 전압강하 복합 불량 / 외관 정상 + 내부 냉납
+- **Mock-First 병렬 개발:** 프론트엔드와 AI 엔진 사이 `JSON API 계약`을 먼저 고정하고 병렬 개발 (백엔드 설계서의 `MockAdapter`)
+- **만능 CSV/Excel 칼럼 매퍼:** 어떤 성적서 양식도 드롭다운 매핑만으로 표준 스키마로 변환
 
 ---
 
@@ -290,39 +281,17 @@ stateDiagram-v2
 
 ---
 
-## 8. 화면 구성
+## 8. 기술 스택
 
-<p align="center"><img src="./docs/assets/illustrations/illust_4_lego_mvp.jpg" alt="모듈형 MVP 전략" width="72%" /></p>
-
-### 웹 콘솔 (8메뉴 + 로그인, 900px 이하는 하단 탭바)
-
-| 화면 ID | 메뉴 | MVP 핵심 기능 |
-|:---:|---|---|
-| `SC-00` | 로그인 | 단일 카드, 수요기업 프리셋 4종 (검사원 / 관리자) |
-| `SC-01` | 대시보드 | 검사 현황 · 정상/불량 통계 · 검토 대기 현황 |
-| `SC-02` | PCB 검사 | PCB 종류 선택 · 사진 여러 장 드래그 앤 드롭/다중 선택 · 일괄 PatchCore API 호출 |
-| `SC-03` | 검사 관리 | 검사원 최종 판정 · 판정 사유 · 피드백 (+ 관리자 AI 판단 근거) |
-| `SC-04` | 검사 이력 | 결과 조회 · 검색 · 이미지 및 CSV 다운로드 |
-| `SC-05` | PCB·모델 관리 | PCB 종류 등록 · 모델 연결 · 모델 버전/임계값 관리 |
-| `SC-06` | 시스템 설정 | 카메라 · 저장소(보관 기간 · 서버 OS · 경로 · DB) · 사용자 관리 |
-| `SC-07` | 통계 분석 | 기간별 검사 추이(7 · 14일) · 품질 지표 · 통계 CSV (과거 일별 추이는 시연용 합성). 불량 유형 분포는 `demo2.html`에만 있고(실제 이력의 이미지 라벨 집계), `demo.html`은 서버 근거 데이터가 없어 MVP에서 제외 |
-| `SC-08` | 데이터 관리 | 데이터 현황 · PCB 종류별 데이터뱅크 업로드(관리자) · CSV 가져오기(컬럼 매핑 시연) · 내보내기 · 만료 이미지 정리(관리자) |
-
-사이드바 좌측 하단에는 **시스템 상태**(AI 모델 · 데이터베이스 · 저장소 · 서버)와 **계정 프로필 · 로그아웃** 블록이 있습니다.
-
-**후속 확장 예정:** 촬영 품질 자동 검사·보정, Best Frame 선정, Heatmap·Mask·Overlay 실데이터, 픽셀 직접 비교 정밀 검사, 자체 Memory Bank 학습 연결, PCB 종류 자동 인식, 전기적 결함 검사, 대량 배치 고도화(폴더 감시 · ZIP · 백그라운드 큐).
-
-### 단기간 완성도를 높이는 3가지 개발 기법
-
-<p align="center">
-  <img src="./docs/assets/illustrations/strategy_1_four_golden_cases.jpg" alt="4대 골든 시연 케이스" width="32%" />
-  <img src="./docs/assets/illustrations/strategy_2_mock_first_pipeline.jpg" alt="Mock-First 병렬 개발" width="32%" />
-  <img src="./docs/assets/illustrations/strategy_3_csv_mapper_funnel.jpg" alt="만능 CSV 매퍼" width="32%" />
-</p>
-
-- **4대 골든 시연 케이스:** 정상 통과 / 표면 스크래치 가불량 구제 / 배선 단선 + 전압강하 복합 불량 / 외관 정상 + 내부 냉납
-- **Mock-First 병렬 개발:** 프론트엔드와 AI 엔진 사이 `JSON API 계약`을 먼저 고정하고 병렬 개발 (백엔드 설계서의 `MockAdapter`)
-- **만능 CSV/Excel 칼럼 매퍼:** 어떤 성적서 양식도 드롭다운 매핑만으로 표준 스키마로 변환
+| 구분 | 기술 |
+|---|---|
+| **Frontend** | 시안: 단일 HTML(`demo.html`). 서버 연동 단계: `React` · `TypeScript` · `Vite` (하위 기획안 기준) · `Pretendard` |
+| **Backend** | `Python 3.11` · `FastAPI` · `SQLAlchemy 2` · `Alembic` · `Pydantic v2` · `httpx` · `argon2-cffi` |
+| **Data** | `PostgreSQL`(검사 · 사용자 · 세션) · `MinIO`(검사 원본 · 결과 파일) |
+| **Vision AI** | 외부 `Industrial Defect Inspection` 엔진(`PatchCore`)을 `InferenceAdapter` 한 곳에서만 REST 호출 (모델 직접 구현 없음, 개발 중에는 `MockAdapter`) |
+| **Infra** | `NVIDIA DGX Spark`(GB10, ARM64) 한 대 · `Docker Compose` · `Nginx` · `Git / GitHub` |
+| **확장 (후속)** | Heatmap·Mask·Overlay 실데이터, 자체 Memory Bank, 사용자 검토 기반 학습 루프, `Upstage Solar API` · `Anthropic Claude API (MCP)` 등 능동 진단 |
+| **UI 리서치 · 도구** | `OriginKit` · `MotionSites` · `React Bits` · `Aceternity UI` · `21st.dev` · `Unicorn Studio` · shadcn MCP (`.mcp.json`, `components.json`) |
 
 ---
 
@@ -342,17 +311,39 @@ stateDiagram-v2
 
 ---
 
-## 10. 기술 스택
+## 10. 최근 업데이트
 
-| 구분 | 기술 |
+전체 내역은 [**패치 노트 (CHANGELOG)**](./docs/패치노트_CHANGELOG.md)에 있습니다.
+
+### 2026-11-24 ~ 28 · 시안 디자인 검수 · 점검 · 정리
+
+| 영역 | 내용 |
 |---|---|
-| **Frontend** | 시안: 단일 HTML(`demo.html`). 서버 연동 단계: `React` · `TypeScript` · `Vite` (하위 기획안 기준) · `Pretendard` |
-| **Backend** | `Python 3.11` · `FastAPI` · `SQLAlchemy 2` · `Alembic` · `Pydantic v2` · `httpx` · `argon2-cffi` |
-| **Data** | `PostgreSQL`(검사 · 사용자 · 세션) · `MinIO`(검사 원본 · 결과 파일) |
-| **Vision AI** | 외부 `Industrial Defect Inspection` 엔진(`PatchCore`)을 `InferenceAdapter` 한 곳에서만 REST 호출 (모델 직접 구현 없음, 개발 중에는 `MockAdapter`) |
-| **Infra** | `NVIDIA DGX Spark`(GB10, ARM64) 한 대 · `Docker Compose` · `Nginx` · `Git / GitHub` |
-| **확장 (후속)** | Heatmap·Mask·Overlay 실데이터, 자체 Memory Bank, 사용자 검토 기반 학습 루프, `Upstage Solar API` · `Anthropic Claude API (MCP)` 등 능동 진단 |
-| **UI 리서치 · 도구** | `OriginKit` · `MotionSites` · `React Bits` · `Aceternity UI` · `21st.dev` · `Unicorn Studio` · shadcn MCP (`.mcp.json`, `components.json`) |
+| **demo2 디자인 검수** | 외부 검수 지적 23건 반영(대비, 검토 화면 하단 고정 판정 바, 폰 카드형 표, 내비게이션, 장식 제거) — [CASE-004](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
+| **demo 작업대 · 다크 모드** | demo2의 의심 위치 작업대를 `demo.html` 검사 관리에 이식, 다크 모드에서 어둡던 글씨 · 알림 색 보정 — [CASE-001](./docs/cases/사례-01-demo-작업대-이식과-다크-모드-가독성-2026-11-24.md) |
+| **디자인 점검 (두 시안)** | 66개 규칙 점검으로 280px 가로 넘침 · 대비 미달 · 44px 미만 터치 영역 · 키보드 접근 · 글자 크기와 굵기 단계 정리, 이어서 코드 리뷰 지적 13건과 미적용 제안 8건 반영(간격 4/8, `demo.html` 폰 카드형 표 · 1280px 이상 메뉴 이름 · 대시보드 '검토 시작' 하나만 주 버튼 · 상태 사각 태그와 밑줄 탭) — [DESIGN_AUDIT.md](./DESIGN_AUDIT.md) |
+| **안 쓰는 코드 정리** | 화면에서 부르지 않던 함수 · CSS를 지움(`demo.html` 106줄, `demo2.html` 58줄, 화면 변화 없음) |
+| **검증** | Playwright로 두 시안 × 9화면 × 7폭(280~1920px) + 다크를 렌더링 점검(가로 넘침 · 대비 미달 · 잘림 0), Edge · Firefox · WebKit 회귀. 실제 기기와 화면 낭독기로는 확인하지 않음 |
+
+### 2026-11-23 · 백엔드 설계 확정 · 문서 정리
+
+| 영역 | 내용 |
+|---|---|
+| **백엔드 설계서 v1.4** | 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 병합하고, v1.3에서 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가, v1.4에서 대시보드·통계를 팀 기획안 9.9절 기준 `GET /api/dashboard` 하나로 통합(응답 형식 변경, 조회용 View 4개 · `DashboardService` 추가). 저장소는 **MinIO**, 검사는 **대기열에서 1건씩**, 판정 `PASS/FAIL` · 역할 `USER/ADMIN` · DB는 PostgreSQL만 · 이력 목록은 `limit/offset`(기본 50) · 이미지 10MB 이하. 기능 17 · API 22 · 테이블 8 · 보안 규칙 7 |
+| **인증** | argon2id 해시 + DB 세션 쿠키(2시간) + 비밀번호 변경 시 세션 폐기 + CSRF(Origin) 검사 |
+| **서버 설계에서 뺀 시안 기능** | 서버 폴더 파일 관리자 · 데이터뱅크 파일 관리 · 보관 기간 정리 · 임계값 변경 · CSV 내보내기 (기획안에 없어 후속 후보로 분류, 시안 화면은 그대로) |
+| **문서 정리** | 설계서 5개 파일을 [`docs/03_설계서/`](./docs/03_설계서/)로 이동, 중복이던 `프로토타입_PCB_품질검사_웹MVP.html`을 삭제하고 `demo.html`로 통일 |
+
+### 2026-11-20 · 웹 시안 v2.0
+
+| 영역 | v2.0 변경 내용 |
+|---|---|
+| **환경별 데모 뷰어** | 시안 기본 화면을 데스크톱/태블릿/스마트폰 기기 프레임 뷰어로 유지 — 실제 웹은 별도 구현 예정 |
+| **구조 개편** | 담당자 피드백으로 12화면 → **6메뉴**, 이후 과업지시서 구현결과(예상) 화면을 참고해 **통계 분석 · 데이터 관리를 더한 8메뉴**로 확장 (설계서 v2.2) |
+| **AI 연동 방식** | PatchCore **직접 구현 대신 외부 API 호출만**(`InferenceAdapter`), 자체 모델은 `Custom PatchCore (추후 지원)` |
+| **권한** | 검사원 / 관리자 분리 — Heatmap · Mask · Overlay(AI 판단 근거)는 **관리자 전용** |
+| **서버 저장소 파일 관리자** | PCB 검사에서 팝업으로 서버 저장소 폴더를 탐색하며 이미지·폴더를 **다중 선택**해 대기열에 추가(시안은 가상 폴더) |
+| **검증** | 헤드리스 브라우저 스모크 테스트(KPI 120=108+7+5, 판정 불변, 스냅샷, 권한 잠금, 필터·CSV, 모달·테마) 통과 |
 
 ---
 
@@ -409,6 +400,7 @@ stateDiagram-v2
 | **송재찬** | ㈜케이에스아이 · 컴퓨터공학 | 프로젝트 총괄 · 기술 설계 | 시스템 아키텍처, 데이터 융합 · 확장 진단 설계, 대외 협력 |
 | **정희태** | 서원대학교 · 컴퓨터공학 | 비전 AI 모델 · 기획 | ROI 전처리 · `PatchCore` 메모리 뱅크, 3종 모델 검증, PRD |
 | **연승현** | 서원대학교 · 컴퓨터공학 | 웹 서비스 · 데이터 연동 | 판정 · 피드백 UI, 대시보드, API · CSV 매핑 · 데이터뱅크 구현 |
+
 
 <br/>
 
