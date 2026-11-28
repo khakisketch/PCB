@@ -77,7 +77,7 @@
 | `design_review_print.html` | UI 디자인 개선 제안서 (8p) — 근거 캡처는 `design_review/` |
 
 PDF 재생성: Edge `--headless --print-to-pdf --no-pdf-header-footer --virtual-time-budget=8000`. `--no-pdf-header-footer`는 머리글 · 바닥글의 날짜와 파일 경로를 없앤다. `--virtual-time-budget`은 웹 글꼴(Pretendard)을 받을 때까지 기다린다. 빼면 맑은 고딕으로 찍히고, 화면·기능 설계서는 22쪽 → 23쪽이 된다.
-- `--headless=new`는 쓰지 않는다. 이 PC의 Edge 120에서는 아주 작은 페이지도 PDF · 스크린샷이 끝나지 않는다. Edge를 업데이트한 뒤에는 다시 확인한다.
+- `--headless=new`는 쓰지 않는다. 이 PC의 Edge 120에서는 아주 작은 페이지도 PDF · 스크린샷이 끝나지 않는다. Edge를 업데이트한 뒤에는 다시 확인한다(2026-11-28 기준 이 PC의 Edge 자동 업데이트는 다운로드 오류 `0x80040825`로 실패 중 — CASE-004 30절).
 - Playwright `page.pdf`는 기본 설정이면 태그 없는 PDF를 만든다.
 - 자세한 내용: CASE-004 29절.
 
