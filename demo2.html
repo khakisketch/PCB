@@ -212,9 +212,11 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 /* 모달 · 토스트 */
 #modal { position: fixed; inset: 0; z-index: 70; background: rgba(10, 14, 12, .5); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: var(--shadow-float); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 24px 24px; }
-#toasts { position: fixed; right: 16px; top: 76px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }   /* 아래쪽 고정 판정 바를 가리지 않게 위쪽에 띄운다 */
+#toasts { position: fixed; right: 16px; bottom: 88px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }   /* 아래쪽 고정 바(검사 시작 등) 위에 띄운다 */
+#toasts.up { top: 76px; bottom: auto; }   /* 검토 화면: 아래 판정 바를 가리지 않게 위쪽에 */
+@media (max-width: 700px) { #toasts { left: 16px; bottom: 148px; align-items: flex-end; } }   /* 폰: 하단 탭과 고정 바 위 */
 .toast { background: var(--text-1); color: var(--bg-card); padding: 12px 16px; border-radius: var(--r-card); font-size: 14px; box-shadow: var(--shadow-float); animation: tin .25s ease; max-width: 340px; }
-.toast:has(button) { display: flex; align-items: center; gap: 12px; max-width: 400px; }
+.toast:has(button) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: 440px; }
 .toast button { flex: none; min-height: 32px; padding: 4px 8px; background: none; border: 1px solid currentColor; border-radius: var(--r-ctl); color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 @media (max-width: 1199px), (pointer: coarse) { .toast button { min-height: 44px; min-width: 44px; } }
 @keyframes tin { from { transform: translateY(8px); opacity: 0; } }
@@ -300,7 +302,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .fm-crumbs button { background: none; border: 0; padding: 4px 8px; border-radius: var(--r-ctl); color: var(--text-2); cursor: pointer; font: inherit; }
 .fm-crumbs button:hover { background: var(--bg-muted); color: var(--text); }
 .fm-crumbs i { color: var(--text-3); font-style: normal; }
-.fm-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 188px 1fr; }
+.fm-main { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--fm-side, 188px) minmax(0, 1fr); }
 .fm-side { border-right: 1px solid var(--border); padding: 8px; overflow-y: auto; background: var(--bg-muted); display: flex; flex-direction: column; gap: 2px; }
 .fm-side button { display: flex; gap: 8px; align-items: center; text-align: left; background: none; border: 0; padding: 8px 8px; border-radius: var(--r-ctl); cursor: pointer; color: var(--text-2); font: inherit; font-size: 14px; }
 .fm-side .fm-local { justify-content: center; text-align: center; flex-wrap: wrap; }   /* 좁아서 한 줄에 안 들어가면 아이콘 아래로 내려 가운데에 둔다 */
@@ -880,7 +882,21 @@ kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--bo
 .main-inner:has(.rv-work) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .main-inner:has(.rv-work) > .page-head { margin-bottom: 0; border-bottom: 0; padding-bottom: 8px; }
 .rv-tabs { margin: 0 -28px; padding: 0 28px; flex: none; }
-.rv-work { flex: 1; min-height: 0; margin: 0 -28px; display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+.rv-work { flex: 1; min-height: 0; margin: 0 -28px; display: grid; grid-template-columns: var(--rv-list, 280px) minmax(0, 1fr); }
+.rv-work > .rv-side { grid-area: 1 / 1; } .rv-work > .rv-stage { grid-area: 1 / 2; }
+/* 구분선 손잡이: 선 위에 겹쳐 놓은 9px 띠. 끌거나 ← → 키로 너비를 바꾸고, 두 번 누르거나 Home 키로 처음 크기 */
+.psplit { z-index: 7; width: 9px; cursor: col-resize; touch-action: none; }
+.psplit::after { content: ''; display: block; width: 3px; height: 100%; margin: 0 auto; transition: background .15s ease; }
+.psplit:hover::after, .psplit:focus-visible::after, .psplit.drag::after { background: var(--primary); }
+.psplit:focus-visible { outline: none; }
+.rv-split-l { grid-area: 1 / 1; justify-self: end; margin-right: -5px; }
+.rv-split-i { grid-area: 1 / 2 / 3 / 3; justify-self: start; margin-left: -4px; }
+.fm-split { display: none; }
+@media (min-width: 641px) { .fm-main > .fm-side { grid-area: 1 / 1; } .fm-main > .fm-body { grid-area: 1 / 2; } .fm-split { display: block; grid-area: 1 / 1; justify-self: end; margin-right: -5px; } }
+@media (max-width: 1199px) { .rv-split-i { display: none; } }
+@media (max-width: 700px) { .rv-split-l { display: none; } }
+@media (pointer: coarse) { .psplit { width: 24px; } .rv-split-l, .fm-split { margin-right: -12px; } .rv-split-i { margin-left: -12px; } }
+body.splitting { cursor: col-resize; user-select: none; }
 .rv-side { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
 .rv-count { flex: none; margin: 0; padding: 8px 16px 8px; font-size: 12px; color: var(--text-3); }
 .rv-count b { color: var(--text-1); }
@@ -900,7 +916,7 @@ kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--bo
 .rv-h b { font-size: 14px; font-weight: 600; color: var(--text-1); white-space: nowrap; }
 .rv-item .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.rv-stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) auto auto; background: var(--bg-card); }
+.rv-stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--rv-info, 320px); grid-template-rows: minmax(0, 1fr) auto auto; background: var(--bg-card); }
 .rv-empty { grid-column: 1 / -1; align-self: center; }
 .rv-main { grid-area: 1 / 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; }
 .rv-hd { flex: none; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -1003,8 +1019,15 @@ kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--bo
 .rv-dock {
   grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 8px 20px;
   border-top: 1px solid var(--border-strong); background: var(--bg-card); z-index: 6;
+  container: rvdock / inline-size;
 }
 .rv-dock .sp { flex: 1; }
+.rv-dock > .btn.rv-undo { flex: none; min-width: 0; min-height: 44px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.rv-undo-m { display: none; }
+/* 판정 바의 폭 기준(패널 너비를 조절하면 화면 폭과 따로 변한다) */
+@container rvdock (max-width: 1080px) { .rv-stage .rv-dock .rv-keys { display: none; } }
+@container rvdock (max-width: 760px) { .rv-dock > .btn.rv-undo .t { display: none; } }
+@media (min-width: 1200px) { @container rvdock (max-width: 760px) { .rv-stage .rv-dock > .btn:not(.rv-undo) { min-width: 120px; } } }   /* 1199px 이하는 확정 버튼이 남는 폭을 나눠 쓴다 */
 .rv-dock-ai { display: none; }
 .rv-dock > .btn { min-height: 48px; min-width: 156px; font-size: 17px; font-weight: 600; }
 .rv-pager { display: inline-flex; align-items: center; gap: 8px; }
@@ -1012,12 +1035,12 @@ kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--bo
 .rv-pos { min-width: 58px; text-align: center; font-size: 14px; color: var(--text-2); }
 .rv-pos-x { display: none; }
 .rv-pos b { color: var(--text-1); font-weight: 600; }
-.rv-keys { font-size: 12px; color: var(--text-3); display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }
+.rv-keys { flex: none; white-space: nowrap; font-size: 12px; color: var(--text-3); display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }
 .rv-keys kbd { margin-left: 8px; }
 
 /* 태블릿(701~1199px): 목록 + 상세 2단. 상세 칸만 스크롤하고 판정 바는 그 아래에 붙어 있다 */
 @media (max-width: 1199px) {
-  .rv-work { grid-template-columns: 232px minmax(0, 1fr); }
+  .rv-work { grid-template-columns: var(--rv-list, 232px) minmax(0, 1fr); }
   .rv-stage { display: flex; flex-direction: column; overflow-y: auto; }
   .rv-main { flex: none; }
   .db-board { flex: none; min-height: 0; container-type: inline-size; padding: 16px 0; }
@@ -1055,6 +1078,8 @@ kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--bo
   @media (min-height: 580px) { .db-wrap { width: max(200px, min(100cqw - 20px, (100svh - 410px) * 1.357)); } }
   .db-call { display: none; }
   .rv-canvas-tools { flex-wrap: nowrap; }
+  .rv-canvas-tools .seg-pills { flex: none; }
+  @media (max-width: 380px) { .rv-canvas-tools { flex-wrap: wrap; } }   /* 아주 좁은 폰: 한 줄에 다 안 들어가 배율 버튼이 잘리던 것 — 줄을 바꾼다 */
   .rv-canvas-tools .rv-dl, .rv-canvas-tools .seg-pills button:nth-child(2) { display: none; }   /* 한 줄로: 다운로드는 확대 보기 안에 있고, 배율은 −로 되돌린다 */
   .rv-kv { padding: 0 16px 16px; }
   /* 폰의 판정 바: 윗줄은 이전 · AI 판정 한 줄 + 순번 · 다음, 아랫줄은 확정 버튼 두 개. 화면 높이와 상관없이 항상 보인다 */
@@ -1068,6 +1093,8 @@ kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--bo
   .rv-dock-ai { display: block; grid-area: ai; align-self: end; text-align: center; font-size: 14px; line-height: 1.4; color: var(--text-2); }
   .rv-dock-ai b { color: var(--text-1); }
   .rv-dock-ai b.bad { color: var(--bad); }
+  .rv-dock > .btn.rv-undo { display: none; }   /* 폰: 판정 바에 자리가 없어 정보 칸의 버튼(.rv-undo-m)과 알림의 되돌리기를 쓴다 */
+  .rv-undo-m { display: inline-flex; }
   .rv-dock > .btn.primary { grid-area: ok; margin-top: 8px; }
   .rv-dock > .btn.danger { grid-area: bad; margin-top: 8px; }
   /* 폭 340px 이하(구형 소형 폰): AI 줄이 한 줄에 들어오게 줄이고, 제목 줄이 두 줄이 되는 만큼 사진 높이를 더 제한한다 */
@@ -1266,6 +1293,7 @@ const ICONS = {
   dots: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
   minus: '<path d="M5 12h14"/>',
@@ -1451,15 +1479,16 @@ function thumbStyle(r) {
 /**
  * 토스트 알림을 3초간(동작 버튼이 있으면 6초간) 표시하고, 같은 글을 숨은 알림 영역(#srLive)에 넣어 화면 낭독기가 읽게 한다. 최근 3개만 남긴다.
  * @param {string} msg 표시할 메시지
- * @param {{label: string, fn: Function}} [act] 알림 안에 넣을 동작 버튼(예: 되돌리기)
+ * @param {{label: string, fn: Function}|{label: string, fn: Function}[]} [act] 알림 안에 넣을 동작 버튼(예: 되돌리기). 배열이면 여러 개
  */
 function toast(msg, act) {
   const box = document.getElementById('toasts'), el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
-  if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act.label; b.onclick = () => { el.remove(); act.fn(); }; el.appendChild(b); }
+  const acts = [].concat(act || []); box.classList.toggle('up', U.route === 'review');
+  acts.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.label; b.onclick = () => { el.remove(); a.fn(); }; el.appendChild(b); });
   box.appendChild(el); while (box.children.length > 3) box.firstElementChild.remove();   // 연달아 뜨면 화면을 덮으므로 최근 3개만 둔다
   // 화면 낭독기용: 처음부터 있는 숨은 알림 영역(aria-live)에 같은 글을 넣어 읽힌다(새로 붙인 요소만으로는 읽히지 않음).
-  const live = document.getElementById('srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg + (act ? ` — ${act.label} 버튼` : ''); }, 60);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, act ? 6000 : 2750);
+  const live = document.getElementById('srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg + (acts.length ? ` — ${acts.map(a => a.label).join(' · ')} 버튼` : ''); }, 60);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, acts.length ? 6000 : 2750);
 }
 
 /* ── 모션 헬퍼 ── */
@@ -2191,7 +2220,7 @@ async function runBatch() {
   if (aborted) { if (S.user) render(); return; }   // 로그아웃·데모 초기화로 중단: 새 상태에는 아무것도 저장하지 않는다
   render();
   const firstAnom = U.queue.find(q => q.rec && q.rec.final === null);
-  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`, !stopped && firstAnom ? { label: '검토하기', fn: () => openReview(firstAnom.rec.n) } : undefined);
+  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`, !stopped && firstAnom ? [{ label: '검토로 이동', fn: () => openReview(firstAnom.rec.n) }, { label: '계속 검사', fn: () => {} }] : undefined);
 }
 
 /**
@@ -2407,7 +2436,7 @@ function fmInner() {
         <button class="btn sm outline fm-vw" onclick="fmView('${m.view === 'list' ? 'grid' : 'list'}')" aria-label="${m.view === 'list' ? '격자로 보기' : '목록으로 보기'}" title="${m.view === 'list' ? '격자로 보기' : '목록으로 보기'}">${ic(m.view === 'list' ? 'grid' : 'list')}</button></div>
       <div class="fm-crumbs">${crumbs}</div><div class="fm-err" id="fmErr" role="alert">${esc(m.err)}</div>
       <div class="row mt6"><input class="inp" style="max-width:260px" id="fmQ" placeholder="이 폴더에서 파일 이름 검색" value="${esc(m.q)}" oninput="fmSearch(this.value)" aria-label="이 폴더에서 파일 이름 검색"><span class="small muted">서버 OS: <b>${esc(os)}</b> · ${os === 'Windows' ? '경로는 대소문자를 구분하지 않음' : '경로는 대소문자를 구분'}</span></div></div>
-    <div class="fm-main"><div class="fm-side"><div class="lbl">빠른 이동</div>${sc('/', '저장소 전체')}${sc('/입고', '입고 (촬영 사진)')}${sc('/보관', '보관 (검사 완료)')}
+    <div class="fm-main" style="${splitStyle(['fm'])}">${splitHtml('fm', 'fm-split', '빠른 이동 너비 조절')}<div class="fm-side"><div class="lbl">빠른 이동</div>${sc('/', '저장소 전체')}${sc('/입고', '입고 (촬영 사진)')}${sc('/보관', '보관 (검사 완료)')}
         <div class="lbl">내 컴퓨터</div><button class="fm-local" onclick="fmLocal()">${ic('upload')}내 컴퓨터에서 파일 선택</button></div>
       <div class="fm-body" id="fmBody">${fmBodyHtml()}</div></div>
     <div class="fm-foot" id="fmFoot">${fmFootHtml()}</div>`;
@@ -2475,7 +2504,7 @@ function fmToggle(i, shift) {
 /** 머리 줄 체크박스: 지금 보이는 이미지(하위 폴더 제외)를 모두 선택하고, 이미 모두 선택돼 있으면 해제한다. */
 function fmAllToggle() { const m = U.fm, vis = m.ents.filter(e => e.k === 'f'), all = vis.length && vis.every(e => m.sel.has(e.p)); vis.forEach(e => all ? m.sel.delete(e.p) : m.sel.add(e.p)); fmRedrawBody(); const c = document.getElementById('fmAll'); if (c) c.focus(); }
 /** 머리 줄 체크박스의 "일부 선택" 표시를 맞춘다 (indeterminate는 속성으로 쓸 수 없어 그린 뒤에 넣는다). */
-function fmSyncAll() { const c = document.getElementById('fmAll'); if (!c) return; const vis = U.fm.ents.filter(e => e.k === 'f'), n = vis.filter(e => U.fm.sel.has(e.p)).length; c.indeterminate = n > 0 && n < vis.length; }
+function fmSyncAll() { splitFit(); const c = document.getElementById('fmAll'); if (!c) return; const vis = U.fm.ents.filter(e => e.k === 'f'), n = vis.filter(e => U.fm.sel.has(e.p)).length; c.indeterminate = n > 0 && n < vis.length; }
 /** 내 컴퓨터의 파일 선택 창으로 전환한다. */
 function fmLocal() { closeModal(); pickFile(); }
 /** 선택한 이미지를 검사 대기열에 추가한다 (이미 담긴 경로 · 최대 장수 초과분은 제외). */
@@ -2678,7 +2707,7 @@ function viewReview() {
   const cur = S.inspections.find(r => r.n === U.rvSel), idx = cur ? list.findIndex(r => r.n === cur.n) : -1;
   const pager = extra => `<div class="rv-pager"><button class="btn sm outline" onclick="rvStep(-1)" ${idx <= 0 ? 'disabled' : ''} aria-label="이전 건" title="이전 건 (←)">${ic('arrowl')}</button><span class="rv-pos"><b>${idx + 1}</b> / ${list.length}<span class="rv-pos-x">${extra}</span></span><button class="btn sm outline" onclick="rvStep(1)" ${idx < 0 || idx >= list.length - 1 ? 'disabled' : ''} aria-label="다음 건" title="다음 건 (→)">${ic('arrow')}</button></div>`;
   let stage = U.rvFilter === 'pending' && !(U.rvQ || '').trim()
-    ? `<div class="empty ok rv-empty">검토 대기 건이 없습니다.<br><span class="small muted">모든 이상 의심 건의 최종 판정이 끝났습니다.</span><br><button class="btn sm outline mt10" onclick="rvSetFilter('all')">전체 보기</button></div>`
+    ? `<div class="empty ok rv-empty">검토 대기 건이 없습니다.<br><span class="small muted">모든 이상 의심 건의 최종 판정이 끝났습니다.</span><br><button class="btn sm outline mt10" onclick="rvSetFilter('all')">전체 보기</button>${canUndo() ? ' <button class="btn sm outline mt10" onclick="undoReview()">직전 판정 되돌리기</button>' : ''}</div>`
     : `<div class="empty rv-empty">조건에 맞는 검사가 없습니다.<br><button class="btn sm outline mt10" onclick="rvReset()">검색 지우고 전체 보기</button></div>`;
   if (cur) {
     const f = finalState(cur), anom = cur.ai === 'ANOMALY';
@@ -2733,6 +2762,7 @@ function viewReview() {
         </div>
       </div>
 
+      ${splitHtml('info', 'rv-split-i', '판정 정보 너비 조절')}
       <div class="rv-info">
         <div class="rv-ai">
           <span class="rv-ai-l">AI 판정</span>
@@ -2750,7 +2780,7 @@ function viewReview() {
           <textarea class="inp" id="rvMemo" placeholder="정상 확정이면 가불량 사유, 불량 확정이면 불량 내용" oninput="U.rvMemo=this.value">${esc(U.rvMemo || cur.memo)}</textarea>
         </div>
         <p class="note ${f === 'PENDING' ? 'hint' : ''}">${f === 'PENDING' ? '확정하면 다음 검토 대기 건으로 넘어갑니다.' : '이미 확정된 건입니다. 다시 확정하면 최종 판정이 바뀌고, AI 최초 판정은 그대로 남습니다.'}</p>
-        ${f === 'PENDING' ? '' : `<button class="btn sm outline" onclick="revertReview(${cur.n})">검토 대기로 되돌리기</button>`}
+        ${f === 'PENDING' ? '' : `<button class="btn sm outline rv-undo-m" onclick="revertReview(${cur.n})">검토 대기로 되돌리기</button>`}
         ${evidence}
       </div>
 
@@ -2766,13 +2796,17 @@ function viewReview() {
         ${pager(anom ? ` · 심각도 ${sev[1]}` : '')}
         ${S.settings.shortcuts === '사용 안 함' ? '' : '<span class="rv-keys"><kbd>N</kbd> 정상 <kbd>D</kbd> 불량 <kbd>←</kbd><kbd>→</kbd> 이동 <kbd>Ctrl+Z</kbd> 되돌리기</span>'}
         <span class="sp"></span>
+        ${f === 'PENDING'
+          ? `<button class="btn outline rv-undo" onclick="undoReview()" ${canUndo() ? '' : 'disabled'} aria-label="직전 판정 되돌리기" title="직전 판정 되돌리기 (Ctrl+Z)">${ic('undo')}<span class="t">직전 판정 되돌리기</span></button>`
+          : `<button class="btn outline rv-undo" onclick="revertReview(${cur.n})" aria-label="검토 대기로 되돌리기" title="이 건의 확정을 풀어 검토 대기로 되돌립니다">${ic('undo')}<span class="t">검토 대기로 되돌리기</span></button>`}
         <button class="btn primary" onclick="submitReview(${cur.n},'NORMAL')">${ic('ok')}정상 확정</button>
         <button class="btn danger" onclick="submitReview(${cur.n},'DEFECT')">${ic('x')}불량 확정</button>
       </div>`;
   }
   return `${pageHead('검토', '이상 의심 건의 최종 판정', `<div class="rv-search"><input class="inp" id="rvSearch" type="text" autocomplete="off" placeholder="ID · 번호 · 메모 검색" aria-label="검사 검색" value="${esc(U.rvQ)}" oninput="rvSearch(this.value)" onkeydown="if(event.key==='Enter')rvFirst()"><button class="icon-btn x" onclick="rvSearch('', true)" aria-label="검색어 지우기" title="검색어 지우기">${ic('x')}</button></div>`)}
     <div class="tabs rv-tabs" id="rvChips" role="tablist" aria-label="상태">${rvChipsHtml()}</div>
-    <div class="rv-work">
+    <div class="rv-work" style="${splitStyle(['list', 'info'])}">
+      ${splitHtml('list', 'rv-split-l', '검토 목록 너비 조절')}
       <aside class="rv-side" aria-label="검토 목록">
         <div class="rv-count" id="rvCount">${rvCountHtml(hits.length, list.length)}</div>
         <div class="rv-list" id="rvList">${list.map(r => `<button class="rv-item ${r.n === U.rvSel ? 'sel' : ''}" ${r.n === U.rvSel ? 'aria-current="true"' : ''} onclick="rvSelect(${r.n})"><span class="thumb" style="${thumbStyle(r)}"></span><span class="rv-item-b"><span class="rv-h"><b>${r.id}</b><span class="sr">, </span>${U.rvFilter === 'pending' ? '' : finalBadge(r)}</span><span class="small muted">${esc(r.pcb)} · AI ${r.score.toFixed(2)} · ${hhmm(r.at)}</span></span></button>`).join('') || '<div class="empty">목록이 비어 있습니다.</div>'}</div>
@@ -2799,6 +2833,8 @@ function submitReview(n, decision) {
   render();
 }
 
+/** 되돌릴 판정 기록이 있는지(데모를 초기화하기 전의 기록은 세지 않는다). */
+function canUndo() { return !!(U.undo && U.undo.some(e => e.s === S)); }
 /** 최종 판정 값의 이름. @param {?string} f null · NORMAL · DEFECT */
 function finalName(f) { return f === null ? '검토 대기' : f === 'NORMAL' ? '정상' : '불량'; }
 /** 판정 변경 기록 한 건을 적용하고 그 건의 검토 화면을 연다(되돌리기 · 다시 적용 공용). 데모를 초기화한 뒤의 옛 기록은 무시한다. */
@@ -2814,10 +2850,58 @@ function revertReview(n) {
   r.final = null; openReview(n); toast(`${r.id} 검토 대기로 되돌렸습니다`, { label: '되돌리기', fn: undoReview });
 }
 
+/* ── 패널 너비 조절 ──────────────────────────────────────────────────────────
+   구분선(.psplit)을 끌면 옆 패널의 너비(CSS 변수)가 바뀐다. 너비는 이 브라우저에 기억한다.
+   pane: 너비를 재는 패널, dir: 오른쪽으로 끌 때 넓어지면 1 · 좁아지면 -1, keep: 가운데 칸에 남겨 둘 최소 너비 */
+const SPLITS = {
+  list: { v: '--rv-list', host: '.rv-work', pane: '.rv-side', other: '.rv-info', min: 200, max: 520, dir: 1, keep: 380 },
+  info: { v: '--rv-info', host: '.rv-work', pane: '.rv-info', other: '.rv-side', min: 260, max: 600, dir: -1, keep: 380 },
+  fm: { v: '--fm-side', host: '.fm-main', pane: '.fm-side', other: null, min: 140, max: 360, dir: 1, keep: 260 },
+};
+let splitW = {}; try { splitW = JSON.parse(localStorage.getItem('ce-split') || '{}') || {}; } catch (e) {}
+/** 기억해 둔 너비를 CSS 변수 선언으로 돌려준다. @param {string[]} keys SPLITS의 키 */
+function splitStyle(keys) { return keys.filter(k => splitW[k] > 0).map(k => `${SPLITS[k].v}:${splitW[k]}px`).join(';'); }
+/** 구분선 손잡이 HTML (화면 낭독기에는 "구분선"으로, 값은 splitFit이 채운다). */
+function splitHtml(k, cls, label) { return `<div class="psplit ${cls}" data-split="${k}" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${label}" title="끌어서 너비 조절 · 두 번 누르면 처음 크기"></div>`; }
+/** 지금 패널 너비(px). */
+function splitNow(k, el) { const h = el.closest(SPLITS[k].host), p = h && h.querySelector(SPLITS[k].pane); return p ? p.offsetWidth : 0; }
+/**
+ * 너비를 적용한다. 패널 최소 · 최대와 가운데 칸 최소 너비 안으로 맞춘다.
+ * @param {string} k SPLITS의 키 @param {number} px 원하는 너비 @param {Element} el 손잡이 @param {boolean} keep true면 값을 기억한다(끌기 · 키), false면 화면에 맞추기만 한다
+ */
+function splitApply(k, px, el, keep) {
+  const c = SPLITS[k], h = el.closest(c.host); if (!h) return;
+  const o = c.other && innerWidth >= 1200 ? h.querySelector(c.other) : null, ow = o ? o.offsetWidth : 0;   // 1200px 미만에서는 판정 정보가 사진 아래로 내려가 옆자리를 차지하지 않는다
+  const w = Math.round(Math.max(c.min, Math.min(c.max, h.clientWidth - ow - c.keep, px)));
+  h.style.setProperty(c.v, w + 'px'); if (keep) splitW[k] = w;
+  el.setAttribute('aria-valuenow', w); el.setAttribute('aria-valuemin', c.min); el.setAttribute('aria-valuemax', c.max); el.setAttribute('aria-valuetext', w + '픽셀');
+}
+/** 처음 크기로 되돌린다. */
+function splitReset(k, el) { const h = el.closest(SPLITS[k].host); delete splitW[k]; if (h) h.style.removeProperty(SPLITS[k].v); splitSave(); splitFit(); }
+function splitSave() { try { localStorage.setItem('ce-split', JSON.stringify(splitW)); } catch (e) {} }
+/** 그린 뒤 · 창 크기가 바뀐 뒤: 기억한 너비가 지금 화면에 안 맞으면 맞춰 넣고, 손잡이의 값 속성을 채운다. */
+function splitFit() { document.querySelectorAll('.psplit').forEach(el => { if (!el.offsetParent) return; const k = el.dataset.split; if (splitW[k] > 0) splitApply(k, splitW[k], el, false); else { const w = splitNow(k, el), c = SPLITS[k]; el.setAttribute('aria-valuenow', w); el.setAttribute('aria-valuemin', c.min); el.setAttribute('aria-valuemax', c.max); el.setAttribute('aria-valuetext', w + '픽셀'); } }); }
+window.addEventListener('resize', splitFit);
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest && e.target.closest('.psplit'); if (!el || e.button > 0) return;
+  e.preventDefault(); const k = el.dataset.split, x0 = e.clientX, w0 = splitNow(k, el);
+  el.classList.add('drag'); document.body.classList.add('splitting'); try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  const mv = ev => splitApply(k, w0 + (ev.clientX - x0) * SPLITS[k].dir, el, true);
+  const up = () => { el.classList.remove('drag'); document.body.classList.remove('splitting'); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); splitSave(); };
+  el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+});
+document.addEventListener('dblclick', e => { const el = e.target.closest && e.target.closest('.psplit'); if (el) splitReset(el.dataset.split, el); });
+document.addEventListener('keydown', e => {
+  const el = e.target; if (!el.classList || !el.classList.contains('psplit')) return; const k = el.dataset.split;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { splitApply(k, splitNow(k, el) + (e.key === 'ArrowRight' ? 16 : -16) * SPLITS[k].dir, el, true); splitSave(); }
+  else if (e.key === 'Home') splitReset(k, el); else return;
+  e.preventDefault();
+});
+
 /* 검토 화면 단축키: N 정상 확정 · D 불량 확정 · ← → 이전/다음 · Ctrl+Z 되돌리기 · Ctrl+Y 다시 적용 (설정에서 끌 수 있다).
    입력 중이거나 모달·확대 뷰어가 열려 있으면 동작하지 않는다. 한글 입력 상태에서도 되도록 글자가 아니라 키 위치(code)로 본다. */
 document.addEventListener('keydown', e => {
-  if (!S.user || U.route !== 'review' || S.settings.shortcuts === '사용 안 함' || e.metaKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (!S.user || U.route !== 'review' || S.settings.shortcuts === '사용 안 함' || e.metaKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.classList && e.target.classList.contains('psplit'))) return;   // 구분선에서는 ← →가 너비 조절
   if (!document.getElementById('modal').classList.contains('hidden') || document.getElementById('vz')) return;
   if (e.ctrlKey) { if (e.code === 'KeyZ' && !e.shiftKey) undoReview(); else if (e.code === 'KeyY' || e.code === 'KeyZ') redoReview(); else return; }
   else if (e.code === 'ArrowRight') rvStep(1);
@@ -3385,7 +3469,7 @@ function render() {
   if (U.route === 'stats') S.statsSeenAt = Date.now();   // 통계 화면을 열면 통계 분석 알림 주기를 다시 센다
   app.innerHTML = shell((views[U.route] || viewDashboard)());
   const m = document.querySelector('.main'); if (m) m.scrollTop = top;
-  fitChartText();
+  fitChartText(); splitFit();
   playEnter(app);
 }
 

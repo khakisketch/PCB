@@ -212,7 +212,8 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .nav-item.active > .ic { color: var(--primary); }   /* 접힌 메뉴는 라벨이 숨어 굵기가 안 보이므로 아이콘 색으로도 표시 */
 .nav-item .cnt { margin-left: auto; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: var(--r-pill); background: var(--b-orange-bg); color: var(--b-orange-fg); }
 .nav-pin[aria-pressed="true"] { color: var(--primary); } @media (pointer: coarse) { .nav-pin { min-height: 44px; } } @media (max-width: 900px), (min-width: 1280px) { .nav-pin { display: none !important; } }
-.side-foot { margin-top: auto; padding-top: 16px; font-size: 13px; color: var(--text-3); }
+.rv-undo-row { display: flex; justify-content: flex-end; margin: 8px 0; }
+.side-foot { flex: none; margin-top: auto; padding-top: 16px; font-size: 13px; color: var(--text-3); }
 .main { flex: 1; overflow-y: auto; padding: 24px 28px 40px; }
 .main-inner { max-width: 1040px; margin: 0 auto; }
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
@@ -265,7 +266,7 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 .modal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-float); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 24px 24px; }
 #toasts { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }
 .toast { background: var(--text-1); color: var(--bg-card); padding: 12px 16px; border-radius: var(--r-md); font-size: 14px; box-shadow: var(--shadow-float); animation: tin .25s ease; max-width: 340px; }
-.toast:has(button) { display: flex; align-items: center; gap: 12px; max-width: 420px; }
+.toast:has(button) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: 460px; }
 .toast button { flex: none; min-height: 32px; padding: 4px 8px; background: none; border: 1px solid currentColor; border-radius: var(--r-md); color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 @media (max-width: 1199px), (pointer: coarse) { .toast button { min-height: 44px; min-width: 44px; } }
 @keyframes tin { from { transform: translateY(8px); opacity: 0; } }
@@ -984,16 +985,17 @@ function thumbStyle(r) {
 /**
  * 토스트 알림을 3초간 표시하고, 같은 글을 숨은 알림 영역(#srLive, 경고 문구는 #srAlert)에 넣어 화면 낭독기가 읽게 한다.
  * @param {string} msg 표시할 메시지 (경고 낱말이 있으면 경고 모양 · 즉시 낭독)
- * @param {{label: string, fn: Function}} [act] 알림 안에 넣을 동작 버튼(있으면 6초간 표시)
+ * @param {{label: string, fn: Function}|{label: string, fn: Function}[]} [act] 알림 안에 넣을 동작 버튼(있으면 6초간 표시). 배열이면 여러 개
  */
 function toast(msg, act) {
   const warn = /오프라인|끊겨|연결할 수|불가|없습니다|부족|제외|초과|차단|사유 미입력|만 전환|만 추가/.test(msg);
   const el = document.createElement('div'); el.className = 'toast ' + (warn ? 'warn' : 'ok'); el.textContent = msg;
-  if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act.label; b.onclick = () => { el.remove(); act.fn(); }; el.appendChild(b); }
+  const acts = [].concat(act || []);
+  acts.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.label; b.onclick = () => { el.remove(); a.fn(); }; el.appendChild(b); });
   const box = document.getElementById('toasts'); box.appendChild(el); while (box.children.length > 3) box.firstElementChild.remove();   // 연달아 뜨면 화면을 덮으므로 최근 3개만 둔다
   // 새로 붙인 요소의 role="status"는 화면 낭독기가 읽지 않아, 처음부터 있는 숨은 알림 영역에 같은 글을 넣어 읽힌다(경고는 role="alert" 영역).
-  const live = document.getElementById(warn ? 'srAlert' : 'srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg + (act ? ` — ${act.label} 버튼` : ''); }, 60);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, act ? 6000 : 2750);
+  const live = document.getElementById(warn ? 'srAlert' : 'srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg + (acts.length ? ` — ${acts.map(a => a.label).join(' · ')} 버튼` : ''); }, 60);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, acts.length ? 6000 : 2750);
 }
 
 /* ── 모션 헬퍼 ── */
@@ -1404,7 +1406,7 @@ async function runBatch() {
   if (aborted) { if (S.user) render(); return; }   // 로그아웃·데모 초기화로 중단: 새 상태에는 아무것도 저장하지 않는다
   render();
   const firstAnom = U.queue.find(q => q.rec && q.rec.final === null);   // 검사가 끝나면 알림에서 바로 검사 관리로 갈 수 있게
-  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`, !stopped && firstAnom ? { label: '검사 관리로 이동', fn: () => openReview(firstAnom.rec.n) } : undefined);
+  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`, !stopped && firstAnom ? [{ label: '검사 관리로 이동', fn: () => openReview(firstAnom.rec.n) }, { label: '계속 검사', fn: () => {} }] : undefined);
 }
 
 /**
@@ -1952,6 +1954,9 @@ function viewReview() {
           <div class="field mt12"><label>판정 사유 및 검사원 메모</label>
             <textarea class="inp" id="rvMemo" placeholder="판정 사유를 입력하는 영역 (정상 확정 시 가불량 사유, 불량 확정 시 불량 내용)" oninput="U.rvMemo=this.value">${esc(U.rvMemo || cur.memo)}</textarea></div>
           <div class="note">현재 상태: ${finalBadge(cur)}</div>
+          <div class="rv-undo-row">${f === 'PENDING'
+            ? `<button class="btn sm outline" onclick="undoReview()" ${canUndo() ? '' : 'disabled'} title="직전 판정 되돌리기 (Ctrl+Z)">직전 판정 되돌리기</button>`
+            : `<button class="btn sm outline" onclick="revertReview(${cur.n})" title="이 건의 확정을 풀어 검토 대기로 되돌립니다">검토 대기로 되돌리기</button>`}</div>
           <div class="note">${f === 'PENDING' ? '' : '이미 확정된 건입니다. 다시 누르면 최종 판정을 변경하며, AI 최초 판정은 그대로 보존됩니다. '}확정 판정과 사유는 피드백 데이터로 누적되어 추후 자체 모델(Custom PatchCore) 학습에 활용됩니다.</div>
         </div>
       </div>
@@ -1972,12 +1977,37 @@ function viewReview() {
 function submitReview(n, decision) {
   const r = S.inspections.find(x => x.n === n); if (!r) return;
   const memo = (document.getElementById('rvMemo') || { value: '' }).value.trim();
-  const wasPending = r.final === null; r.final = decision; r.memo = memo; U.rvMemo = ''; U.dbDef = 0; U.dbZ = 1;
+  const wasPending = r.final === null;
+  (U.undo = U.undo || []).push({ s: S, n, pf: r.final, pm: r.memo, nf: decision, nm: memo }); U.redo = [];
+  r.final = decision; r.memo = memo; U.rvMemo = ''; U.dbDef = 0; U.dbZ = 1;
   const rescue = r.ai === 'ANOMALY' && decision === 'NORMAL';
-  toast(`${r.id} ${decision === 'NORMAL' ? '정상' : '불량'} 확정${rescue ? ' (가불량 구제)' : ''}${decision === 'DEFECT' && !memo ? ' · 사유 미입력' : ''}`);
+  toast(`${r.id} ${decision === 'NORMAL' ? '정상' : '불량'} 확정${rescue ? ' (가불량 구제)' : ''}${decision === 'DEFECT' && !memo ? ' · 사유 미입력' : ''}`, { label: '되돌리기', fn: undoReview });
   if (wasPending) { const next = S.inspections.filter(x => x.final === null).sort((a, b) => b.n - a.n)[0]; U.rvSel = next ? next.n : r.n; }
   render();
 }
+
+/** 되돌릴 판정 기록이 있는지(데모를 초기화하기 전의 기록은 세지 않는다). */
+function canUndo() { return !!(U.undo && U.undo.some(e => e.s === S)); }
+/** 최종 판정 값의 이름. @param {?string} f null · NORMAL · DEFECT */
+function finalName(f) { return f === null ? '검토 대기' : f === 'NORMAL' ? '정상' : '불량'; }
+/** 판정 변경 기록 한 건을 적용하고 그 건을 검사 관리에서 연다(되돌리기 · 다시 적용 공용). */
+function applyFinal(e, final, memo) { const r = e.s === S && S.inspections.find(x => x.n === e.n); if (!r) return null; r.final = final; r.memo = memo; openReview(r.n); return r; }
+/** 직전 판정을 되돌린다 (Ctrl+Z · 알림과 검사 관리의 "되돌리기"). AI 최초 판정은 건드리지 않는다. */
+function undoReview() { const e = (U.undo || []).pop(); if (!e) return; const r = applyFinal(e, e.pf, e.pm); if (!r) return; (U.redo = U.redo || []).push(e); toast(`${r.id} 판정을 되돌렸습니다 (${finalName(e.pf)})`, { label: '다시 적용', fn: redoReview }); }
+/** 되돌린 판정을 다시 적용한다 (Ctrl+Y). */
+function redoReview() { const e = (U.redo || []).pop(); if (!e) return; const r = applyFinal(e, e.nf, e.nm); if (!r) return; U.undo.push(e); toast(`${r.id} 판정을 다시 적용했습니다 (${finalName(e.nf)})`, { label: '되돌리기', fn: undoReview }); }
+/** 확정한 건을 검토 대기로 되돌린다. @param {number} n 검사 번호 */
+function revertReview(n) {
+  const r = S.inspections.find(x => x.n === n); if (!r || r.final === null) return;
+  (U.undo = U.undo || []).push({ s: S, n, pf: r.final, pm: r.memo, nf: null, nm: r.memo }); U.redo = [];
+  r.final = null; openReview(n); toast(`${r.id} 검토 대기로 되돌렸습니다`, { label: '되돌리기', fn: undoReview });
+}
+/* 검사 관리 화면: Ctrl+Z 되돌리기 · Ctrl+Y 다시 적용. 입력 중이거나 창이 열려 있으면 동작하지 않는다(입력 칸은 브라우저의 글자 되돌리기를 쓴다). */
+document.addEventListener('keydown', e => {
+  if (!S.user || U.route !== 'review' || !e.ctrlKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || !document.getElementById('modal').classList.contains('hidden')) return;
+  if (e.code === 'KeyZ' && !e.shiftKey) undoReview(); else if (e.code === 'KeyY' || e.code === 'KeyZ') redoReview(); else return;
+  e.preventDefault();
+});
 
 /* ═══════════════════════════════════════════════════════════════════════════
    8. [메뉴 4] 검사 이력 — 결과 조회 · 검색 · 이미지 및 CSV 다운로드
