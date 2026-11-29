@@ -154,7 +154,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .divider { height: 1px; background: var(--border); margin: 16px 0; }
 .note { color: var(--text-3); font-size: 14px; margin-top: 8px; }
 .empty { text-align: center; color: var(--text-3); padding: 28px 8px; }
-.kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 14px; }
+.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; font-size: 14px; } .kv dd { overflow-wrap: anywhere; }   /* 폭 280px 모달에서 긴 값이 카드 밖으로 나가지 않게(Firefox · WebKit) */
 .kv dt { color: var(--text-3); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
