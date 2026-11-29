@@ -2001,7 +2001,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   8. [메뉴 4] 검사 이력 — 결과 조회 · 검색 · 이미지 및 CSV 다운로드
+   8. [메뉴 4] 검사 이력 — 결과 조회 · 검색 · 이미지 다운로드
    ═══════════════════════════════════════════════════════════════════════════ */
 /**
  * 현재 필터(기간·PCB·결과·검색어)에 맞는 검사 목록을 반환한다.
@@ -2029,13 +2029,13 @@ function viewHistory() {
   const all = filteredHistory(), per = 10, pages = Math.max(1, Math.ceil(all.length / per));
   U.hpage = Math.min(U.hpage, pages); const rows = all.slice((U.hpage - 1) * per, U.hpage * per);
   const sel = (key, opts) => `<select class="inp" style="width:auto" onchange="U.hf.${key}=this.value;U.hpage=1;render()">${opts.map(([v, l]) => `<option value="${v}" ${U.hf[key] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-  return `${pageHead('검사 이력', '결과 조회 · 검색 · 이미지 및 CSV 다운로드')}
+  return `${pageHead('검사 이력', '결과 조회 · 검색 · 이미지 다운로드')}
     <div class="card"><div class="row mb12">
       ${sel('period', [['all', '기간: 전체'], ['am', '기간: 오전'], ['pm', '기간: 오후'], ['eve', '기간: 저녁']])}
       ${sel('pcb', [['all', 'PCB 종류: 전체'], ...S.pcbs.map(p => [p.id, 'PCB 종류: ' + p.id])])}
       ${sel('result', [['all', '결과: 전체'], ['NORMAL', '결과: 정상'], ['DEFECT', '결과: 불량'], ['PENDING', '결과: 검토 대기']])}
       <input class="inp" style="width:170px" placeholder="검사 ID · 번호 검색" value="${esc(U.hf.q)}" onchange="U.hf.q=this.value;U.hpage=1;render()">
-      <span class="muted small">${all.length}건</span><button class="btn sm outline" style="margin-left:auto" onclick="exportCsv()">${ic('download')}CSV 다운로드</button></div>
+      <span class="muted small">${all.length}건</span></div>
       <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>번호</th><th>PCB 종류</th><th>AI 점수</th><th>AI 판정</th><th>최종 판정</th><th>검사 시각</th>${isAdmin() ? '<th>당시 임계값</th><th>모델</th>' : ''}</tr></thead><tbody>
       ${rows.map(r => `<tr tabindex="0" class="click ${r.ai === 'ANOMALY' ? 'anom' : ''}" aria-describedby="hintDetail" onclick="openDetail(${r.n})"><td class="c-main" data-l="번호">${r.n}</td><td>${pcbTag(r.pcb)}</td><td data-l="AI 점수"><span class="sc">${r.score.toFixed(2)}<i class="${r.score >= r.thr ? 'hi' : ''}"><b style="width:${Math.round(r.score * 100)}%"></b></i></span></td><td data-l="AI">${aiBadge(r.ai)}</td><td class="c-tag">${finalBadge(r)}</td><td>${mdhm(r.at)}</td>${isAdmin() ? `<td class="c-hide">${r.thr.toFixed(2)}</td><td class="c-hide">${r.ver}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${isAdmin() ? 8 : 6}" class="empty">${ic('history')}조건에 맞는 검사가 없습니다.<br><button class="btn sm outline mt10" onclick="U.hf={period:'all',pcb:'all',result:'all',q:''};U.hpage=1;render()">필터 초기화</button></td></tr>`}</tbody></table></div>
       <div class="pager"><button class="btn sm" ${U.hpage <= 1 ? 'disabled' : ''} onclick="U.hpage--;render()">이전</button><span class="small muted">${U.hpage} / ${pages}</span><button class="btn sm" ${U.hpage >= pages ? 'disabled' : ''} onclick="U.hpage++;render()">다음</button></div>
@@ -2061,18 +2061,6 @@ function openDetail(n) {
  * @returns {string} 이스케이프된 문자열
  */
 function csvCell(v) { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
-
-/**
- * 검사 이력을 CSV(UTF-8 BOM)로 내려받는다.
- * @param {boolean} [all] true 이면 필터와 무관하게 전체 이력 (데이터 관리 화면)
- */
-function exportCsv(all) {
-  const head = ['번호', '검사ID', 'PCB', '검사시각', 'AI점수', 'AI판정', '최종판정', '당시임계값', '모델버전', '판정사유'];
-  const rows = (all === true ? [...S.inspections].sort((a, b) => a.n - b.n) : filteredHistory()).map(r => [r.n, r.id, r.pcb, mdhm(r.at), r.score.toFixed(2), r.ai === 'ANOMALY' ? '이상' : '정상', { PENDING: '검토 대기', NORMAL: '정상', DEFECT: '불량' }[finalState(r)], r.thr.toFixed(2), r.ver, r.memo]);
-  const csv = '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'CircuitEye_검사이력_20261120.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(`CSV ${rows.length}건 다운로드`);
-}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    8-2. [메뉴 5] 통계 분석 — 기간별 추이 (시연용 합성 이력 포함)
@@ -2274,7 +2262,7 @@ function exportStatsCsv() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   8-3. [메뉴 6] 데이터 관리 — 현황 · CSV 가져오기(컬럼 매핑 시연) · 내보내기 · 보관·정리
+   8-3. [메뉴 6] 데이터 관리 — 현황 · CSV 가져오기(컬럼 매핑 시연) · 보관·정리
    ═══════════════════════════════════════════════════════════════════════════ */
 /** 가져오기 표준 항목 (컬럼 매핑 대상) */
 const IMPORT_FIELDS = [['pcb', 'PCB ID', ['pcb', 'pcb id', '제품', '제품id']], ['at', '검사 일시', ['검사시각', '검사일시', 'datetime', 'time', '일시']], ['result', '판정 결과', ['판정', '결과', 'result', '최종판정']], ['score', '이상 점수', ['점수', 'score', 'ai점수', 'anomaly']]];
@@ -2338,15 +2326,11 @@ function viewData() {
       <div class="tbl-wrap"><table class="tbl"><thead><tr>${imp.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${imp.rows.slice(0, 3).map(r => `<tr>${imp.head.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="runImport()">매핑 검증 · 가져오기</button></div>` : '';
   const bankCard = bankCardHtml(adm);
-  return `${pageHead('데이터 관리', '검사 데이터 현황 · PCB 종류별 데이터뱅크 · CSV 가져오기 · 내보내기 · 보관 정책')}
+  return `${pageHead('데이터 관리', '검사 데이터 현황 · PCB 종류별 데이터뱅크 · CSV 가져오기 · 보관 정책')}
     <div class="kpi-grid">${kpi('검사 레코드', n.toLocaleString() + '건', '정상 · 불량 · 대기 포함')}${kpi('저장 이미지', n + '장', '원본 촬영 이미지')}${kpi('사용 용량', gb.toFixed(1) + ' GB', '100 GB 중')}${kpi('보관 기간', S.settings.retention, adm ? '시스템 설정에서 변경' : '관리자 설정')}</div>
     ${bankCard}
-    <div class="split"><div class="card"><div class="card-title">${ic('upload', 'lg')}CSV 가져오기<span class="sp"></span><button class="btn sm outline" onclick="downloadSampleCsv()">샘플 CSV</button></div>
+    <div class="card"><div class="card-title">${ic('upload', 'lg')}CSV 가져오기<span class="sp"></span><button class="btn sm outline" onclick="downloadSampleCsv()">샘플 CSV</button></div>
         <label class="drop" style="display:block;cursor:pointer">${ic('folder', 'lg')}<div class="mt6"><b>CSV 파일 선택</b></div><div class="small">기업별 컬럼명이 달라도 표준 항목(PCB ID · 검사 일시 · 판정 · 점수)에 연결합니다</div><input type="file" accept=".csv,text/csv" style="display:none" onchange="onImportFile(this)"></label>${preview}</div>
-      <div class="card"><div class="card-title">${ic('download', 'lg')}내보내기</div>
-        <div class="muted small mb10">검사 이력 전체를 UTF-8(BOM) CSV로 내려받습니다. 엑셀에서 한글이 깨지지 않습니다.</div>
-        <button class="btn primary block" onclick="exportCsv(true)">${ic('download')}전체 검사 이력 CSV (${n}건)</button>
-        <div class="note">.xlsx 출력은 후속 확장(OpenPyXL) 항목입니다.</div></div></div>
     <div class="card"><div class="card-title">${ic('lock', 'lg')}보관 · 정리${adm ? '' : '<span class="sp"></span><span class="pill">관리자 전용</span>'}</div>
       <div class="row between"><div><b>만료 이미지 정리</b><div class="small muted">${S.settings.retention === '무제한' ? '보관 기간이 <b>무제한</b>이라 이미지를 자동 삭제하지 않습니다. 필요하면 시스템 설정에서 기간을 정하세요.' : `보관 기간(${S.settings.retention})이 지난 원본 이미지를 삭제합니다. 검사 결과 기록은 유지됩니다.`}</div></div>
         <button class="btn outline" ${adm ? '' : 'disabled'} onclick="purgeExpired()">지금 정리</button></div></div>`;

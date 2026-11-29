@@ -2902,7 +2902,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   8. [메뉴 4] 이력 — 결과 조회 · 검색 · 이미지 및 CSV 다운로드
+   8. [메뉴 4] 이력 — 결과 조회 · 검색 · 이미지 다운로드
    ═══════════════════════════════════════════════════════════════════════════ */
 /**
  * 현재 필터(기간·PCB·결과·검색어)에 맞는 검사 목록을 반환한다.
@@ -2938,7 +2938,7 @@ function viewHistory() {
   const cnt = k => k === 'all' ? base.length : base.filter(r => finalState(r) === k).length;
   const tab = (k, l) => `<button class="${cur === k ? 'on' : ''}" role="tab" aria-selected="${cur === k}" aria-label="${l} ${cnt(k)}건" onclick="U.hf.result='${k}';U.hpage=1;render()">${l}<b>${cnt(k)}</b></button>`;
   const sel = (key, label, opts) => `<select class="inp" aria-label="${label}" onchange="U.hf.${key}=this.value;U.hpage=1;render()">${opts.map(([v, l]) => `<option value="${v}" ${U.hf[key] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-  return `${pageHead('이력', '검사 결과 조회 · 검색 · CSV 다운로드', `<button class="btn sm outline" onclick="exportCsv()">${ic('download')}CSV 다운로드</button>`)}
+  return `${pageHead('이력', '검사 결과 조회 · 검색')}
     <div class="tabs hist-tabs" role="tablist" aria-label="최종 판정">${tab('all', '전체')}${tab('PENDING', '검토 대기')}${tab('DEFECT', '불량')}${tab('NORMAL', '정상')}</div>
     <button class="btn sm outline hist-toggle" aria-expanded="${hOpen}" aria-controls="hist-bar" onclick="U.hbar=!${hOpen};render()">${ic('search')}검색 · 필터${nAct ? `<b>${nAct}</b>` : ''}</button>
     <div class="hist-bar ${hOpen ? 'open' : ''}" id="hist-bar">
@@ -2978,18 +2978,6 @@ function openDetail(n) {
  * @returns {string} 이스케이프된 문자열
  */
 function csvCell(v) { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
-
-/**
- * 이력을 CSV(UTF-8 BOM)로 내려받는다.
- * @param {boolean} [all] true 이면 필터와 무관하게 전체 이력 (데이터 화면)
- */
-function exportCsv(all) {
-  const head = ['번호', '검사ID', 'PCB', '검사시각', 'AI점수', 'AI판정', '최종판정', '당시임계값', '모델버전', '판정사유'];
-  const rows = (all === true ? [...S.inspections].sort((a, b) => a.n - b.n) : filteredHistory()).map(r => [r.n, r.id, r.pcb, mdhm(r.at), r.score.toFixed(2), r.ai === 'ANOMALY' ? '이상' : '정상', { PENDING: '검토 대기', NORMAL: '정상', DEFECT: '불량' }[finalState(r)], r.thr.toFixed(2), r.ver, r.memo]);
-  const csv = '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'CircuitEye_검사이력_20261120.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(`CSV ${rows.length}건 다운로드`);
-}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    8-2. [메뉴 5] 통계 — 기간별 추이 · 불량 유형 분포 (시연용 합성 이력 포함)
@@ -3235,7 +3223,7 @@ function exportStatsCsv() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   8-3. [메뉴 6] 데이터 — 현황 · CSV 가져오기(컬럼 매핑 시연) · 내보내기 · 보관·정리
+   8-3. [메뉴 6] 데이터 — 현황 · CSV 가져오기(컬럼 매핑 시연) · 보관·정리
    ═══════════════════════════════════════════════════════════════════════════ */
 /** 가져오기 표준 항목 (컬럼 매핑 대상) */
 const IMPORT_FIELDS = [['pcb', 'PCB ID', ['pcb', 'pcb id', '제품', '제품id']], ['at', '검사 일시', ['검사시각', '검사일시', 'datetime', 'time', '일시']], ['result', '판정 결과', ['판정', '결과', 'result', '최종판정']], ['score', '이상 점수', ['점수', 'score', 'ai점수', 'anomaly']]];
@@ -3299,19 +3287,15 @@ function viewData() {
       <div class="tbl-wrap"><table class="tbl"><thead><tr>${imp.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${imp.rows.slice(0, 3).map(r => `<tr>${imp.head.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="runImport()">매핑 검증 · 가져오기</button></div>` : '';
   const bankCard = bankCardHtml(adm);
-  return `${pageHead('데이터', '저장소 사용량 · PCB 종류별 데이터뱅크 · CSV 가져오기 · 내보내기')}
+  return `${pageHead('데이터', '저장소 사용량 · PCB 종류별 데이터뱅크 · CSV 가져오기')}
     <section class="store ${lvl}" aria-label="저장소 사용량">
       <div class="store-hd"><h2 class="store-t">저장소 사용량 <b>${gb.toFixed(1)}</b> GB <span class="muted">/ 100 GB</span></h2><span class="store-s">${lvl === 'bad' ? '지금 정리가 필요합니다' : lvl === 'warn' ? '곧 정리가 필요합니다' : '여유 있음'} · 남은 용량 ${(100 - used).toFixed(1)} GB</span></div>
       <div class="store-bar" role="img" aria-label="100 GB 중 ${used.toFixed(1)}% 사용"><i style="width:${used}%"></i></div>
       <div class="store-meta"><span>검사 레코드 <b>${n.toLocaleString()}건</b></span><span>저장 이미지 <b>${n}장</b></span><span>보관 기간 <b>${esc(S.settings.retention)}</b>${adm ? ' · 설정에서 변경' : ''}</span></div>
     </section>
     ${bankCard}
-    <div class="split mt16"><div class="card"><div class="card-title">CSV 가져오기<span class="sp"></span><button class="btn sm outline" onclick="downloadSampleCsv()">샘플 CSV</button></div>
+    <div class="card mt16"><div class="card-title">CSV 가져오기<span class="sp"></span><button class="btn sm outline" onclick="downloadSampleCsv()">샘플 CSV</button></div>
         <label class="drop" style="display:block;cursor:pointer">${ic('folder', 'lg')}<div class="mt6"><b>CSV 파일 선택</b></div><div class="small">기업별 컬럼명이 달라도 표준 항목(PCB ID · 검사 일시 · 판정 · 점수)에 연결합니다</div><input type="file" accept=".csv,text/csv" style="display:none" onchange="onImportFile(this)"></label>${preview}</div>
-      <div class="card"><div class="card-title">내보내기</div>
-        <div class="muted small mb12">이력 전체를 UTF-8(BOM) CSV로 내려받습니다. 엑셀에서 한글이 깨지지 않습니다.</div>
-        <button class="btn primary block" onclick="exportCsv(true)">${ic('download')}전체 이력 CSV (${n}건)</button>
-        <div class="note">.xlsx 출력은 후속 확장(OpenPyXL) 항목입니다.</div></div></div>
     <div class="card"><div class="card-title">보관 · 정리${adm ? '' : ' <span class="muted small">관리자 전용</span>'}</div>
       <div class="row between"><div style="flex:1;min-width:200px"><b>만료 이미지 정리</b><div class="small muted mt4">${S.settings.retention === '무제한' ? '보관 기간이 <b>무제한</b>이라 이미지를 자동 삭제하지 않습니다. 필요하면 설정 화면에서 기간을 정하세요.' : `보관 기간(${S.settings.retention})이 지난 원본 이미지를 삭제합니다. 검사 결과 기록은 유지됩니다.`}</div></div>
         <button class="btn outline" ${adm ? '' : 'disabled'} onclick="purgeExpired()">지금 정리</button></div></div>`;
