@@ -432,7 +432,15 @@ details[open] > *:not(summary) { animation: fadein .35s ease; }
 .sum-rest { padding: 16px 24px; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
 .sum-head { font-size: 14px; color: var(--text-2); } .sum-head b { font-size: 20px; color: var(--text-1); font-variant-numeric: tabular-nums; }
 .sum-bar { display: flex; gap: 2px; height: 12px; border-radius: var(--r-md); overflow: hidden; }
-.sum-bar button { border: 0; padding: 0; min-width: 4px; transition: opacity .15s; } .sum-bar button:hover { opacity: .75; }
+.sum-bar button { border: 0; padding: 0; min-width: 4px; background: var(--c); transition: opacity .15s; } .sum-bar button:hover { opacity: .75; }
+/* 터치 화면: 12px 막대는 누르기 어려우므로 버튼 높이를 44px로 두고 막대는 가운데 12px만 그린다 */
+@media (max-width: 1199px) {
+  .sum-bar { height: 44px; overflow: visible; }
+  .sum-bar button { position: relative; background: none; }
+  .sum-bar button::before { content: ''; position: absolute; left: 0; right: 0; top: 16px; height: 12px; background: var(--c); }
+  .sum-bar button:first-child::before { border-radius: var(--r-md) 0 0 var(--r-md); }
+  .sum-bar button:last-child::before { border-radius: 0 var(--r-md) var(--r-md) 0; }
+}
 .sum-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--text-2); }
 .sum-legend button { background: none; border: 0; padding: 0; color: inherit; display: inline-flex; align-items: center; gap: 8px; } .sum-legend button:hover b { text-decoration: underline; }
 .sum-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; } .sum-legend b { color: var(--text-1); font-variant-numeric: tabular-nums; }
@@ -1239,7 +1247,7 @@ function viewDashboard() {
     <div class="sum"><div class="sum-lead"><span class="l">검토 대기</span><span class="sr">, </span><span class="v">${st.pending}</span><span class="sr">건, </span><span class="s">전체의 ${pc(st.pending)} · <button class="rs-link" onclick="gotoHistory('PENDING')">이력에서 보기</button></span>
         <div class="sum-cta">${first ? `<button class="btn primary" onclick="openReview(${first.n})">검토 시작</button><button class="btn outline" onclick="go('inspect')">새 검사</button>` : `<button class="btn primary" onclick="go('inspect')">새 검사 시작</button>`}</div></div>
       <div class="sum-rest"><div class="sum-head">오늘 <b>${st.total}</b>건 검사 · 08~19시</div>
-        <div class="sum-bar" role="img" aria-label="정상 ${st.normal}건, 불량 ${st.defect}건, 검토 대기 ${st.pending}건"><button style="flex:${st.normal};background:var(--good)" onclick="gotoHistory('NORMAL')" aria-label="정상 이력"></button><button style="flex:${st.defect};background:var(--bad)" onclick="gotoHistory('DEFECT')" aria-label="불량 이력"></button><button style="flex:${st.pending};background:var(--warn)" onclick="gotoHistory('PENDING')" aria-label="검토 대기 이력"></button></div>
+        <div class="sum-bar" role="img" aria-label="정상 ${st.normal}건, 불량 ${st.defect}건, 검토 대기 ${st.pending}건"><button style="flex:${st.normal};--c:var(--good)" onclick="gotoHistory('NORMAL')" aria-label="정상 이력"></button><button style="flex:${st.defect};--c:var(--bad)" onclick="gotoHistory('DEFECT')" aria-label="불량 이력"></button><button style="flex:${st.pending};--c:var(--warn)" onclick="gotoHistory('PENDING')" aria-label="검토 대기 이력"></button></div>
         <div class="sum-legend"><button onclick="gotoHistory('NORMAL')"><i style="background:var(--good)"></i>정상 확정 <b>${st.normal}</b> ${pc(st.normal)}</button><button onclick="gotoHistory('DEFECT')"><i style="background:var(--bad)"></i>불량 확정 <b>${st.defect}</b> ${pc(st.defect)}</button><button onclick="gotoHistory('all')">전체 이력 보기</button></div></div></div>
     <div class="split eq">
       <div class="card"><div class="card-title">일별 검사 추이 <span class="sr">, </span><span class="muted small">최근 7일</span><span class="sp"></span><button class="btn sm" onclick="go('stats')">통계 분석</button></div>${trendChart(statsData(7))}
