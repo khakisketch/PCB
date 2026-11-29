@@ -2,8 +2,8 @@
 # CircuitEye — 백엔드 상세 설계 기획서
 
 * **서비스명:** **CircuitEye (써킷아이)** — PCB 외관검사 웹 MVP의 서버(백엔드)
-* **버전:** **1.4** · 2026-11-26 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 **MinIO**, 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가. **v1.4: 대시보드·통계를 팀 하위 기획안 9.9절 기준으로 변경** — `GET /api/dashboard` 하나로 통합(API 23 → 22), 응답을 `inspection_counts` · `ai_counts` · `review_counts` · `daily` · `model_performance`로 바꾸고, 시간대별·불량 유형·TOP 5처럼 서버에 근거 데이터가 없는 항목은 제외, 조회용 View 4개와 `DashboardService` 구조를 추가)
-* **구성 범위:** 서버 기능 `BE-01` ~ `BE-{{N:funcs}}` · REST API {{N:apis}}(시안 설계서 13개 중 대시보드·통계 2개를 하나로 합친 12 + 신규 10) · DB 테이블 {{N:tables}}(기존 5 + 신규 3) · 보안 규칙 {{N:security}}
+* **버전:** **1.5** · 2026-11-29 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 **MinIO**, 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가. **v1.4: 대시보드·통계를 팀 하위 기획안 9.9절 기준으로 변경** — `GET /api/dashboard` 하나로 통합(API 23 → 22), 응답을 `inspection_counts` · `ai_counts` · `review_counts` · `daily` · `model_performance`로 바꾸고, 시간대별·불량 유형·TOP 5처럼 서버에 근거 데이터가 없는 항목은 제외, 조회용 View 4개와 `DashboardService` 구조를 추가. **v1.5: 시안의 '검토 대기로 되돌리기'와 '통계 분석 주기 알림'을 서버 설계에 반영** — `PUT /api/reviews/{id}`에 `final_judgment: null`(검토 대기로 되돌리기)과 `REVIEW_NOT_CONFIRMED` 오류를 추가하고, 통계 알림용 `GET·PUT /api/stats-reminder` · `POST /api/stats-reminder/seen`(API 22 → 23), `BE-18`, `app_settings` 테이블, `users.stats_seen_at`을 추가, '뺀 시안 기능' 표에서 두 기능을 삭제)
+* **구성 범위:** 서버 기능 `BE-01` ~ `BE-{{N:funcs}}` · REST API {{N:apis}}(시안 설계서 13개 중 대시보드·통계 2개를 하나로 합친 12 + 신규 11) · DB 테이블 {{N:tables}}(기존 5 + 신규 4) · 보안 규칙 {{N:security}}
 * **기준 문서:** 팀 기획 문서(GitHub `khakisketch/PCB` `main` `9851399`, 보관본 `docs/02_기획/팀_기획문서/`) — 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`, 상위 기획안 `PCB_상위기획안_v1.1`, 잠재적 결함 하위 설계서 `PCB_Potential_Defect_Low_Level_Design_v1.2`. 그 밖에 `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.3), 웹 MVP 시안 `demo.html`. 팀 문서끼리 다르면 MVP 범위 · DB · API는 하위 기획안, 개념 · 원칙 · 확장 방향은 상위 기획안을 따릅니다.
 * **수행 팀:** **KHAKISKETCH (카키스케치 — 송재찬 · 정희태 · 연승현)**
 * **자료 구분:** 설계 문서입니다. 아래의 **기간 · 성능 수치는 설계 목표(제안값)** 이며 측정 결과가 아닙니다. 참조 코드는 서버 환경에서 테스트하기 전의 참조 구현입니다.
@@ -39,8 +39,6 @@
 | 보관 기간 정리·저장소 설정(경로·OS·DB 종류) | SC-06 · FN-21 | 기획안은 보관 정책을 추후 검토로 둠 |
 | 임계값 변경 | SC-05 · FN-16 | 기획안은 엔진 임계값 사용, 자동 보정은 추후 |
 | 이력 CSV 내보내기 | SC-04 · FN-13 | 기획안에 없음 |
-| 확정한 판정을 검토 대기로 되돌리기 | SC-03 · FN-08~09 | 사용자 최종 판정 값은 `PASS` · `FAIL` 두 가지. 반대 판정으로 다시 확정하는 재판정(BE-07)만 지원 |
-| 통계 분석 주기 알림(정한 주기마다 통계 확인을 알림) | SC-01 · SC-06 | 기획안에 없음 |
 | Linux/Windows 겸용 경로 규칙 | — | 서버 폴더 탐색을 뺐으므로 불필요 |
 
 ### 잠재적 결함 모듈 통합 자리 (확장 · 이번 범위 아님)
@@ -215,6 +213,7 @@ MinIO와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
 | AI 정상 | `PASS` | `PASS` (자동 확정, `reviewed_by` NULL) | 엔진 판정이 정상 |
 | AI 이상 의심 | `FAIL` | NULL (검토 대기) | 엔진 판정이 이상 |
 | 사용자 확정 | 불변 | `PASS` 또는 `FAIL` | `PUT /api/reviews/{id}`, 재판정 가능. AI `FAIL`에 사용자 `PASS`는 오경보 후보로 기록 |
+| 검토 대기로 되돌림 | 불변 | NULL (`reviewed_by` · `reviewed_at`도 NULL, 사유는 유지) | 같은 `PUT`에 `final_judgment: null`. 완료(`COMPLETED`)한 검사만 되돌릴 수 있고, 이미 대기인 건은 `409 REVIEW_NOT_CONFIRMED`. 되돌리면 대시보드의 검토 완료 · 모델 성능 집계에서 빠지고 검토 대기에 다시 잡힘 |
 | 검사 실행 실패 | — | — | 검사 상태가 `FAILED`, 판정 없음(`FAIL` 판정과 다름) |
 
 ### 검사 상태와 대기열
@@ -331,6 +330,11 @@ CREATE TABLE audit_logs (
   actor_id INTEGER REFERENCES users(id), action TEXT NOT NULL, target TEXT,
   detail TEXT, ip TEXT, request_id TEXT
 );
+CREATE TABLE app_settings (                                        -- 서버 설정 값(키-값). 예: stats_reminder_days = '7' (행이 없으면 알림 끔)
+  key TEXT PRIMARY KEY, value TEXT NOT NULL,
+  updated_by INTEGER REFERENCES users(id), updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+ALTER TABLE users ADD COLUMN stats_seen_at TIMESTAMP;                -- 통계 화면을 마지막으로 연 시각(사용자별)
 CREATE TABLE sessions (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
   session_hash TEXT NOT NULL UNIQUE, expires_at TIMESTAMP NOT NULL, revoked_at TIMESTAMP,
@@ -414,7 +418,7 @@ SELECT * FROM inspections WHERE status = 'COMPLETED' AND final_judgment IS NULL;
 
 ## 3. REST API 전체 목록 ({{N:apis}}개)
 
-시안 설계서의 API 13개 중 대시보드(`/api/dashboard/summary`)와 통계(`/api/stats/summary`) 2개는 팀 기획안(9.9절)처럼 `GET /api/dashboard` 하나로 합쳐 12개로 하고, 백엔드 운영에 필요한 신규 10개(대기열·SSE·인증 3개·감사·헬스체크·취소·재검사·PCB↔모델 연결)를 더했습니다. 경로는 `/api/...`이며 `/v1` 접두사는 쓰지 않습니다. 팀 기획안은 필터 이름을 `pcb_registration_id` · `ai_model_id`로 쓰는데, 이 설계의 테이블 이름에 맞춰 `pcb_id` · `model_id`로 적었습니다(의미 동일).
+시안 설계서의 API 13개 중 대시보드(`/api/dashboard/summary`)와 통계(`/api/stats/summary`) 2개는 팀 기획안(9.9절)처럼 `GET /api/dashboard` 하나로 합쳐 12개로 하고, 백엔드 운영에 필요한 신규 11개(대기열·SSE·인증 3개·감사·헬스체크·취소·재검사·PCB↔모델 연결·통계 알림 주기)를 더했습니다. 경로는 `/api/...`이며 `/v1` 접두사는 쓰지 않습니다. 팀 기획안은 필터 이름을 `pcb_registration_id` · `ai_model_id`로 쓰는데, 이 설계의 테이블 이름에 맞춰 `pcb_id` · `model_id`로 적었습니다(의미 동일).
 
 {{T:apis}}
 
@@ -427,7 +431,7 @@ SELECT * FROM inspections WHERE status = 'COMPLETED' AND final_judgment IS NULL;
 | 오류 | `{code, message, request_id}` + 아래 오류 코드 표. 메시지는 한국어, 스택 트레이스는 응답에 넣지 않음. 인증 오류는 계정 존재 여부를 알리지 않음 |
 | 목록 | 이력·검토·감사: `limit`(기본 50, 최대 500)/`offset`, 최신 생성 순, 응답은 JSON 배열이며 전체 건수는 헤더 `X-Total-Count` |
 | 요청 ID | 모든 응답 헤더 `X-Request-ID`, 로그·감사에 같은 값 기록 |
-| 상태 변경 | 검토 확정은 `updated_at`을 함께 보내 서로 덮어쓰지 않게 하고(낙관적 잠금), 충돌은 `409 REVIEW_CONFLICT` |
+| 상태 변경 | 검토 확정과 검토 대기로 되돌리기는 `updated_at`을 함께 보내 서로 덮어쓰지 않게 하고(낙관적 잠금), 충돌은 `409 REVIEW_CONFLICT` |
 | 제한 | **요청 횟수 제한(rate limit)과 로그인 제한은 두지 않음.** 서버 보호는 이미지 10MB 상한과 **AI 검사 동시 1건**으로만 함 |
 
 ### 오류 코드
@@ -515,7 +519,7 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 | 보안 | PART 04 · 11장 보안 규칙 전부, CORS 허용 목록, 쿠키 보안 속성, 비밀정보 환경변수 |
 | 유지보수 | 라우터-서비스-어댑터 분리, 마이그레이션 필수, 판정·상태 전이 규칙은 서비스 한 곳 |
 | 확장성 | 단일 서버(MVP) → 동시 검사 수 상향·별도 Worker·다중 서버로 확장 가능한 어댑터 경계(`InferenceAdapter` · `ObjectStorage`) |
-| 감사 | 로그인·판정 변경·PCB·모델 변경·취소를 추가 전용으로 기록 |
+| 감사 | 로그인·판정 변경(검토 대기로 되돌리기 포함, 이전 판정 기록)·통계 알림 주기 변경·PCB·모델 변경·취소를 추가 전용으로 기록 |
 
 ## 2. 개발 일정 (제안 · 3인 기준, 확정 아님)
 
