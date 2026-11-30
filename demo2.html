@@ -567,7 +567,7 @@ body:has(.notif-pop) #toasts { top: auto; bottom: 96px; }   /* 알림 창과 같
    ≥1200px 이름 있는 사이드바(224px) · 701~1199px 레일(아이콘 + 12px 라벨) · ≤700px 하단 탭 5개(4 + 더보기)
    메뉴 이름은 모든 크기에서 같다: 홈 / 검사 / 검토 / 이력 / 통계 / 데이터 / 모델 / 설정 */
 .side {
-  width: 224px; flex: none; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px;
+  width: var(--nav-w, 224px); flex: none; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px;
   background: var(--frame); border-right: 1px solid var(--border); overflow-y: auto;
 }
 .nav-item {
@@ -927,12 +927,14 @@ kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--bo
 .psplit:hover::after, .psplit:focus-visible::after, .psplit.drag::after { background: var(--primary); }
 .psplit:focus-visible { outline: none; }
 .rv-split-l { grid-area: 1 / 1; justify-self: end; margin-right: -5px; }
+.nav-split { flex: none; align-self: stretch; position: relative; margin: 0 -5px; }   /* 왼쪽 메뉴 테두리선: 끌어서 메뉴 너비 조절 */
+@media (max-width: 1199px) { .nav-split { display: none; } }   /* 레일 · 하단 탭은 너비 고정 */
 .rv-split-i { grid-area: 1 / 2 / 3 / 3; justify-self: start; margin-left: -4px; }
 .fm-split { display: none; }
 @media (min-width: 641px) { .fm-main > .fm-side { grid-area: 1 / 1; } .fm-main > .fm-body { grid-area: 1 / 2; } .fm-split { display: block; grid-area: 1 / 1; justify-self: end; margin-right: -5px; } }
 @media (max-width: 1199px) { .rv-split-i { display: none; } }
 @media (max-width: 700px) { .rv-split-l { display: none; } }
-@media (pointer: coarse) { .psplit { width: 24px; } .rv-split-l, .fm-split { margin-right: -12px; } .rv-split-i { margin-left: -12px; } }
+@media (pointer: coarse) { .psplit { width: 24px; } .rv-split-l, .fm-split { margin-right: -12px; } .rv-split-i { margin-left: -12px; } .nav-split { margin: 0 -12px; } }
 body.splitting { cursor: col-resize; user-select: none; }
 .rv-side { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
 .rv-count { flex: none; margin: 0; padding: 8px 16px 8px; font-size: 12px; color: var(--text-3); }
@@ -1806,7 +1808,7 @@ function shell(content) {
       <button class="top-btn" onclick="logout()" aria-label="로그아웃" title="로그아웃">${ic('out')}</button>
       <div class="top-prof" title="${esc(S.user.company)}"><span class="avatar">${esc(S.user.name.slice(0, 1))}</span><span class="tp-n"><b>${esc(S.user.name)}</b><small>${adm ? '관리자' : '검사원'}</small></span></div>
     </header>
-    <div class="body-wrap">
+    <div class="body-wrap" style="${splitStyle(['nav'])}">
       <nav class="side" aria-label="주 메뉴">
         ${MENUS.map(m => `<button class="nav-item ${U.route === m.id ? 'active' : ''} ${m.sec ? 'sec' : ''}" ${U.route === m.id ? 'aria-current="page"' : ''} onclick="go('${m.id}')">${ic(m.icon, 'lg')}<span>${m.label}</span>${m.id === 'review' && st.pending ? `<span class="sr">, 검토 대기 </span><span class="cnt">${st.pending}</span><span class="sr">건</span>` : ''}${m.adminEdit && !adm ? `<span class="lk" title="조회 전용">${ic('lock')}</span>` : ''}</button>`).join('')}
         <button class="nav-item nav-more ${MENUS.some(m => m.sec && m.id === U.route) ? 'active' : ''}" onclick="openMore()">${ic('dots', 'lg')}<span>더보기</span></button>
@@ -1815,7 +1817,7 @@ function shell(content) {
             <span class="sys-row"><b>시스템 상태</b><span class="st ${sysBad.length ? 'off' : 'ok'}">${sysBad.length ? `이상 ${sysBad.length}건` : '모두 정상'}</span></span>${sysBad.map(([k, v]) => `
             <span class="sys-row">${k} <span class="st off">${v}</span></span>`).join('')}</div>
           <button class="demo-reset" onclick="resetDemo()">데모 데이터 초기화</button></div>
-      </nav>
+      </nav>${splitHtml('nav', 'nav-split', '메뉴 너비 조절')}
       <main class="main"><div class="main-inner">${content}</div></main>
     </div>
   </div>`;
@@ -2981,6 +2983,7 @@ const SPLITS = {
   list: { v: '--rv-list', host: '.rv-work', pane: '.rv-side', other: '.rv-info', min: 200, max: 520, dir: 1, keep: 380 },
   info: { v: '--rv-info', host: '.rv-work', pane: '.rv-info', other: '.rv-side', min: 260, max: 600, dir: -1, keep: 380 },
   fm: { v: '--fm-side', host: '.fm-main', pane: '.fm-side', other: null, min: 140, max: 360, dir: 1, keep: 260 },
+  nav: { v: '--nav-w', host: '.body-wrap', pane: '.side', other: null, min: 180, max: 360, dir: 1, keep: 640 },   // 왼쪽 메뉴(1200px 이상의 이름 있는 사이드바만)
 };
 let splitW = {}; try { splitW = JSON.parse(localStorage.getItem('ce-split') || '{}') || {}; } catch (e) {}
 /** 기억해 둔 너비를 CSS 변수 선언으로 돌려준다. @param {string[]} keys SPLITS의 키 */
@@ -3620,11 +3623,15 @@ function render() {
   const views = { dashboard: viewDashboard, inspect: viewInspect, review: viewReview, history: viewHistory, stats: viewStats, data: viewData, models: viewModels, settings: viewSettings };
   if (U.route === 'stats') S.statsSeenAt = Date.now();   // 통계 화면을 열면 통계 분석 알림 주기를 다시 센다
   const hq = document.getElementById('histQ'), hDraft = hq && hq.value !== U.hf.q ? hq.value : null;   // 이력 검색칸에 쓰다 만 글(검색 버튼을 누르기 전)은 필터를 바꿔 다시 그려도 지우지 않는다
+  // 화면 안쪽 스크롤 칸(검토 목록 · 사진 · 판정 정보)의 위치: 같은 화면을 다시 그릴 때(근거 보기 방식 · 배율 등) 맨 위로 튀지 않게 유지한다. 다른 건으로 옮기면 사진 · 판정 정보 칸은 처음부터
+  const INNER = ['.rv-list', '.rv-stage', '.rv-info'], innerKey = U.route + ':' + U.rvSel, innerTop = {}; INNER.forEach(s => { const e = document.querySelector(s); if (e) innerTop[s] = e.scrollTop; });
   const prevRows = new Map(); document.querySelectorAll('.qrow[data-uid]').forEach(e => prevRows.set(e.dataset.uid, e.getBoundingClientRect().top));   // 검사 목록 행의 이전 위치(FLIP 모션용)
   app.innerHTML = shell((views[U.route] || viewDashboard)());
   const m = document.querySelector('.main'); if (m) m.scrollTop = top;
   if (prevRows.size && !REDUCED) flipRows(prevRows);
   if (hDraft !== null) { const q = document.getElementById('histQ'); if (q) q.value = hDraft; }
+  if (render.innerKey && render.innerKey.split(':')[0] === U.route) INNER.forEach(s => { const e = document.querySelector(s); if (e && innerTop[s] != null && (s === '.rv-list' || render.innerKey === innerKey)) e.scrollTop = innerTop[s]; });
+  render.innerKey = innerKey;
   fitChartText(); splitFit();
   playEnter(app);
 }
