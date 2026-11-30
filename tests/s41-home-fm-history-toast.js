@@ -1,3 +1,4 @@
+// 41절 회귀(demo2): 홈 제목 · 버튼 한 줄 정렬, 서버 저장소 파일 창 버튼 배치 · 넘침 · 선택 문구, 이력 검색 · 필터 버튼 줄, 카드형 알림(토스트) 크기 · 동작 줄이기 · 검토 이동. 사용: node s41-home-fm-history-toast.js <edge|firefox|webkit>
 const pw = require('playwright'); const { pathToFileURL } = require('url'); const path = require('path');
 const F = require('path').join(__dirname, '..', 'demo2.html'), B = process.argv[2] || 'edge';
 const url = (role, theme, route) => pathToFileURL(F).href + `?embed=1&nosplash=1&role=${role}&theme=${theme}#${route}`;

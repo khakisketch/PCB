@@ -1,3 +1,4 @@
+// 46절 회귀(demo2): 왼쪽 메뉴 너비 손잡이(넓힘 · 좁힘 · 두 번 클릭 복귀, 좁은 화면엔 없음)와 AI 판단 근거 버튼을 눌러도 위치 · 스크롤이 튀지 않는지.
 const pw = require('playwright'); const { pathToFileURL } = require('url');
 const F = require('path').join(__dirname, '..', 'demo2.html');
 (async () => {

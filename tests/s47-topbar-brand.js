@@ -1,3 +1,4 @@
+// 47절 회귀(demo2): 폭별 상단바 "CircuitEye" 이름과 API 상태 표시(PC · 태블릿 · 폰 · 아주 좁은 폭, 온라인/오프라인), 상단바 넘침.
 const pw = require('playwright'); const { pathToFileURL } = require('url'); const path = require('path');
 const F = require('path').join(__dirname, '..', 'demo2.html');
 (async () => {

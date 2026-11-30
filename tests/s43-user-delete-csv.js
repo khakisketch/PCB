@@ -1,3 +1,4 @@
+// 43절 회귀(demo2): 머리 줄(제목 · 갱신 시각) 배치, 이력 CSV 내보내기(버튼 위치 · 높이, BOM · 열 수 · 필터 반영 · 파일명 · 수식 방지), 사용자 삭제 · 되돌리기 · 본인 삭제 막기 · 검사원에겐 숨김. 사용: node s43-user-delete-csv.js <edge|firefox|webkit>
 ﻿const pw = require('playwright'); const { pathToFileURL } = require('url'); const fs = require('fs'); const path = require('path');
 const F = require('path').join(__dirname, '..', 'demo2.html'), B = process.argv[2] || 'edge', OUT = path.join(__dirname, 'out', 'f43'); fs.mkdirSync(OUT, { recursive: true });
 (async () => {

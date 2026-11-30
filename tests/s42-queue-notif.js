@@ -1,3 +1,4 @@
+// 42절 회귀(demo2): 알림 배지 수, 알림 창 항목 순서 · 개수 · "외 N건", 읽음 · 검토 버튼 평소/hover 모양 · 터치 높이, 읽음 처리와 검토 화면 이동. 사용: node s42-queue-notif.js <edge|firefox|webkit>
 const pw = require('playwright'); const { pathToFileURL } = require('url'); const path = require('path');
 const F = require('path').join(__dirname, '..', 'demo2.html'), B = process.argv[2] || 'edge', OUT = path.join(__dirname, 'out', 'nf'); require('fs').mkdirSync(OUT, { recursive: true });
 (async () => {

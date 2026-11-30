@@ -1,3 +1,4 @@
+// 47절 회귀(demo2): 알림 창 "모두 읽기" 버튼 모양 · 터치 높이, 누른 뒤 배지 · 항목이 비고 실제 검토 대기 수는 그대로인지, 항목 클릭 시 검토 화면 이동.
 const pw = require('playwright'); const { pathToFileURL } = require('url'); const path = require('path');
 const F = require('path').join(__dirname, '..', 'demo2.html');
 (async () => {
