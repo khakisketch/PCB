@@ -16,7 +16,7 @@ export const FUNCS = [
   ["BE-08","이력 조회","기간·PCB·모델·상태·결과·검색어 필터, `limit`/`offset` 목록","인덱스 사용, 최신 생성 순 기본 50건, 전체 건수는 `X-Total-Count` 헤더","전체","SC-04 · FN-11~13","P0"],
   ["BE-09","대시보드·통계 집계","검사 상태별 건수 · AI 판정 건수 · 검토 완료·대기 건수 · 일별 PASS/FAIL · 모델별 성능(일치율·오경보율·검출률·평균 AI 소요시간)을 `GET /api/dashboard` 한 곳에서 제공","`DashboardService`가 DB View의 집계용 건수를 받아 비율을 계산(View는 건수·시간 합계만 제공, 원본 데이터 중복 저장 없음). 기간은 KST이며 검사 **생성일** 기준 코호트(자정 이후 완료돼도 생성일에 반영, 지금 상태로 집계). 일치율 = (AI PASS·사용자 PASS + AI FAIL·사용자 FAIL) ÷ 검토 완료, 오경보율 = AI FAIL·사용자 PASS ÷ 사용자 PASS 전체, 검출률 = AI FAIL·사용자 FAIL ÷ 사용자 FAIL 전체, 평균 AI 소요시간 = `inference_ms` 평균(초). 검토 완료 = `COMPLETED` 중 `final_judgment`가 있는 건(AI 정상 자동 확정 건 포함), 검토 대기 = `COMPLETED` 중 `final_judgment`가 NULL. 분모가 0이면 null. 모든 조회에 날짜·PCB·모델 필터를 적용. 사용자 판정 기반 운영 지표이며 독립 정답이 보장된 검출 성능이 아님. 결과 캐시는 선택(적용하면 60초)","전체","SC-01 · SC-07 · FN-20","P1"],
   ["BE-10","PCB·모델·연결 관리","PCB 등록 · 모델 조회·상태 변경(ACTIVE/DEVELOPING/INACTIVE) · PCB↔모델 연결(다대다)","검사 가능 여부 = 연결 활성 + 모델 ACTIVE, 같은 쌍 중복 등록은 409, 비활성 연결은 PATCH로 재활성화, 실행 어댑터 매핑이 없는 모델은 활성화하지 않음, 변경은 이후 검사에만 적용, 변경 감사 기록","조회 전체/변경 ADMIN","SC-05 · FN-14~16","P0"],
-  ["BE-11","감사 로그","로그인 · 판정 변경 · PCB·모델·연결 변경 · 취소 이벤트 기록","추가 전용 테이블, 사용자 · IP · 요청 ID 포함, 관리자만 조회","ADMIN","(신규)","P1"],
+  ["BE-11","감사 로그","로그인 · 판정 변경 · PCB·모델·연결 변경 · 사용자 삭제·삭제 취소 · 취소 이벤트 기록","추가 전용 테이블, 사용자 · IP · 요청 ID 포함, 관리자만 조회","ADMIN","(신규)","P1"],
   ["BE-12","헬스체크·메트릭","서버 생존·준비 상태, 외부 API·DB·MinIO 점검, 요청 지표","/healthz(프로세스) · /readyz(DB·MinIO·어댑터), Prometheus 호환 /metrics(내부망), 대기열 길이 포함","공개/내부","FN-19","P1"],
   ["BE-13","오류 처리·요청 ID","표준 오류 응답 · 요청 ID 부여 · 구조화 로그","`{code, message, request_id}` 형식, 스택 트레이스는 로그에만, 한글 메시지","내부","전 화면","P0"],
   ["BE-14","마이그레이션·시드","Alembic 마이그레이션, 개발·시연용 시드 120건","시안과 동일한 시드(PASS 108 · FAIL 7 · 검토 대기 5), 시드 이미지는 MinIO에 적재, PostgreSQL 전용(개발 PC도 같은 DB 사용)","내부","운영","P0"],
@@ -38,7 +38,7 @@ export const APIS = [
   ["8","GET /api/inspections/{id}/evidence","AI 판단 근거(Heatmap PNG · Anomaly Map NPY)","id, kind(heatmap·anomaly_map)","200 image/png 또는 application/octet-stream(NPY)","403 · 404 · 501 EVIDENCE_NOT_SUPPORTED","ADMIN","SC-03","기존"],
   ["9","GET·POST /api/pcbs","PCB 목록·등록","POST {name(≤30자), model_id}","200 / 201","403 · 409 PCB_DUPLICATE · 422","조회 전체/등록 ADMIN","SC-05","기존"],
   ["10","GET /api/models · PATCH /api/models/{id}/status","모델 조회 · 상태 변경(ACTIVE · DEVELOPING · INACTIVE)","PATCH {status}","200","403 · 404 · 409 ADAPTER_NOT_MAPPED","조회 전체/전환 ADMIN","SC-05","기존(항목 변경)"],
-  ["11","GET·POST·PATCH /api/users","사용자 조회·추가·활성 전환·비밀번호 변경·재설정(그 계정의 세션 즉시 폐기)","POST {name, company, role(USER·ADMIN), password} · PATCH {is_active?, password?}","200 / 201","403 · 409 · 422","조회 전체/변경 ADMIN(본인 비밀번호 변경은 본인)","SC-06","기존"],
+  ["11","GET·POST·PATCH·DELETE /api/users","사용자 조회·추가·활성 전환·비밀번호 변경·재설정(그 계정의 세션 즉시 폐기)·삭제·삭제 취소. 삭제는 소프트 삭제(`deleted_at` 기록): 목록·로그인에서 빠지고 그 계정의 세션을 즉시 폐기하지만, 그 계정이 만든 검사·판정·감사 기록과 표시 이름은 남음. 삭제된 계정의 이름은 다시 쓸 수 없음(409). 본인 계정과 마지막 활성 관리자는 삭제 불가","POST {name, company, role(USER·ADMIN), password} · PATCH {is_active?, password?, restore?(삭제 취소)} · DELETE /api/users/{id}(본문 없음)","200 / 201 / 204(DELETE)","403 · 404 · 409 · 409 CANNOT_DELETE_SELF · 409 LAST_ADMIN · 422","조회 전체/변경·삭제 ADMIN(본인 비밀번호 변경은 본인)","SC-06","기존(v1.6 삭제·삭제 취소 추가)"],
   ["12","GET /api/health/inference","외부 PatchCore API 헬스체크","—","200 {online, latency_ms, checked_at}","—(실패도 200 online=false)","전체","헤더 · M-04","기존"],
   ["13","GET /api/queue","검사 대기열 현황: 진행 중 1건 · 대기 목록(순번) · 완료·실패 수","limit, offset","200 {running, waiting[{id, position}], done, failed, total}","401","전체(본인 검사 · ADMIN은 전체)","SC-02","신규"],
   ["14","GET /api/inspections/{id}/events","검사 진행 이벤트 SSE(대기 순번·ING·완료·실패·취소, 재접속하면 DB 상태로 복구)","Last-Event-ID","200 text/event-stream","404","전체","SC-02","신규(선택)"],
@@ -59,7 +59,7 @@ export const TABLES = [
   ["models","추론 모델","id, name, kind(INDUSTRIAL/CUSTOM), enabled, feature_extractor, input_size","기존"],
   ["model_versions","모델 버전","id, model_id, version, note, is_active, created_at","기존"],
   ["inspections","검사 결과(핵심, 대기열 겸용)","id, pcb_id, model_id, status(WAITING/ING/COMPLETED/FAILED/CANCELLED), previous_inspection_id, original_key, original_filename, heatmap_key, anomaly_map_key, image_anomaly_score, threshold_used, model_version_id, ai_judgment(PASS/FAIL), final_judgment, inspector_note, reviewed_by, reviewed_at, inference_ms, queued_at, started_at, finished_at, error_code, image_sha256, image_w, image_h, created_at, updated_at","기존+확장"],
-  ["users","사용자","id, name, company, role(USER/ADMIN), is_active + 신규: password_hash, last_login_at, stats_seen_at","기존+확장"],
+  ["users","사용자","id, name, company, role(USER/ADMIN), is_active + 신규: password_hash, last_login_at, stats_seen_at, deleted_at(소프트 삭제 시각, NULL이면 사용 중)","기존+확장"],
   ["pcb_models","PCB↔모델 연결(다대다)","id, pcb_id, model_id, is_active, created_at, UNIQUE(pcb_id, model_id)","신규"],
   ["audit_logs","감사 로그(추가 전용)","id, at, actor_id, action, target, detail(JSON), ip, request_id","신규"],
   ["app_settings","서버 설정 값(키-값, 통계 알림 주기 등)","key(PK), value, updated_by, updated_at","신규"],
@@ -107,6 +107,8 @@ export const ERRORS = [
   ["INSPECTION_NOT_CANCELLABLE","409","이미 끝났거나 허용되지 않는 상태 전이","새로고침 후 상태 확인"],
   ["LINK_DUPLICATE","409","같은 PCB↔모델 연결이 이미 있음","기존 연결을 PATCH로 재활성화"],
   ["OBJECT_STORAGE_UNAVAILABLE","503","MinIO에 접근할 수 없거나 저장 실패","운영자 점검(헬스체크 실패)"],
+  ["CANNOT_DELETE_SELF","409","관리자가 자기 계정을 삭제하려 함","다른 관리자에게 요청"],
+  ["LAST_ADMIN","409","남은 활성 관리자가 한 명뿐인데 그 계정을 삭제하려 함","다른 관리자를 먼저 추가"],
   ["ADAPTER_NOT_MAPPED","409","실행 어댑터 매핑이 없는 모델을 ACTIVE로 바꾸려 함","초기 데이터 설정에서 모델과 어댑터를 연결"]
 ];
 
@@ -158,7 +160,7 @@ export const ACCEPT = [
   ["AC-05","성능(설계 목표)","이력 조회 50건 p95 1초 이하, 검사 접수 응답 p95 3초 이하, 대기열 50장 순차 완료(모의 어댑터) 3분 이하 — 넉넉하게 잡은 목표이며 측정 후 확정"],
   ["AC-06","보안","비밀정보 스캔 0건, CORS `*` 없음, 쿠키 httpOnly·SameSite=Lax(HTTP 환경은 Secure 제외), 다른 출처의 변경 요청 403"],
   ["AC-07","MinIO 저장","10MB 이하·허용 형식만 접수되고, 원본·결과 파일이 Object Key로 열리며 DB 키와 MinIO 파일이 서로 맞음(불일치 0건), 브라우저에서 MinIO 주소로 직접 접근할 수 없음"],
-  ["AC-08","인증·역할","역할은 USER·ADMIN만 있고, 비밀번호 변경·재설정 시 그 계정의 기존 세션이 즉시 무효화되며, 로그인 오류 응답에 계정 존재 여부가 드러나지 않음"],
+  ["AC-08","인증·역할","역할은 USER·ADMIN만 있고, 비밀번호 변경·재설정 시 그 계정의 기존 세션이 즉시 무효화되며, 로그인 오류 응답에 계정 존재 여부가 드러나지 않음, 사용자 삭제는 본인·마지막 활성 관리자를 거부하고 삭제된 계정은 로그인·목록에서 빠지지만 그 계정이 만든 검사·판정 기록은 남음"],
   ["AC-09","취소·재검사","취소와 완료가 동시에 와도 종결 상태가 하나만 확정되고 취소된 검사에 늦게 온 결과는 반영되지 않으며, 재검사는 이전 검사와 연결됨"],
   ["AC-10","대시보드·통계","4가지 판정 조합(AI PASS·사용자 PASS, AI FAIL·사용자 PASS, AI PASS·사용자 FAIL, AI FAIL·사용자 FAIL)과 검토 대기 건이 섞인 데이터로 일치율·오경보율·검출률의 분자·분모가 문서 공식과 같고, 분모가 0이면 null이며, `inspection_counts` 합계가 `total`과 같음. KST 자정 전후에 생성된 검사가 날짜별로 올바르게 나뉘고 날짜·PCB·모델 필터가 모든 집계에 적용되며, 대시보드 숫자가 `GET /api/inspections` 이력과 일치"]
 ];
