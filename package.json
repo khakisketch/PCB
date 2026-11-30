@@ -1,0 +1,8 @@
+{
+  "name": "circuiteye-demo",
+  "private": true,
+  "description": "demo.html · demo2.html 화면 검사용 도구(Playwright)만 둡니다. 데모 자체는 설치 없이 단일 HTML로 열립니다.",
+  "devDependencies": {
+    "playwright": "1.65.0"
+  }
+}
