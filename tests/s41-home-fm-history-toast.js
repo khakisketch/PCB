@@ -2,7 +2,7 @@ const pw = require('playwright'); const { pathToFileURL } = require('url'); cons
 const F = require('path').join(__dirname, '..', 'demo2.html'), B = process.argv[2] || 'edge';
 const url = (role, theme, route) => pathToFileURL(F).href + `?embed=1&nosplash=1&role=${role}&theme=${theme}#${route}`;
 (async () => {
-  const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }) : await pw[B].launch(); const bad = []; let n = 0;
+  const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }).catch(e => (console.error('[주의] Edge를 열 수 없어 Playwright Chromium으로 대신 검사합니다:', e.message.split('\n')[0]), pw.chromium.launch())) : await pw[B].launch(); const bad = []; let n = 0;
   const chk = (c, m) => { n++; if (!c) { bad.push(m); } };
   for (const role of ['admin', 'inspector']) for (const theme of ['light', 'dark']) for (const [w, h, touch] of [[280, 700, 1], [390, 844, 1], [820, 1180, 1], [1024, 768, 0], [1440, 900, 0]]) {
     const tag = `${B} ${role} ${theme} ${w}`;

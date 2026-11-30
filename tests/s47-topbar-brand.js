@@ -3,7 +3,7 @@ const F = require('path').join(__dirname, '..', 'demo2.html');
 (async () => {
   let bad = 0; const chk = (c, m) => { if (!c) { bad++; console.log('  문제', m); } };
   for (const B of ['edge', 'firefox', 'webkit']) {
-    const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }) : await pw[B].launch();
+    const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }).catch(e => (console.error('[주의] Edge를 열 수 없어 Playwright Chromium으로 대신 검사합니다:', e.message.split('\n')[0]), pw.chromium.launch())) : await pw[B].launch();
     for (const [w, h, touch] of [[280, 700, 1], [390, 844, 1], [820, 1180, 1], [1024, 768, 1], [1440, 900, 0]]) for (const online of [true, false]) {
       const tag = `${B} ${w} ${online ? '온라인' : '오프라인'}`;
       const ctx = await br.newContext({ viewport: { width: w, height: h }, isMobile: !!touch && B !== 'firefox', hasTouch: !!touch }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));

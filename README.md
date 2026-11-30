@@ -54,7 +54,7 @@
 
 설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일 [`demo.html`](./demo.html)을 브라우저(Chrome · Edge)로 열면 됩니다. 리디자인 시안은 [`demo2.html`](https://hy040504.github.io/pcb-demo/demo2.html)입니다.
 
-> `package.json`과 `tests/`는 데모 실행과 무관한 화면 검사용입니다. `npm install` → `npx playwright install firefox webkit` → `npm test`(Edge · Firefox · WebKit, 하나라도 문제가 있으면 실패). Edge는 PC에 설치된 것을 씁니다.
+> `package.json`과 `tests/`는 데모 실행과 무관한 화면 검사용입니다. `npm install` → `npx playwright install firefox webkit` → `npm test`(Edge · Firefox · WebKit, 하나라도 문제가 있으면 실패). Edge는 PC에 설치된 것을 쓰고, Edge가 없으면(맥 · 리눅스) 경고 후 Playwright Chromium으로 대신 검사합니다(`npx playwright install chromium` 필요).
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|

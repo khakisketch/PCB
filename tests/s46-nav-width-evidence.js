@@ -3,7 +3,7 @@ const F = require('path').join(__dirname, '..', 'demo2.html');
 (async () => {
   let bad = 0; const chk = (c, m) => { if (!c) { bad++; console.log('  문제', m); } };
   for (const B of ['edge', 'firefox', 'webkit']) {
-    const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }) : await pw[B].launch();
+    const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }).catch(e => (console.error('[주의] Edge를 열 수 없어 Playwright Chromium으로 대신 검사합니다:', e.message.split('\n')[0]), pw.chromium.launch())) : await pw[B].launch();
     for (const [w, h] of [[1440, 900], [1280, 800], [820, 1180], [390, 844]]) {
       const ctx = await br.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.goto(pathToFileURL(F).href + '?embed=1&nosplash=1&role=admin#review'); await p.waitForTimeout(500); await p.evaluate(() => go('review')); await p.waitForTimeout(400);

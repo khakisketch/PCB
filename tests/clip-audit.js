@@ -14,7 +14,7 @@ const scan = () => { const out = [];
       if (/auto|scroll/.test(s.overflowX) || /auto|scroll/.test(s.overflowY)) break; p = p.parentElement; } });
   if (document.documentElement.scrollWidth > innerWidth + 1) out.push('문서 가로 넘침 ' + (document.documentElement.scrollWidth - innerWidth) + 'px'); return out; };
 (async () => {
-  const b = await pw.chromium.launch({ channel: 'msedge' }); const found = {}; let n = 0;
+  const b = await pw.chromium.launch({ channel: 'msedge' }).catch(e => (console.error('[주의] Edge를 열 수 없어 Playwright Chromium으로 대신 검사합니다:', e.message.split('\n')[0]), pw.chromium.launch())); const found = {}; let n = 0;
   for (const role of ['admin', 'inspector']) for (const [w, h] of SIZES) { const page = await b.newPage({ viewport: { width: w, height: h } });
     await page.goto(pathToFileURL(ROOT + f).href + `?embed=1&nosplash=1&role=${role}#dashboard`); await page.waitForTimeout(400);
     for (const rt of ROUTES) { await page.evaluate(r => go(r), rt); await page.waitForTimeout(220); n++;

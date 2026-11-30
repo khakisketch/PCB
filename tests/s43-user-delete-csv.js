@@ -1,7 +1,7 @@
 ﻿const pw = require('playwright'); const { pathToFileURL } = require('url'); const fs = require('fs'); const path = require('path');
 const F = require('path').join(__dirname, '..', 'demo2.html'), B = process.argv[2] || 'edge', OUT = path.join(__dirname, 'out', 'f43'); fs.mkdirSync(OUT, { recursive: true });
 (async () => {
-  const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }) : await pw[B].launch(); const bad = []; let n = 0; const chk = (c, m) => { n++; if (!c) bad.push(m); };
+  const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }).catch(e => (console.error('[주의] Edge를 열 수 없어 Playwright Chromium으로 대신 검사합니다:', e.message.split('\n')[0]), pw.chromium.launch())) : await pw[B].launch(); const bad = []; let n = 0; const chk = (c, m) => { n++; if (!c) bad.push(m); };
   for (const role of ['admin', 'inspector']) for (const theme of ['light', 'dark']) for (const [w, h, touch] of [[280, 700, 1], [390, 844, 1], [820, 1180, 1], [1440, 900, 0]]) {
     const tag = `${B} ${role} ${theme} ${w}`;
     const ctx = await br.newContext({ viewport: { width: w, height: h }, isMobile: !!touch && B !== 'firefox', hasTouch: !!touch, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
