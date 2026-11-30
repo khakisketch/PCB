@@ -215,10 +215,28 @@ details > summary { cursor: pointer; font-weight: 600; color: var(--text-2); pad
 #toasts { position: fixed; right: 16px; bottom: 88px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }   /* 아래쪽 고정 바(검사 시작 등) 위에 띄운다 */
 #toasts.up { top: 76px; bottom: auto; }   /* 검토 화면: 아래 판정 바를 가리지 않게 위쪽에 */
 @media (max-width: 700px) { #toasts { left: 16px; bottom: 148px; align-items: flex-end; } }   /* 폰: 하단 탭과 고정 바 위 */
-.toast { background: var(--text-1); color: var(--bg-card); padding: 12px 16px; border-radius: var(--r-card); font-size: 14px; box-shadow: var(--shadow-float); animation: tin .25s ease; max-width: 340px; }
-.toast:has(button) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: 440px; }
-.toast button { flex: none; min-height: 32px; padding: 4px 8px; background: none; border: 1px solid currentColor; border-radius: var(--r-ctl); color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-@media (max-width: 1199px), (pointer: coarse) { .toast button { min-height: 44px; min-width: 44px; } }
+/* 토스트: 카드형 — 왼쪽 색 띠 · 아이콘 · 제목/설명 · (칩) · 버튼 · 닫기 · 남은 시간 막대. 종류: ok(성공) warn(주의) bad(오류 · 불량) info(안내) */
+.toast { --tc: var(--text-3); --tbg: var(--b-gray-bg); --tfg: var(--b-gray-fg); position: relative; overflow: hidden; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; width: min(400px, calc(100vw - 32px)); padding: 12px 8px 12px 12px; background: var(--bg-card); color: var(--text-1); border: 1px solid var(--border-strong); border-left: 3px solid var(--tc); border-radius: var(--r-card); box-shadow: var(--shadow-float); font-size: 14px; line-height: 1.45; animation: tin .25s var(--ease); }
+.toast.ok { --tc: var(--bar-normal); --tbg: var(--primary-soft); --tfg: var(--good); }
+.toast.warn { --tc: var(--bar-pending); --tbg: var(--b-orange-bg); --tfg: var(--b-orange-fg); }
+.toast.bad { --tc: var(--bar-defect); --tbg: var(--b-red-bg); --tfg: var(--b-red-fg); }
+.t-ic { grid-row: 1; width: 28px; height: 28px; border-radius: var(--r-ctl); background: var(--tbg); color: var(--tfg); display: grid; place-items: center; } .t-ic .ic { width: 16px; height: 16px; }
+.t-body { min-width: 0; padding-top: 3px; }
+.t-ti { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.t-sub { display: block; margin-top: 2px; font-size: 13px; color: var(--text-3); overflow-wrap: anywhere; }
+.t-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.t-chip { --tbg: var(--b-gray-bg); --tfg: var(--b-gray-fg); padding: 2px 8px; border-radius: var(--r-tag); background: var(--tbg); color: var(--tfg); font-size: 12px; font-weight: 600; }
+.t-chip.ok { --tbg: var(--primary-soft); --tfg: var(--good); } .t-chip.warn { --tbg: var(--b-orange-bg); --tfg: var(--b-orange-fg); } .t-chip.bad { --tbg: var(--b-red-bg); --tfg: var(--b-red-fg); }
+.t-x { grid-column: 3; grid-row: 1; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; background: none; border: 0; border-radius: var(--r-ctl); color: var(--text-3); cursor: pointer; } .t-x:hover { background: var(--bg-muted); color: var(--text-1); } .t-x .ic { width: 16px; height: 16px; }
+.t-act { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-right: 8px; }
+.t-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; background: var(--bg-card); color: var(--text-1); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s; } .t-btn:hover { background: var(--bg-muted); } .t-btn:active { transform: scale(.98); } .t-btn .ic { width: 16px; height: 16px; }
+.t-btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); } .t-btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.t-x:focus-visible, .t-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.t-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--tc); opacity: .55; transform-origin: left; animation: tbar var(--tt, 3.5s) linear forwards; } .toast.hold .t-bar { animation-play-state: paused; }
+@keyframes tbar { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .t-bar { display: none; } }
+@media (max-width: 1199px), (pointer: coarse) { .t-btn { min-height: 44px; padding: 4px 16px; } .t-x { width: 44px; height: 44px; margin: -8px 0 0; } }
+@media (max-width: 700px) { #toasts { align-items: stretch; } .toast { width: auto; } }
 @keyframes tin { from { transform: translateY(8px); opacity: 0; } }
 
 /* ── 모션 시스템 ─────────────────────────────────────────────
@@ -822,9 +840,11 @@ button.sys-tile:hover { background: var(--bg-subtle); }
 /* ── 이력 필터 바 ───────────────────────────────────────────────────────── */
 .main-inner:has(> .tabs) > .page-head { margin-bottom: 0; border-bottom: 0; padding-bottom: 8px; }
 .hist-tabs { margin: 0 -28px; padding: 0 28px; }
-.hist-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 16px 0 8px; }
-.hist-bar .inp { width: auto; max-width: 100%; }
-.hist-bar .hist-q { flex: 0 1 260px; }
+.hist-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 16px 0 8px; }
+.hist-wrap .inp { width: auto; max-width: 100%; }
+.hist-sr, .hist-bar { display: contents; }   /* 넓은 화면: 검색칸 · 검색 버튼 · 필터 선택이 한 줄 */
+.hist-q { flex: 0 1 260px; }
+.hist-go { flex: none; }
 .hist-toggle { display: none; }
 .sc .ai-v { min-width: 30px; }
 
@@ -851,10 +871,11 @@ button.sys-tile:hover { background: var(--bg-subtle); }
   .yield-stat { padding: 8px; }
   .db-call { display: none; }
   .hist-tabs { margin: 0 -16px; padding: 0 8px; }
-  .hist-toggle { display: inline-flex; margin-top: 12px; }
+  .hist-sr, .hist-bar { display: flex; gap: 8px; align-items: center; flex: 1 1 100%; min-width: 0; }   /* 폰: 검색칸 · 검색 버튼 · 필터 버튼은 한 줄, 필터 선택은 그 아래 */
+  .hist-toggle { display: inline-flex; flex: none; }
   .hist-toggle b { margin-left: 8px; min-width: 18px; padding: 0 4px; border-radius: var(--r-tag); background: var(--primary); color: #fff; font-size: 12px; }
   .hist-bar:not(.open) { display: none; }
-  .hist-bar .hist-q { flex: 1 1 100%; }
+  .hist-q { flex: 1 1 0; min-width: 0; }
   .hist-bar select.inp { flex: 1 1 0; min-width: 0; }
 }
 @media (max-width: 440px) {
@@ -1144,6 +1165,25 @@ body.splitting { cursor: col-resize; user-select: none; }
   .btn.danger:hover:not(:disabled) { background: var(--danger); }
   .btn.outline:hover:not(:disabled) { background: var(--bg-card); }
 }
+/* 홈 머리: 갱신 시각 · 기간 버튼은 제목 아래로 내려가도 오른쪽 끝에 붙인다 */
+.page-act:has(.dash-upd) { margin-left: auto; justify-content: flex-end; }
+/* 폰 · 태블릿: 제목 · 기간 버튼 3개는 같은 줄(오른쪽), 부제 · 갱신 시각은 그 아래 줄 */
+@media (max-width: 1199px) {
+  .main-inner > .page-head:has(.dash-upd) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
+  .main-inner > .page-head:has(.dash-upd) > div:first-child, .main-inner > .page-head:has(.dash-upd) > .page-act { display: contents; }
+  .page-head:has(.dash-upd) .page-title { grid-column: 1; grid-row: 1; }
+  .page-head:has(.dash-upd) .seg-pills { grid-column: 2; grid-row: 1; }
+  .page-head:has(.dash-upd) .page-sub { grid-column: 1; grid-row: 2; }
+  .page-head:has(.dash-upd) .dash-upd { grid-column: 2; grid-row: 2; justify-self: end; }
+}
+/* 서버 저장소 팝업: 위로 · 경로 · 보기 버튼은 한 줄, 선택 장수는 검색칸 옆, 아래 줄에는 취소 · 추가 버튼만 */
+.fm-bar { flex-wrap: nowrap; }
+.fm-bar .fm-path { flex: 1 1 0; min-width: 0; }
+.fm-bar .btn { flex: none; }
+.fm-qrow .fm-q { flex: 1 1 120px; min-width: 0; max-width: 260px; }
+.fm-selinfo { flex: 0 1 auto; margin-left: auto; text-align: right; }
+.fm-foot { flex-wrap: nowrap; }
+.fm-foot .btn { flex: none; }
 </style>
 </head>
 <body>
@@ -1476,19 +1516,33 @@ function thumbStyle(r) {
 /* ═══════════════════════════════════════════════════════════════════════════
    3. 공통 UI — 토스트 · 모달 · 테마 · 라우팅
    ═══════════════════════════════════════════════════════════════════════════ */
+/** 토스트 종류별 기본 아이콘 */
+const TOAST_ICON = { ok: 'ok', warn: 'alert', bad: 'alert', info: 'bell' };
 /**
- * 토스트 알림을 3초간(동작 버튼이 있으면 6초간) 표시하고, 같은 글을 숨은 알림 영역(#srLive)에 넣어 화면 낭독기가 읽게 한다. 최근 3개만 남긴다.
- * @param {string} msg 표시할 메시지
- * @param {{label: string, fn: Function}|{label: string, fn: Function}[]} [act] 알림 안에 넣을 동작 버튼(예: 되돌리기). 배열이면 여러 개
+ * 카드형 토스트를 띄운다. 동작 버튼이 없으면 3.5초, 있으면 7초 뒤 사라지고, 마우스를 올리거나 키보드 초점이 있는 동안은 멈춘다.
+ * 같은 글을 숨은 알림 영역(#srLive)에도 넣어 화면 낭독기가 읽게 한다. 최근 3개만 남긴다.
+ * @param {string} msg 제목(한 줄 요약)
+ * @param {{label: string, fn: Function, primary?: boolean, icon?: string}|Array} [act] 알림 안의 동작 버튼. primary는 채운 강조 버튼
+ * @param {'ok'|'warn'|'bad'|'info'|{kind?: string, sub?: string, icon?: string, chips?: {t: string, k?: string}[]}} [opt] 종류(문자열) 또는 {종류, 설명, 아이콘, 칩}
  */
-function toast(msg, act) {
-  const box = document.getElementById('toasts'), el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
-  const acts = [].concat(act || []); box.classList.toggle('up', U.route === 'review');
-  acts.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.label; b.onclick = () => { el.remove(); a.fn(); }; el.appendChild(b); });
+function toast(msg, act, opt) {
+  const o = typeof opt === 'string' ? { kind: opt } : (opt || {}), kind = o.kind || 'info', acts = [].concat(act || []);
+  const box = document.getElementById('toasts'), el = document.createElement('div'); el.className = 'toast ' + kind; box.classList.toggle('up', U.route === 'review');
+  const mk = (tag, cls, txt) => { const n = document.createElement(tag); n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const ico = mk('span', 't-ic'); ico.innerHTML = ic(o.icon || TOAST_ICON[kind] || 'bell'); el.appendChild(ico);
+  const body = mk('div', 't-body'); body.appendChild(mk('b', 't-ti', msg)); if (o.sub) body.appendChild(mk('span', 't-sub', o.sub));
+  if (o.chips && o.chips.length) { const c = mk('div', 't-chips'); o.chips.forEach(x => c.appendChild(mk('span', 't-chip ' + (x.k || ''), x.t))); body.appendChild(c); }
+  el.appendChild(body);
+  const close = () => { clearTimeout(timer); if (!el.isConnected || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 260); };
+  const x = mk('button', 't-x'); x.type = 'button'; x.setAttribute('aria-label', '알림 닫기'); x.innerHTML = ic('x'); x.onclick = close; el.appendChild(x);
+  if (acts.length) { const row = mk('div', 't-act'); acts.forEach(a => { const b = mk('button', 't-btn' + (a.primary ? ' primary' : '')); b.type = 'button'; if (a.icon) b.innerHTML = ic(a.icon); b.appendChild(document.createTextNode(a.label)); b.onclick = () => { el.remove(); a.fn(); }; row.appendChild(b); }); el.appendChild(row); }
+  const dur = acts.length ? 7000 : 3500; let timer = 0, left = dur, t0 = 0; const bar = mk('i', 't-bar'); bar.style.setProperty('--tt', dur + 'ms'); el.appendChild(bar);
+  const run = () => { t0 = Date.now(); timer = setTimeout(close, left); el.classList.remove('hold'); }, hold = () => { clearTimeout(timer); left = Math.max(1500, left - (Date.now() - t0)); el.classList.add('hold'); };
+  el.addEventListener('mouseenter', hold); el.addEventListener('mouseleave', run); el.addEventListener('focusin', hold); el.addEventListener('focusout', () => { if (!el.contains(document.activeElement)) run(); });
   box.appendChild(el); while (box.children.length > 3) box.firstElementChild.remove();   // 연달아 뜨면 화면을 덮으므로 최근 3개만 둔다
+  run();
   // 화면 낭독기용: 처음부터 있는 숨은 알림 영역(aria-live)에 같은 글을 넣어 읽힌다(새로 붙인 요소만으로는 읽히지 않음).
-  const live = document.getElementById('srLive'); live.textContent = ''; setTimeout(() => { live.textContent = msg + (acts.length ? ` — ${acts.map(a => a.label).join(' · ')} 버튼` : ''); }, 60);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, acts.length ? 6000 : 2750);
+  const live = document.getElementById('srLive'); live.textContent = ''; setTimeout(() => { live.textContent = [msg, o.sub, ...(o.chips || []).map(c => c.t)].filter(Boolean).join(', ') + (acts.length ? ` — ${acts.map(a => a.label).join(' · ')} 버튼` : ''); }, 60);
 }
 
 /* ── 모션 헬퍼 ── */
@@ -1650,14 +1704,14 @@ function openApiStatus() {
 /** 연결 확인: 응답 시간과 확인 시각을 갱신한다 (시연용 난수). */
 function checkApi() {
   S.api.checkedAt = Date.now(); S.api.ms = S.api.online ? 110 + Math.round(Math.random() * 90) : 0; render();
-  openApiStatus(); toast(S.api.online ? `연결 정상 (${S.api.ms}ms)` : '서버에 연결할 수 없습니다');
+  openApiStatus(); toast(S.api.online ? `연결 정상 (${S.api.ms}ms)` : '서버에 연결할 수 없습니다', undefined, S.api.online ? 'ok' : 'bad');
 }
 
 /** 관리자 시연용: 서버 온라인/오프라인 상태를 전환한다. */
 function toggleApi() {
-  if (!isAdmin()) return toast('관리자만 전환할 수 있습니다');
+  if (!isAdmin()) return toast('관리자만 전환할 수 있습니다', undefined, 'warn');
   S.api.online = !S.api.online; S.api.checkedAt = Date.now(); S.api.ms = S.api.online ? 142 : 0; render(); openApiStatus();
-  toast(S.api.online ? 'PatchCore API 온라인으로 복구' : 'PatchCore API 오프라인 — 검사가 차단됩니다');
+  toast(S.api.online ? 'PatchCore API 온라인으로 복구' : 'PatchCore API 오프라인', undefined, S.api.online ? { kind: 'ok', sub: '새 검사를 다시 시작할 수 있습니다' } : { kind: 'bad', sub: '검사가 차단됩니다. 이력 조회와 검토는 그대로 됩니다' });
 }
 
 /**
@@ -2114,10 +2168,10 @@ function queueAdd(list) { list.forEach(o => U.queue.push(newQueueItem(o))); rend
 /** 촬영 버튼: 샘플 촬영 이미지를 대기열에 추가한다 (시안 — 실제 카메라 연동은 설정 화면의 카메라 항목에서 제공 예정). */
 function capture() {
   if (U.running) return;
-  if (U.queue.length >= MAX_BATCH) return toast(`한 번에 최대 ${MAX_BATCH}장까지 검사할 수 있습니다`);
+  if (U.queue.length >= MAX_BATCH) return toast(`한 번에 최대 ${MAX_BATCH}장까지 검사할 수 있습니다`, undefined, 'warn');
   const k = U.capSeq = (U.capSeq || 0) + 1, pool = k % 2 ? SAMPLE_ANOM : SAMPLE_NORM, nm = pool[(k >> 1) % pool.length];   // 불량·정상 샘플을 번갈아 촬영한 것처럼 보여 준다(시안)
   queueAdd([{ ...sampleItem(nm), name: '촬영 이미지 ' + new Date().toTimeString().slice(0, 8) }]);
-  toast('촬영 완료 — 대기열에 추가했습니다 (시안: 샘플 이미지)');
+  toast('촬영 완료', undefined, { kind: 'ok', sub: '대기열에 추가했습니다 (시안: 샘플 이미지)' });
 }
 
 /** 파일 선택 창을 연다 (여러 장 선택 가능). */
@@ -2128,14 +2182,14 @@ function pickFile() { if (!U.running) document.getElementById('fileInput').click
  * @param {FileList|File[]} files 선택하거나 끌어다 놓은 파일들
  */
 function addFiles(files) {
-  if (U.running) return toast('검사 중에는 이미지를 추가할 수 없습니다');
+  if (U.running) return toast('검사 중에는 이미지를 추가할 수 없습니다', undefined, 'warn');
   const all = [...files], imgs = all.filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|bmp|webp)$/i.test(f.name));
   const skipType = all.length - imgs.length, room = Math.max(0, MAX_BATCH - U.queue.length), take = imgs.slice(0, room), skipMax = imgs.length - take.length;
-  if (!take.length) return toast(skipType ? '이미지 파일(PNG · JPG · BMP · WebP)만 추가할 수 있습니다' : `한 번에 최대 ${MAX_BATCH}장까지 검사할 수 있습니다`);
+  if (!take.length) return toast(skipType ? '이미지 파일(PNG · JPG · BMP · WebP)만 추가할 수 있습니다' : `한 번에 최대 ${MAX_BATCH}장까지 검사할 수 있습니다`, undefined, 'warn');
   Promise.all(take.map(f => new Promise(res => { const fr = new FileReader(); fr.onload = () => res({ name: f.name, src: fr.result, size: f.size, seed: f.size + f.name.length }); fr.onerror = () => res(null); fr.readAsDataURL(f); })))
     .then(list => {
       list = list.filter(Boolean); queueAdd(list);
-      toast(`${list.length}장을 추가했습니다` + (skipType ? ` · 이미지가 아닌 ${skipType}개 제외` : '') + (skipMax ? ` · 최대 ${MAX_BATCH}장 초과 ${skipMax}장 제외` : ''));
+      { const ex = [skipType ? `이미지가 아닌 ${skipType}개 제외` : '', skipMax ? `최대 ${MAX_BATCH}장 초과 ${skipMax}장 제외` : ''].filter(Boolean).join(' · '); toast(`${list.length}장을 추가했습니다`, undefined, { kind: ex ? 'warn' : 'ok', sub: ex }); }
     });
 }
 document.getElementById('fileInput').addEventListener('change', e => { const arr = [...e.target.files]; e.target.value = ''; if (arr.length) addFiles(arr); });
@@ -2187,9 +2241,9 @@ const sleep = ms => new Promise(r => setTimeout(r, REDUCED ? Math.min(ms, 120) :
  */
 async function runBatch() {
   if (U.running) return;
-  if (!S.api.online) return toast('PatchCore API 서버가 오프라인입니다. 연결 복구 후 다시 시도하세요');
+  if (!S.api.online) return toast('PatchCore API 서버가 오프라인입니다', undefined, { kind: 'bad', sub: '연결 복구 후 다시 시도하세요' });
   const todo = U.queue.filter(q => q.st !== 'done');
-  if (!todo.length) return toast('검사할 이미지를 추가하세요');
+  if (!todo.length) return toast('검사할 이미지를 추가하세요', undefined, 'warn');
   U.running = true; render();
   const S0 = S, redraw = () => { if (U.route === 'inspect') render(); };   // S0: 도중에 로그아웃·데모 초기화로 상태가 바뀌면 이어서 저장하지 않기 위한 기준
   let ok = 0, anom = 0, stopped = false, aborted = false;
@@ -2211,7 +2265,9 @@ async function runBatch() {
   if (aborted) { if (S.user) render(); return; }   // 로그아웃·데모 초기화로 중단: 새 상태에는 아무것도 저장하지 않는다
   render();
   const firstAnom = U.queue.find(q => q.rec && q.rec.final === null);
-  toast(stopped ? `서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다` : `${ok}장 검사 완료 · 정상 ${ok - anom} · 이상 의심 ${anom}${anom ? ' — 검토 대기로 등록' : ''}`, !stopped && firstAnom ? [{ label: '검토로 이동', fn: () => openReview(firstAnom.rec.n) }, { label: '계속 검사', fn: () => {} }] : undefined);
+  if (stopped) toast(`서버 연결이 끊겨 ${ok}장까지 검사하고 중단했습니다`, undefined, { kind: 'bad', sub: '남은 이미지는 대기 상태로 두었습니다' });
+  else toast(`${ok}장 검사 완료`, firstAnom ? [{ label: '검토로 이동', icon: 'arrow', primary: true, fn: () => openReview(firstAnom.rec.n) }, { label: '계속 검사', fn: () => { const d = document.querySelector('.insp-add .dz'); if (d) d.focus(); } }] : undefined,
+    { kind: anom ? 'warn' : 'ok', sub: anom ? `이상 의심 ${anom}건을 검토 대기로 등록했습니다` : '모두 정상으로 확정했습니다', chips: [{ t: `정상 ${ok - anom}`, k: 'ok' }, ...(anom ? [{ t: `이상 의심 ${anom}`, k: 'warn' }] : [])] });
 }
 
 /**
@@ -2324,8 +2380,8 @@ function normStoragePath(os, p) {
 function setStoragePath(v) {
   if (!isAdmin()) return;
   const os = S.settings.serverOs, c = checkStoragePath(os, v);
-  if (!c.ok) { toast(c.msg); return render(); }
-  S.settings.storagePath = normStoragePath(os, v); toast('저장소 경로를 저장했습니다'); render();
+  if (!c.ok) { toast(c.msg, undefined, 'warn'); return render(); }
+  S.settings.storagePath = normStoragePath(os, v); toast('저장소 경로를 저장했습니다', undefined, 'ok'); render();
 }
 
 /** 설정: 서버 운영체제를 바꾼다. 현재 경로가 새 OS 규칙에 맞지 않으면 그 OS의 기본 경로로 바꾼다. */
@@ -2334,7 +2390,7 @@ function setServerOs(v) {
   S.settings.serverOs = v;
   const keep = checkStoragePath(v, S.settings.storagePath).ok;
   if (!keep) S.settings.storagePath = defaultStoragePath(v);
-  U.fmLast = ''; toast(`서버 OS를 ${v}(으)로 설정했습니다` + (keep ? '' : ` · 저장소 경로를 기본값(${S.settings.storagePath})으로 바꿨습니다`)); render();
+  U.fmLast = ''; toast(`서버 OS를 ${v}(으)로 설정했습니다`, undefined, { kind: 'ok', sub: keep ? '' : `저장소 경로를 기본값(${S.settings.storagePath})으로 바꿨습니다` }); render();
 }
 
 /** 가상 저장소 트리(최초 1회 생성). 폴더 {n,d,c} · 이미지 {n,f,sz,t} · 그 밖의 파일 {n,sz,t,other} */
@@ -2425,11 +2481,18 @@ function fmInner() {
         <input class="inp fm-path" id="fmPath" value="${esc(fsDisplay(m.path))}" aria-label="경로 (Linux · Windows 표기 모두 입력 가능)" spellcheck="false" onkeydown="if(event.key==='Enter')fmGoText(this.value)">
         <button class="btn sm outline fm-vw" onclick="fmView('${m.view === 'list' ? 'grid' : 'list'}')" aria-label="${m.view === 'list' ? '격자로 보기' : '목록으로 보기'}" title="${m.view === 'list' ? '격자로 보기' : '목록으로 보기'}">${ic(m.view === 'list' ? 'grid' : 'list')}</button></div>
       <div class="fm-crumbs">${crumbs}</div><div class="fm-err" id="fmErr" role="alert">${esc(m.err)}</div>
-      <div class="row mt6"><input class="inp" style="max-width:260px" id="fmQ" placeholder="이 폴더에서 파일 이름 검색" value="${esc(m.q)}" oninput="fmSearch(this.value)" aria-label="이 폴더에서 파일 이름 검색"><span class="small muted">서버 OS: <b>${esc(os)}</b> · ${os === 'Windows' ? '경로는 대소문자를 구분하지 않음' : '경로는 대소문자를 구분'}</span></div></div>
+      <div class="row mt6 fm-qrow"><input class="inp fm-q" id="fmQ" placeholder="이 폴더에서 파일 이름 검색" value="${esc(m.q)}" oninput="fmSearch(this.value)" aria-label="이 폴더에서 파일 이름 검색"><span class="small fm-selinfo" id="fmSel" aria-live="polite">${fmSelHtml()}</span></div></div>
     <div class="fm-main" style="${splitStyle(['fm'])}">${splitHtml('fm', 'fm-split', '빠른 이동 너비 조절')}<div class="fm-side"><div class="lbl">빠른 이동</div>${sc('/', '저장소 전체')}${sc('/입고', '입고 (촬영 사진)')}${sc('/보관', '보관 (검사 완료)')}
         <div class="lbl">내 컴퓨터</div><button class="fm-local" onclick="fmLocal()">${ic('upload')}내 컴퓨터에서 파일 선택</button></div>
       <div class="fm-body" id="fmBody">${fmBodyHtml()}</div></div>
     <div class="fm-foot" id="fmFoot">${fmFootHtml()}</div>`;
+}
+
+/** 머리 줄 체크박스 대상: 지금 보이는 이미지 + 보이는 폴더 안의 모든 이미지(하위 폴더 포함). */
+function fmAllPaths() {
+  const out = [];
+  U.fm.ents.forEach(e => { if (e.k === 'f') out.push(e.p); else if (e.k === 'd') fsImages(e.x, e.p).forEach(v => out.push(v.p)); });
+  return out;
 }
 
 /** 현재 폴더 목록(목록형/격자형). 폴더 → 이미지 → 그 밖의 파일 순. */
@@ -2443,8 +2506,8 @@ function fmBodyHtml() {
   if (!ents.length) return `<div class="empty">${ic('folder')}${q ? '검색 결과가 없습니다' : '비어 있는 폴더입니다'}</div>`;
   const info = e => { if (e.k !== 'd') return null; const im = fsImages(e.x, e.p); return { total: im.length, n: im.filter(v => m.sel.has(v.p)).length }; };
   const dim = e => e.k === 'o';
-  const vis = ents.filter(e => e.k === 'f'), all = vis.length && vis.every(e => m.sel.has(e.p));
-  const allBox = `<input type="checkbox" id="fmAll" ${all ? 'checked' : ''} ${vis.length ? '' : 'disabled'} onchange="fmAllToggle()" aria-label="보이는 이미지 모두 선택">`;   // 일부 선택(-) 표시는 fmSyncAll()
+  const vis = fmAllPaths(), all = vis.length && vis.every(p => m.sel.has(p));
+  const allBox = `<input type="checkbox" id="fmAll" ${all ? 'checked' : ''} ${vis.length ? '' : 'disabled'} onchange="fmAllToggle()" aria-label="보이는 폴더 · 이미지 모두 선택">`;   // 일부 선택(-) 표시는 fmSyncAll()
   const lbl = (e, f) => esc(e.x.n) + (e.k === 'd' ? ` 폴더, 이미지 ${f.total}장` : e.k === 'o' ? ', 이미지 아님' : '');   // 항목 이름 — 안의 체크박스 라벨까지 섞여 파일명이 두 번 읽히지 않게
   if (m.view === 'grid') return `<label class="fm-all fm-all-g">${allBox}<span aria-hidden="true">전체 선택</span></label><div class="fm-grid" role="listbox" aria-multiselectable="true" aria-label="폴더 내용">${ents.map((e, i) => { const f = e.k === 'd' ? info(e) : null, on = e.k === 'f' ? m.sel.has(e.p) : f && f.total && f.n === f.total;
     return `<div class="fm-card ${on ? 'sel' : ''} ${dim(e) ? 'dim' : ''}" role="option" aria-label="${lbl(e, f)}" ${dim(e) ? 'aria-disabled="true"' : `tabindex="0" aria-selected="${!!on}"`} onclick="fmClick(${i},event)">${dim(e) ? '' : `<input type="checkbox" tabindex="-1" ${on ? 'checked' : ''} onclick="event.stopPropagation()" onchange="fmToggle(${i},event.shiftKey)" aria-label="${esc(e.x.n)} 선택">`}
@@ -2457,15 +2520,21 @@ function fmBodyHtml() {
       <span class="small muted fm-dt">${e.k === 'd' ? '' : esc(e.x.t || '')}</span><span class="small muted">${e.k === 'd' ? `${f.total}장${f.n ? ` (${f.n} 선택)` : ''}` : fmtBytes(e.x.sz)}</span></div>`; }).join('') + '</div>';
 }
 
-/** 하단 바: 선택 장수 · 추가 버튼 */
+/** 머리 검색칸 옆: 선택 장수 · 대기열 여유 */
+function fmSelHtml() {
+  const n = U.fm.sel.size, room = MAX_BATCH - U.queue.length;
+  return `<span class="${n > room ? '' : 'muted'}" ${n > room ? 'style="color:var(--bad);font-weight:600"' : ''}><b>${n}장</b> 선택${n > room ? ` · 대기열 여유 ${Math.max(0, room)}장만 추가됩니다` : ` · 대기열 여유 ${room}장`}</span>`;
+}
+
+/** 하단 바: 취소 · 추가 버튼 */
 function fmFootHtml() {
-  const m = U.fm, n = m.sel.size, room = MAX_BATCH - U.queue.length;
-  return `<span class="sp"></span><span class="small ${n > room ? '' : 'muted'}" ${n > room ? 'style="color:var(--bad);font-weight:600"' : ''}><b>${n}장</b> 선택${n > room ? ` · 대기열 여유 ${Math.max(0, room)}장만 추가됩니다` : ` · 대기열 여유 ${room}장`}</span>
+  const n = U.fm.sel.size;
+  return `<span class="sp"></span>
     <button class="btn" onclick="closeModal()">취소</button><button class="btn primary" id="fmAdd" onclick="fmAdd()" ${n ? '' : 'disabled'}>검사 대기열에 추가</button>`;
 }
 
 /** 팝업 일부(목록 · 하단)만 다시 그린다 (검색 입력칸의 커서를 유지). */
-function fmRedrawBody() { const b = document.getElementById('fmBody'), f = document.getElementById('fmFoot'); if (b) b.innerHTML = fmBodyHtml(); if (f) f.innerHTML = fmFootHtml(); fmSyncAll(); }
+function fmRedrawBody() { const b = document.getElementById('fmBody'), f = document.getElementById('fmFoot'), s = document.getElementById('fmSel'); if (b) b.innerHTML = fmBodyHtml(); if (f) f.innerHTML = fmFootHtml(); if (s) s.innerHTML = fmSelHtml(); fmSyncAll(); }
 /** 팝업 전체를 다시 그린다. */
 function fmRedraw() { const c = document.querySelector('#modal .modal-card'); if (c) c.innerHTML = fmInner(); fmSyncAll(); }
 /** 폴더로 이동한다. @param {string} p 저장소 상대 경로 @param {number} [enc] 1이면 URI 인코딩된 경로 */
@@ -2492,9 +2561,9 @@ function fmToggle(i, shift) {
   fmRedrawBody();
 }
 /** 머리 줄 체크박스: 지금 보이는 이미지(하위 폴더 제외)를 모두 선택하고, 이미 모두 선택돼 있으면 해제한다. */
-function fmAllToggle() { const m = U.fm, vis = m.ents.filter(e => e.k === 'f'), all = vis.length && vis.every(e => m.sel.has(e.p)); vis.forEach(e => all ? m.sel.delete(e.p) : m.sel.add(e.p)); fmRedrawBody(); const c = document.getElementById('fmAll'); if (c) c.focus(); }
+function fmAllToggle() { const m = U.fm, vis = fmAllPaths(), all = vis.length && vis.every(p => m.sel.has(p)); vis.forEach(p => all ? m.sel.delete(p) : m.sel.add(p)); fmRedrawBody(); const c = document.getElementById('fmAll'); if (c) c.focus(); }
 /** 머리 줄 체크박스의 "일부 선택" 표시를 맞춘다 (indeterminate는 속성으로 쓸 수 없어 그린 뒤에 넣는다). */
-function fmSyncAll() { splitFit(); const c = document.getElementById('fmAll'); if (!c) return; const vis = U.fm.ents.filter(e => e.k === 'f'), n = vis.filter(e => U.fm.sel.has(e.p)).length; c.indeterminate = n > 0 && n < vis.length; }
+function fmSyncAll() { splitFit(); const c = document.getElementById('fmAll'); if (!c) return; const vis = fmAllPaths(), n = vis.filter(p => U.fm.sel.has(p)).length; c.indeterminate = n > 0 && n < vis.length; }
 /** 내 컴퓨터의 파일 선택 창으로 전환한다. */
 function fmLocal() { closeModal(); pickFile(); }
 /** 선택한 이미지를 검사 대기열에 추가한다 (이미 담긴 경로 · 최대 장수 초과분은 제외). */
@@ -2502,10 +2571,10 @@ function fmAdd() {
   if (U.running) return;
   const have = new Set(U.queue.map(q => q.path).filter(Boolean)), picked = [...U.fm.sel].sort(), fresh = picked.filter(p => !have.has(p));
   const room = Math.max(0, MAX_BATCH - U.queue.length), take = fresh.slice(0, room), dup = picked.length - fresh.length, over = fresh.length - take.length;
-  if (!take.length) return toast(dup ? '이미 대기열에 있는 이미지입니다' : `한 번에 최대 ${MAX_BATCH}장까지 검사할 수 있습니다`);
+  if (!take.length) return toast(dup ? '이미 대기열에 있는 이미지입니다' : `한 번에 최대 ${MAX_BATCH}장까지 검사할 수 있습니다`, undefined, 'warn');
   const items = take.map(p => { const h = fsNode(p), nm = h.node.f; return { ...sampleItem(nm), path: h.path, size: h.node.sz }; });
   closeModal(); queueAdd(items);
-  toast(`서버 저장소에서 ${items.length}장을 추가했습니다` + (dup ? ` · 이미 담긴 ${dup}장 제외` : '') + (over ? ` · 최대 ${MAX_BATCH}장 초과 ${over}장 제외` : ''));
+  { const ex = [dup ? `이미 담긴 ${dup}장 제외` : '', over ? `최대 ${MAX_BATCH}장 초과 ${over}장 제외` : ''].filter(Boolean).join(' · '); toast(`서버 저장소에서 ${items.length}장을 추가했습니다`, undefined, { kind: ex ? 'warn' : 'ok', sub: ex }); }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -2523,14 +2592,14 @@ function setBankPcb(id) { U.bankPcb = id; render(); }
  * @param {FileList|File[]} files 선택하거나 끌어다 놓은 파일들
  */
 function addBankFiles(files) {
-  if (!isAdmin()) return toast('데이터뱅크 업로드는 관리자만 할 수 있습니다');
+  if (!isAdmin()) return toast('데이터뱅크 업로드는 관리자만 할 수 있습니다', undefined, 'warn');
   const arr = bankOf(U.bankPcb), list = [...files]; if (!list.length) return;
   const room = Math.max(0, 200 - arr.length), take = list.slice(0, room);
   take.forEach(f => {
     const img = /^image\//.test(f.type) || /\.(png|jpe?g|bmp|webp)$/i.test(f.name);
     arr.push({ id: Date.now() + '-' + arr.length + Math.random().toString(36).slice(2, 5), name: f.name, size: f.size, kind: img ? 'image' : 'bank', at: Date.now(), src: img ? URL.createObjectURL(f) : '' });
   });
-  render(); toast(`${take.length}개를 ${U.bankPcb} 데이터뱅크에 추가했습니다 (시연: 브라우저 메모리)` + (list.length > take.length ? ` · 200개 초과 ${list.length - take.length}개 제외` : ''));
+  render(); toast(`${take.length}개를 ${U.bankPcb} 데이터뱅크에 추가했습니다`, undefined, { kind: list.length > take.length ? 'warn' : 'ok', sub: '시연: 브라우저 메모리' + (list.length > take.length ? ` · 200개 초과 ${list.length - take.length}개 제외` : '') });
 }
 document.getElementById('bankInput').addEventListener('change', e => { const a = [...e.target.files]; e.target.value = ''; addBankFiles(a); });
 
@@ -2539,7 +2608,7 @@ function bankDelete(id, fid) {
   if (!isAdmin()) return;
   const arr = bankOf(id), f = arr.find(x => x.id === fid); if (!f) return;
   if (f.src) URL.revokeObjectURL(f.src);
-  S.banks[id] = arr.filter(x => x.id !== fid); render(); toast(`${f.name} 삭제`);
+  S.banks[id] = arr.filter(x => x.id !== fid); render(); toast(`${f.name} 삭제`, undefined, 'info');
 }
 
 /**
@@ -2817,7 +2886,8 @@ function submitReview(n, decision) {
   (U.undo = U.undo || []).push({ s: S, n, pf: r.final, pm: r.memo, nf: decision, nm: memo }); U.redo = [];
   r.final = decision; r.memo = memo; U.rvMemo = '';
   const rescue = r.ai === 'ANOMALY' && decision === 'NORMAL';
-  toast(`${r.id} ${decision === 'NORMAL' ? '정상' : '불량'} 확정${rescue ? ' (가불량 구제)' : ''}${decision === 'DEFECT' && !memo ? ' · 사유 미입력' : ''}`, { label: '되돌리기', fn: undoReview });
+  { const left = S.inspections.filter(x => x.final === null).length, sub = [rescue ? '가불량 구제로 기록' : '', decision === 'DEFECT' && !memo ? '판정 사유 미입력' : '', wasPending ? (left ? `검토 대기 ${left}건 남음` : '검토 대기를 모두 마쳤습니다') : '최종 판정을 변경했습니다'].filter(Boolean).join(' · ');
+    toast(`${r.id} ${decision === 'NORMAL' ? '정상' : '불량'} 확정`, { label: '되돌리기', icon: 'undo', fn: undoReview }, { kind: decision === 'NORMAL' ? 'ok' : 'bad', sub }); }
   // 목록 순서(번호 내림차순)에서 방금 건 다음의 대기 건으로 간다. 건너뛴 건으로 되돌아가지 않게 하고, 끝이면 맨 위로 돌아간다
   if (wasPending) { const pend = S.inspections.filter(x => x.final === null).sort((a, b) => b.n - a.n); const next = pend.find(x => x.n < r.n) || pend[0]; U.rvSel = next ? next.n : r.n; U.dbDef = 0; U.dbZ = 1; }
   render();
@@ -2830,14 +2900,14 @@ function finalName(f) { return f === null ? '검토 대기' : f === 'NORMAL' ? '
 /** 판정 변경 기록 한 건을 적용하고 그 건의 검토 화면을 연다(되돌리기 · 다시 적용 공용). 데모를 초기화한 뒤의 옛 기록은 무시한다. */
 function applyFinal(e, final, memo) { const r = e.s === S && S.inspections.find(x => x.n === e.n); if (!r) return null; r.final = final; r.memo = memo; openReview(r.n); return r; }
 /** 직전 판정을 되돌린다 (Ctrl+Z · 알림의 "되돌리기"). AI 최초 판정은 건드리지 않는다. */
-function undoReview() { const e = (U.undo || []).pop(); if (!e) return; const r = applyFinal(e, e.pf, e.pm); if (!r) return; (U.redo = U.redo || []).push(e); toast(`${r.id} 판정을 되돌렸습니다 (${finalName(e.pf)})`, { label: '다시 적용', fn: redoReview }); }
+function undoReview() { const e = (U.undo || []).pop(); if (!e) return; const r = applyFinal(e, e.pf, e.pm); if (!r) return; (U.redo = U.redo || []).push(e); toast(`${r.id} 판정을 되돌렸습니다`, { label: '다시 적용', icon: 'arrow', fn: redoReview }, { kind: 'info', icon: 'undo', sub: `${finalName(e.pf)} 상태로 복원` }); }
 /** 되돌린 판정을 다시 적용한다 (Ctrl+Y). */
-function redoReview() { const e = (U.redo || []).pop(); if (!e) return; const r = applyFinal(e, e.nf, e.nm); if (!r) return; U.undo.push(e); toast(`${r.id} 판정을 다시 적용했습니다 (${finalName(e.nf)})`, { label: '되돌리기', fn: undoReview }); }
+function redoReview() { const e = (U.redo || []).pop(); if (!e) return; const r = applyFinal(e, e.nf, e.nm); if (!r) return; U.undo.push(e); toast(`${r.id} 판정을 다시 적용했습니다`, { label: '되돌리기', icon: 'undo', fn: undoReview }, { kind: 'info', sub: `${finalName(e.nf)}(으)로 적용` }); }
 /** 확정한 건을 검토 대기로 되돌린다. @param {number} n 검사 번호 */
 function revertReview(n) {
   const r = S.inspections.find(x => x.n === n); if (!r || r.final === null) return;
   (U.undo = U.undo || []).push({ s: S, n, pf: r.final, pm: r.memo, nf: null, nm: r.memo }); U.redo = [];
-  r.final = null; openReview(n); toast(`${r.id} 검토 대기로 되돌렸습니다`, { label: '되돌리기', fn: undoReview });
+  r.final = null; openReview(n); toast(`${r.id} 검토 대기로 되돌렸습니다`, { label: '되돌리기', icon: 'undo', fn: undoReview }, { kind: 'info', icon: 'undo' });
 }
 
 /* ── 패널 너비 조절 ──────────────────────────────────────────────────────────
@@ -2934,18 +3004,23 @@ function viewHistory() {
   U.hf.result = 'all'; const base = filteredHistory(); U.hf.result = cur;   // 탭 건수는 판정을 뺀 나머지 필터만 적용
   const all = filteredHistory(), per = 10, pages = Math.max(1, Math.ceil(all.length / per));
   U.hpage = Math.min(U.hpage, pages); const rows = all.slice((U.hpage - 1) * per, U.hpage * per);
-  const nAct = [U.hf.q, U.hf.period !== 'all', U.hf.pcb !== 'all', U.hf.hour != null].filter(Boolean).length, hOpen = !!U.hbar || nAct > 0;   // 폰에서는 검색 · 필터를 접어 두고, 걸린 조건이 있으면 펼쳐 보여 준다
+  const nAct = [U.hf.q, U.hf.period !== 'all', U.hf.pcb !== 'all', U.hf.hour != null].filter(Boolean).length, nFlt = nAct - (U.hf.q ? 1 : 0), hOpen = !!U.hbar || nFlt > 0;   // 폰에서는 필터 선택을 접어 두고, 걸린 필터가 있으면 펼쳐 보여 준다 (검색칸은 항상 보임)
   const cnt = k => k === 'all' ? base.length : base.filter(r => finalState(r) === k).length;
   const tab = (k, l) => `<button class="${cur === k ? 'on' : ''}" role="tab" aria-selected="${cur === k}" aria-label="${l} ${cnt(k)}건" onclick="U.hf.result='${k}';U.hpage=1;render()">${l}<b>${cnt(k)}</b></button>`;
   const sel = (key, label, opts) => `<select class="inp" aria-label="${label}" onchange="U.hf.${key}=this.value;U.hpage=1;render()">${opts.map(([v, l]) => `<option value="${v}" ${U.hf[key] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   return `${pageHead('이력', '검사 결과 조회 · 검색')}
     <div class="tabs hist-tabs" role="tablist" aria-label="최종 판정">${tab('all', '전체')}${tab('PENDING', '검토 대기')}${tab('DEFECT', '불량')}${tab('NORMAL', '정상')}</div>
-    <button class="btn sm outline hist-toggle" aria-expanded="${hOpen}" aria-controls="hist-bar" onclick="U.hbar=!${hOpen};render()">${ic('search')}검색 · 필터${nAct ? `<b>${nAct}</b>` : ''}</button>
+    <div class="hist-wrap">
+    <div class="hist-sr">
+      <input class="inp hist-q" id="histQ" placeholder="검사 ID · 번호 검색" aria-label="검사 ID 또는 번호 검색" value="${esc(U.hf.q)}" onkeydown="if(event.key==='Enter')histSearch()">
+      <button class="btn sm outline hist-go" onclick="histSearch()" aria-label="검색" title="검색">${ic('search')}</button>
+      <button class="btn sm outline hist-toggle" aria-expanded="${hOpen}" aria-controls="hist-bar" onclick="U.hbar=!${hOpen};render()">필터${nFlt ? `<b>${nFlt}</b>` : ''}</button>
+    </div>
     <div class="hist-bar ${hOpen ? 'open' : ''}" id="hist-bar">
-      <input class="inp hist-q" placeholder="검사 ID · 번호 검색" aria-label="검사 ID 또는 번호 검색" value="${esc(U.hf.q)}" onchange="U.hf.q=this.value;U.hpage=1;render()">
       ${sel('period', '시간대', [['all', '시간대 전체'], ['am', '오전'], ['pm', '오후'], ['eve', '저녁']])}
       ${sel('pcb', 'PCB 종류', [['all', 'PCB 종류 전체'], ...S.pcbs.map(p => [p.id, p.id])])}
       ${U.hf.hour != null ? `<button class="pill active" onclick="U.hf.hour=null;U.hpage=1;render()" title="시간 필터 해제">${U.hf.hour}시대 ${ic('x')}</button>` : ''}
+    </div>
     </div>
     <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>최종 판정</th><th>검사 ID</th><th>PCB 종류</th><th>AI 판정 · 점수</th><th>검사 시각</th>${adm ? '<th class="c-hide">당시 임계값</th><th class="c-hide">모델</th>' : ''}</tr></thead><tbody>
       ${rows.map(r => `<tr tabindex="0" class="click" aria-describedby="hintDetail" onclick="openDetail(${r.n})">
@@ -2958,6 +3033,9 @@ function viewHistory() {
       </tr>`).join('') || `<tr><td colspan="${adm ? 7 : 5}" class="empty">조건에 맞는 검사가 없습니다.<br><button class="btn sm outline mt10" onclick="U.hf={period:'all',pcb:'all',result:'all',q:''};U.hpage=1;render()">필터 초기화</button></td></tr>`}</tbody></table></div>
     <div class="pager"><button class="btn sm outline" ${U.hpage <= 1 ? 'disabled' : ''} onclick="U.hpage--;render()">이전</button><span class="small muted">${U.hpage} / ${pages} 페이지</span><button class="btn sm outline" ${U.hpage >= pages ? 'disabled' : ''} onclick="U.hpage++;render()">다음</button></div>`;
 }
+
+/** 이력 검색: 검색 버튼 · Enter를 눌렀을 때만 입력값을 조건으로 적용한다. */
+function histSearch() { U.hf.q = document.getElementById('histQ').value; U.hpage = 1; render(); }
 
 /**
  * 검사 상세 모달을 연다 (검사 당시 임계값·모델 버전 스냅샷 포함).
@@ -3065,10 +3143,10 @@ async function downloadImage(n) {
     const blob = await (await fetch(r.img)).blob(), url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement('a'), { href: url, download: dlName(r) });
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
-    toast(`${dlName(r)} 저장을 시작했습니다`);
+    toast(`${dlName(r)} 저장을 시작했습니다`, undefined, 'ok');
   } catch (e) {
     window.open(r.img, '_blank');
-    toast('새 탭에서 이미지를 열었습니다 — 마우스 오른쪽 버튼으로 저장하세요');
+    toast('새 탭에서 이미지를 열었습니다', undefined, { kind: 'info', sub: '마우스 오른쪽 버튼으로 저장하세요' });
   }
 }
 
@@ -3219,7 +3297,7 @@ function exportStatsCsv() {
   const rows = [['일자', '검사건수', '불량·대기'], ...d.labels.map((l, i) => [l, d.tot[i], d.bad[i]]), [], ['불량유형', '건수'], ...d.byType.map(t => [t.k, t.n])];
   const csv = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'CircuitEye_통계_20261120.csv'; document.body.appendChild(a); a.click(); a.remove(); toast('통계 CSV 다운로드');
+  a.download = 'CircuitEye_통계_20261120.csv'; document.body.appendChild(a); a.click(); a.remove(); toast('통계 CSV 다운로드', undefined, 'ok');
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -3243,10 +3321,10 @@ function onImportFile(inp) {
   const rd = new FileReader();
   rd.onload = () => {
     const lines = String(rd.result).replace(/^﻿/, '').split(/\r?\n/).filter(x => x.trim());
-    if (lines.length < 2) return toast('데이터 행이 없는 파일입니다');
+    if (lines.length < 2) return toast('데이터 행이 없는 파일입니다', undefined, 'warn');
     const head = parseCsvLine(lines[0]), rows = lines.slice(1).map(parseCsvLine);
     const map = {}; IMPORT_FIELDS.forEach(([k, , alias]) => { const i = head.findIndex(h => alias.includes(h.trim().toLowerCase())); map[k] = i; });
-    U.imp = { name: f.name, head, rows, map }; render(); toast(`${f.name} · ${rows.length}행을 읽었습니다`);
+    U.imp = { name: f.name, head, rows, map }; render(); toast(`${rows.length}행을 읽었습니다`, undefined, { kind: 'ok', sub: f.name });
   };
   rd.readAsText(f, 'utf-8');
 }
@@ -3257,8 +3335,8 @@ function setImportMap(k, v) { U.imp.map[k] = +v; render(); }
 /** 매핑 검증 후 가져오기 완료를 안내한다 (시연: 저장하지 않음). */
 function runImport() {
   const m = U.imp.map, miss = IMPORT_FIELDS.filter(([k]) => m[k] < 0).map(([, l]) => l);
-  if (miss.length) return toast('매핑이 필요한 항목: ' + miss.join(', '));
-  toast(`${U.imp.rows.length}행 검증 완료 · 데모에서는 저장하지 않습니다 (실서비스: 표준 스키마로 적재)`);
+  if (miss.length) return toast('매핑이 필요한 항목이 있습니다', undefined, { kind: 'warn', sub: miss.join(', ') });
+  toast(`${U.imp.rows.length}행 검증 완료`, undefined, { kind: 'ok', sub: '데모에서는 저장하지 않습니다 (실서비스: 표준 스키마로 적재)' });
 }
 
 /** 가져오기 시연용 샘플 CSV를 내려받는다. */
@@ -3271,8 +3349,8 @@ function downloadSampleCsv() {
 
 /** 보관 기간이 지난 이미지 정리를 시연한다 (관리자). */
 function purgeExpired() {
-  if (S.settings.retention === '무제한') return toast('보관 기간이 무제한이라 자동으로 삭제되는 이미지가 없습니다 (용량 한도에 유의)');
-  toast(`보관 기간 ${S.settings.retention} 초과 이미지 0장 — 정리할 항목이 없습니다 (시연)`);
+  if (S.settings.retention === '무제한') return toast('자동으로 삭제되는 이미지가 없습니다', undefined, { kind: 'info', sub: '보관 기간이 무제한입니다. 용량 한도에 유의하세요' });
+  toast('정리할 항목이 없습니다', undefined, { kind: 'info', sub: `보관 기간 ${S.settings.retention} 초과 이미지 0장 (시연)` });
 }
 
 /**
@@ -3316,23 +3394,23 @@ function openPcbForm() {
 /** 입력값으로 PCB를 등록한다 (중복·빈 이름 방지). */
 function addPcb() {
   const name = document.getElementById('pcbName').value.trim();
-  if (!name) return toast('PCB 이름을 입력하세요');
-  if (name.length > 30) return toast('PCB 이름은 30자 이내로 입력하세요');
-  if (S.pcbs.some(p => p.id.toLowerCase() === name.toLowerCase())) return toast('이미 등록된 PCB입니다');
-  S.pcbs.push({ id: name, model: document.getElementById('pcbModel').value, status: '검사 가능' }); closeModal(); render(); toast(`${name} 등록 완료`);
+  if (!name) return toast('PCB 이름을 입력하세요', undefined, 'warn');
+  if (name.length > 30) return toast('PCB 이름은 30자 이내로 입력하세요', undefined, 'warn');
+  if (S.pcbs.some(p => p.id.toLowerCase() === name.toLowerCase())) return toast('이미 등록된 PCB입니다', undefined, 'warn');
+  S.pcbs.push({ id: name, model: document.getElementById('pcbModel').value, status: '검사 가능' }); closeModal(); render(); toast(`${name} 등록 완료`, undefined, 'ok');
 }
 
 /**
  * 활성 모델 버전을 전환한다. 과거 이력은 당시 버전·임계값을 유지한다(스냅샷).
  * @param {string} v 전환할 버전
  */
-function activateVersion(v) { S.model.active = v; render(); toast(`모델 ${v} 활성화 · 이후 검사부터 적용 (과거 이력은 유지)`); }
+function activateVersion(v) { S.model.active = v; render(); toast(`모델 ${v} 활성화`, undefined, { kind: 'ok', sub: '이후 검사부터 적용 · 과거 이력은 유지' }); }
 
 /** 임계값 입력값을 검증 후 적용한다 (0.30~0.90). 이후 검사부터 적용. */
 function applyThreshold() {
   const v = parseFloat(document.getElementById('thrInput').value);
-  if (!(v >= 0.3 && v <= 0.9)) return toast('임계값은 0.30 ~ 0.90 범위입니다');
-  S.model.threshold = +v.toFixed(2); render(); toast(`기본 임계값 ${S.model.threshold.toFixed(2)} 적용 · 과거 이력은 당시 값 유지`);
+  if (!(v >= 0.3 && v <= 0.9)) return toast('임계값은 0.30 ~ 0.90 범위입니다', undefined, 'warn');
+  S.model.threshold = +v.toFixed(2); render(); toast(`기본 임계값 ${S.model.threshold.toFixed(2)} 적용`, undefined, { kind: 'ok', sub: '과거 이력은 당시 값 유지' });
 }
 
 /**
@@ -3372,7 +3450,7 @@ function viewModels() {
  * @param {string} key S.settings의 키
  * @param {string} v 선택값
  */
-function setSetting(key, v) { S.settings[key] = v; toast('설정을 저장했습니다'); if (key === 'retention' || key === 'statsRemind') render(); }   // 보관 기간은 안내 문구(무제한 경고)가 바뀌므로 다시 그린다
+function setSetting(key, v) { S.settings[key] = v; toast('설정을 저장했습니다', undefined, 'ok'); if (key === 'retention' || key === 'statsRemind') render(); }   // 보관 기간은 안내 문구(무제한 경고)가 바뀌므로 다시 그린다
 
 /** 사용자 추가 모달을 연다 (관리자). */
 function openUserForm() {
@@ -3385,8 +3463,8 @@ function openUserForm() {
 
 /** 입력값으로 사용자를 추가한다. */
 function addUser() {
-  const name = document.getElementById('uName').value.trim(); if (!name) return toast('이름을 입력하세요');
-  S.users.push({ name, company: document.getElementById('uCo').value.trim() || '-', role: document.getElementById('uRole').value, status: '활성' }); closeModal(); render(); toast(`${name} 추가 완료`);
+  const name = document.getElementById('uName').value.trim(); if (!name) return toast('이름을 입력하세요', undefined, 'warn');
+  S.users.push({ name, company: document.getElementById('uCo').value.trim() || '-', role: document.getElementById('uRole').value, status: '활성' }); closeModal(); render(); toast(`${name} 추가 완료`, undefined, 'ok');
 }
 
 /**
@@ -3394,7 +3472,7 @@ function addUser() {
  * @param {number} i 사용자 인덱스
  */
 function toggleUser(i) {
-  const u = S.users[i]; if (u.name === S.user.name) return toast('본인 계정은 비활성화할 수 없습니다');
+  const u = S.users[i]; if (u.name === S.user.name) return toast('본인 계정은 비활성화할 수 없습니다', undefined, 'warn');
   u.status = u.status === '활성' ? '비활성' : '활성'; render();
 }
 
@@ -3423,9 +3501,8 @@ function viewSettings() {
         <div class="row between small"><span class="muted">검사 이미지 · 결과</span><b>${bytes.toFixed(1)} GB / 100 GB (${Math.min(100, bytes).toFixed(1)}%)</b></div><div class="usage" style="margin:8px 0 12px"><i style="width:${Math.min(100, bytes)}%"></i></div>
         <div class="field"><label>이미지 보관 기간</label><select class="inp" ${adm ? '' : 'disabled'} onchange="setSetting('retention',this.value)">${opt(['30일', '90일', '180일', '1년', '무제한'], S.settings.retention)}</select>${S.settings.retention === '무제한' ? '<div class="note" style="margin-top:8px">무제한은 이미지를 자동 삭제하지 않습니다. 저장 용량(100 GB)이 가득 차면 새 이미지를 저장할 수 없으니 용량을 확인하세요.</div>' : ''}</div>
         <div class="field"><label>서버 운영체제</label><select class="inp" ${adm ? '' : 'disabled'} onchange="setServerOs(this.value)">${opt(['Linux', 'Windows'], S.settings.serverOs)}</select></div>
-        <div class="field"><label>저장소 경로 (검사 이미지 보관 위치)</label><input class="inp" id="stPath" ${adm ? '' : 'disabled'} value="${esc(S.settings.storagePath)}" onchange="setStoragePath(this.value)" spellcheck="false" placeholder="${esc(defaultStoragePath(S.settings.serverOs))}"><div class="small muted mt4">${S.settings.serverOs === 'Linux' ? '예: <code>/srv/circuiteye/storage</code> · 대소문자를 구분합니다' : '예: <code>D:\\circuiteye\\storage</code> 또는 <code>\\\\NAS\\pcb</code> · 대소문자를 구분하지 않습니다'}</div></div>
-        <div class="field"><label>데이터베이스</label><select class="inp" ${adm ? '' : 'disabled'} onchange="setSetting('dbKind',this.value)">${opt(['PostgreSQL', 'SQLite'], S.settings.dbKind)}</select><div class="small muted mt4">두 종류 모두 Linux · Windows에서 동작합니다. DB에는 파일 경로를 <b>저장소 기준 상대 경로(/로 통일)</b>로 저장해 서버를 옮겨도 그대로 쓸 수 있습니다.</div></div>
-        <div class="muted small">현재 저장 위치: <code>${esc(S.settings.storagePath)}</code></div></div></div>
+        <div class="field"><label>저장소 경로 (검사 이미지 보관 위치)</label><input class="inp" id="stPath" ${adm ? '' : 'disabled'} value="${esc(S.settings.storagePath)}" onchange="setStoragePath(this.value)" spellcheck="false" placeholder="${esc(defaultStoragePath(S.settings.serverOs))}"></div>
+        <div class="field"><label>데이터베이스</label><select class="inp" ${adm ? '' : 'disabled'} onchange="setSetting('dbKind',this.value)">${opt(['PostgreSQL', 'SQLite'], S.settings.dbKind)}</select><div class="small muted mt4">두 종류 모두 Linux · Windows에서 동작합니다. DB에는 파일 경로를 <b>저장소 기준 상대 경로(/로 통일)</b>로 저장해 서버를 옮겨도 그대로 쓸 수 있습니다.</div></div></div></div>
     <div class="card"><div class="card-title">사용자 관리${adm ? `<span class="sp"></span><button class="btn sm outline" onclick="openUserForm()">${ic('plus')}사용자 추가</button>` : ' <span class="muted small">조회 전용</span>'}</div>
       <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>이름</th><th>소속</th><th>역할</th><th>상태</th>${adm ? '<th>관리</th>' : ''}</tr></thead><tbody>
       ${S.users.map((u, i) => `<tr><td class="c-main">${esc(u.name)}${u.name === S.user.name ? ' <span class="muted small">(나)</span>' : ''}</td><td>${esc(u.company)}</td><td>${u.role}</td><td class="c-tag"><span class="${u.status === '활성' ? '' : 'muted'}">${u.status}</span></td>${adm ? `<td class="c-full"><button class="btn sm outline" ${u.name === S.user.name ? 'disabled title="본인 계정은 비활성화할 수 없습니다"' : ''} onclick="toggleUser(${i})">${u.status === '활성' ? '비활성화' : '활성화'}</button></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
@@ -3462,7 +3539,7 @@ window.addEventListener('resize', () => {
 function resetDemo() {
   Object.values(S.banks).forEach(a => a.forEach(f => f.src && URL.revokeObjectURL(f.src)));   // 데이터뱅크 미리보기 Blob URL 해제
   S = createInitialState({ theme: S.theme, user: S.user, api: S.api }); U.rvSel = null; U.rvQ = ''; U.rvFilter = 'pending'; U.dbDef = 0; U.dbZ = 1; U.dashPeriod = 'today'; U.dashChartMode = 'daily'; U.hf = { period: 'all', pcb: 'all', result: 'all', q: '' }; U.hpage = 1; U.anim = true;
-  U.queue = [newQueueItem({ ...sampleItem(SAMPLE_NORM[0]), name: '샘플 촬영 이미지' })]; U.capSeq = 0; U.fmLast = ''; U.bankPcb = 'PCB1'; render(); toast('데모 데이터를 초기화했습니다');
+  U.queue = [newQueueItem({ ...sampleItem(SAMPLE_NORM[0]), name: '샘플 촬영 이미지' })]; U.capSeq = 0; U.fmLast = ''; U.bankPcb = 'PCB1'; render(); toast('데모 데이터를 초기화했습니다', undefined, 'info');
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
