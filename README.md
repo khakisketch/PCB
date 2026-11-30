@@ -12,13 +12,20 @@
 ![과제](https://img.shields.io/badge/과제_2-외관불량_판정·데이터_정형화-0f172a?style=flat-square)
 ![Vision](https://img.shields.io/badge/Vision-PatchCore_이상탐지-2563eb?style=flat-square)
 ![Backend](https://img.shields.io/badge/Backend-FastAPI_·_PostgreSQL_·_MinIO-0d9488?style=flat-square)
-![Status](https://img.shields.io/badge/단계-MVP_통합-d97706?style=flat-square)
+![Status](https://img.shields.io/badge/단계-웹_시안_완료_·_서버_구현_전-d97706?style=flat-square)
 
-[**온라인 데모**](https://hy040504.github.io/pcb-demo/) &nbsp;·&nbsp;
-[**웹 시안 실행**](./demo.html) &nbsp;·&nbsp;
-[**화면·기능 설계서 (PDF)**](./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) &nbsp;·&nbsp;
-[**백엔드 설계서 (PDF)**](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf) &nbsp;·&nbsp;
-[**패치 노트**](./docs/패치노트_CHANGELOG.md)
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="https://hy040504.github.io/pcb-demo/"><b>▶ 온라인 데모</b></a><br/><sub><code>demo.html</code> · 기기별 뷰어</sub></td>
+    <td align="center" width="50%"><a href="https://hy040504.github.io/pcb-demo/demo2.html"><b>▶ 리디자인 시안</b></a><br/><sub><code>demo2.html</code> · 검수 반영</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf"><b>화면·기능 설계서</b></a><br/><sub>v2.3 · PDF</sub></td>
+    <td align="center"><a href="./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf"><b>백엔드 설계서</b></a><br/><sub>v1.6 · PDF</sub></td>
+  </tr>
+</table>
+
+[패치 노트](./docs/패치노트_CHANGELOG.md) &nbsp;·&nbsp; [문서 보관함](./docs/README.md) &nbsp;·&nbsp; [작업 사례 기록](./docs/cases/README.md)
 
 </div>
 
@@ -38,7 +45,7 @@
 |---|---|
 | **문제** | 중소 제조기업은 고가 검사장비와 전용 AI 도입이 어렵고, 불량 학습 데이터도 부족합니다. |
 | **해법** | 정상 PCB 사진만으로 동작하는 `PatchCore` 이상탐지를 외부 엔진 API로 호출하고, 판정은 사람이 확인합니다. |
-| **지금 있는 것** | 클릭해 볼 수 있는 **웹 시안 2종**(`demo.html` · 리디자인 `demo2.html`, 8메뉴 · 샘플 이미지 54장)과 **설계서 2종**(화면·기능 / 백엔드)입니다. 실제 서버는 아직 구현 전입니다. |
+| **지금 있는 것** | 클릭해 볼 수 있는 **웹 시안 2종**(`demo.html` · 리디자인 `demo2.html`, 8메뉴 · 샘플 이미지 54장), **설계서 2종**(화면·기능 v2.3 / 백엔드 v1.6), 세 브라우저 **화면 검사**(`npm test`)입니다. 실제 서버는 아직 구현 전입니다. |
 | **다음 단계** | 엔진 응답 검증 → FastAPI 서버 · MinIO · 검사 대기열 구현 → 웹 연동 · GB10 배포 |
 
 ## 목차
@@ -54,7 +61,17 @@
 
 설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일 [`demo.html`](./demo.html)을 브라우저(Chrome · Edge)로 열면 됩니다. 리디자인 시안은 [`demo2.html`](https://hy040504.github.io/pcb-demo/demo2.html)입니다.
 
-> `package.json`과 `tests/`는 데모 실행과 무관한 화면 검사용입니다. `npm install` → `npx playwright install firefox webkit` → `npm test`(Edge · Firefox · WebKit, 하나라도 문제가 있으면 실패). Edge는 PC에 설치된 것을 쓰고, Edge가 없으면(맥 · 리눅스) 경고 후 Playwright Chromium으로 대신 검사합니다(`npx playwright install chromium` 필요).
+> [!TIP]
+> **화면 검사 돌리기** — `package.json`과 `tests/`는 데모 실행과 무관한 검사 도구(Playwright)입니다.
+>
+> ```
+> npm install
+> npx playwright install firefox webkit
+> npm test              # 전체(Edge · Firefox · WebKit + 잘림 점검), 하나라도 문제가 있으면 실패
+> npm test -- s48       # 이름에 s48이 들어간 검사만
+> ```
+>
+> Edge는 PC에 설치된 것을 쓰고, Edge가 없으면(맥 · 리눅스) 경고 후 Playwright Chromium으로 대신 검사합니다(`npx playwright install chromium` 필요).
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|
@@ -67,6 +84,7 @@
 **시연 순서 추천:** 로그인(`카키스케치 · 관리자`) → `홈`(대시보드) `120 / 108 / 7 / 5` → `PCB 검사`에서 사진 여러 장을 끌어다 놓고 `검사 시작 (N장)` → `검사 관리`에서 정상/불량 확정 → 관리자 `AI 판단 근거`(Heatmap · Mask · Overlay) → `검사 이력` 필터(`demo2.html`은 `CSV 내보내기`도) → 검사원 계정으로 권한 잠금 확인.  
 모달은 `Esc` 로 닫을 수 있습니다.
 
+> [!NOTE]
 > 시안은 **UI 데모**이고 서버가 없습니다. 시안의 역할 이름은 `검사원/관리자`, 정상/불량 용어를 쓰며, 백엔드 설계서는 기획안 기준으로 `USER/ADMIN`, `PASS/FAIL`을 씁니다. 서버 연동 단계에서 화면 용어를 맞춥니다.
 
 ---
@@ -83,8 +101,19 @@
 | **통계 분석 (SC-07)** | **데이터 관리 (SC-08)** |
 | <img src="./docs/assets/screenshots/10_stats_light.png" alt="통계 분석" /> | <img src="./docs/assets/screenshots/11_data_light.png" alt="데이터 관리" /> |
 
+<details>
+<summary><b>모바일 화면 (420px · 하단 탭바)과 서버 저장소 파일 창</b></summary>
+<br/>
+<p align="center">
+  <img src="./docs/assets/screenshots/07_mobile_inspect.png" alt="모바일 PCB 검사" width="24%" />
+  <img src="./docs/assets/screenshots/08_mobile_review_dark.png" alt="모바일 검사 관리 (다크)" width="24%" />
+  <img src="./docs/assets/screenshots/12_filemanager_light.png" alt="서버 저장소 파일 고르기 창" width="48%" />
+</p>
+</details>
+
 캡처는 `demo.html` 기준이며 2026-11-28 디자인 점검 반영 화면입니다. 파일 목록과 촬영 조건은 [docs/README.md](./docs/README.md#웹-시안-화면-캡처-screenshots)에 있습니다.
 
+> [!WARNING]
 > **샘플 이미지 출처**: 데모의 PCB 사진은 공개 데이터셋입니다 — 정상 기판은 **PCB-DSLR**(TU Wien, CC BY 4.0) · **Roboflow `pcb_component_detection_2`**(CC BY 4.0) · **PKU-Market-PCB 원본 기판**, 불량 시연은 **PKU-Market-PCB**(베이징대, 실제 기판 사진에 불량을 **합성**한 데이터셋). 의심 영역 박스는 PKU 정답 위치로 표시한 시연 값이며 실제 AI 결과가 아닙니다. **PKU-Market-PCB는 라이선스가 확인되지 않아 공개 배포 전 확인이 필요합니다.** 출처·라이선스는 [`docs/assets/demo_images/SOURCES.md`](./docs/assets/demo_images/SOURCES.md), 원본 데이터셋 목록은 [`docs/assets/samples/README.md`](./docs/assets/samples/README.md)를 보세요.
 
 ---
@@ -276,9 +305,14 @@ stateDiagram-v2
 | **전송** | 내부망 HTTP 시연(`Secure` 쿠키 끔). 외부 공개나 웹 카메라가 필요하면 HTTPS로 전환 |
 | **개발 순서** | 0단계 엔진 응답 검증 → 1 기반 → 2 마스터 데이터 → 3 접수·대기열 → 4 검토·이력·통계 → 5 통합·배포 |
 
-규모: 서버 기능 **17** · REST API **23** · DB 테이블 **8** · 보안 규칙 **7** · 인수 기준 **9**.
+| 서버 기능 | REST API | DB 테이블 | 보안 규칙 | 인수 기준 |
+|:---:|:---:|:---:|:---:|:---:|
+| **18** | **23** | **9** | **7** | **10** |
 
-> **서버 설계에서 뺀 시안 기능** — 서버 폴더 파일 관리자, 데이터뱅크 파일 관리, 보관 기간 정리, 임계값 변경, 이력 CSV 내보내기. 기획안에 없어 후속 후보로 분류했으며 시안 화면은 그대로 남아 있습니다.  
+> [!NOTE]
+> **서버 설계에서 뺀 시안 기능** — 서버 폴더 파일 관리자, 데이터뱅크 파일 관리, 보관 기간 정리, 임계값 변경, 이력 CSV 내보내기. 기획안에 없어 후속 후보로 분류했으며 시안 화면은 그대로 남아 있습니다.
+
+> [!IMPORTANT]
 > **아직 확인하지 않은 것** — 엔진 응답 스키마와 Anomaly Map 확보 방법, GB10(ARM64) 호환, MinIO 라이선스, PKU-Market-PCB 라이선스.
 
 ---
@@ -287,13 +321,14 @@ stateDiagram-v2
 
 | 구분 | 기술 |
 |---|---|
-| **Frontend** | 시안: 단일 HTML(`demo.html`). 서버 연동 단계: `React` · `TypeScript` · `Vite` (하위 기획안 기준) · `Pretendard` |
+| **Frontend** | 시안: 단일 HTML(`demo.html` · `demo2.html`). 서버 연동 단계: `React` · `TypeScript` · `Vite` (하위 기획안 기준) · `Pretendard` |
 | **Backend** | `Python 3.11` · `FastAPI` · `SQLAlchemy 2` · `Alembic` · `Pydantic v2` · `httpx` · `argon2-cffi` |
 | **Data** | `PostgreSQL`(검사 · 사용자 · 세션) · `MinIO`(검사 원본 · 결과 파일) |
 | **Vision AI** | 외부 `Industrial Defect Inspection` 엔진(`PatchCore`)을 `InferenceAdapter` 한 곳에서만 REST 호출 (모델 직접 구현 없음, 개발 중에는 `MockAdapter`) |
 | **Infra** | `NVIDIA DGX Spark`(GB10, ARM64) 한 대 · `Docker Compose` · `Nginx` · `Git / GitHub` |
 | **확장 (후속)** | Heatmap·Mask·Overlay 실데이터, 자체 Memory Bank, 사용자 검토 기반 학습 루프, `Upstage Solar API` · `Anthropic Claude API (MCP)` 등 능동 진단 |
 | **UI 리서치 · 도구** | `OriginKit` · `MotionSites` · `React Bits` · `Aceternity UI` · `21st.dev` · `Unicorn Studio` · shadcn MCP (`.mcp.json`, `components.json`) |
+| **화면 검사** | `Playwright 1.65.0`(개발용 의존성) · Edge · Firefox · WebKit · `npm test` |
 
 ---
 
@@ -307,9 +342,11 @@ stateDiagram-v2
 | 11/15 ~ 16 | 상위기획 · 개발전략 | 상위기획안 v1.0, 완전정복 가이드, 실전 개발전략 | 완료 |
 | 11/18 | 타당성 검증 · 사전조사 | 8p 분석보고서, 사전조사표 | 완료 |
 | 11/18 ~ 20 | **중간점검** · 시안 고도화 | 상세 설계서 v2.2(8메뉴), CircuitEye 웹 MVP 시안 v2.0 | 완료 |
-| 11/20 ~ 26 | 2 · 3차 멘토링 · MVP 통합 | 백엔드 설계 확정(v1.2 → v1.3 팀 기획 문서 정렬 → v1.4 대시보드·통계 정렬 → v1.5 검토 대기로 되돌리기·통계 알림 주기) → FastAPI + MinIO + 검사 대기열 + `PatchCore` 엔진 연동 | **진행 중** |
-| 11/30 ~ 12/01 | **최종점검** | MVP 종합평가 · 필수 산출물 3종 제출 (우수 5팀 선발) | 예정 |
+| 11/20 ~ 26 | 2 · 3차 멘토링 · 설계 확정 | 백엔드 설계 v1.2 → v1.6(팀 기획 문서 정렬 · 대시보드·통계 정렬 · 검토 대기로 되돌리기 · 통계 알림 주기 · 사용자 삭제) | 완료 |
+| 11/24 ~ 30 | 시안 검수 · 점검 | `demo2.html` 디자인 검수 23건 + 후속, 66개 규칙 디자인 점검, NVDA 낭독 점검, 화면 검사 `npm test` | 완료 |
+| 11/30 ~ 12/01 | **최종점검** | MVP 종합평가 · 필수 산출물 3종 제출 (우수 5팀 선발) | **진행 중** |
 | 12/02 ~ 04 | **SoftWave 2026** | 우수팀 기업 현장적용 · 코엑스 A홀 전시 | 목표 |
+| 미정 | 서버 구현 · 연동 | 엔진 응답 검증 → FastAPI + MinIO + 검사 대기열 + `PatchCore` 엔진 연동 (구현 전) | 예정 |
 
 ---
 
@@ -327,7 +364,12 @@ stateDiagram-v2
 | **안 쓰는 코드 정리** | 화면에서 부르지 않던 함수 · CSS를 지움(`demo.html` 106줄, `demo2.html` 58줄, 화면 변화 없음) |
 | **README · PDF** | README 캡처 12장을 지금 화면으로 다시 찍고 목차를 네 묶음으로 재구성. 화면·기능 설계서 · 백엔드 설계서 · 타당성 분석보고서 PDF를 웹 글꼴(Pretendard)로 다시 출력(쪽 수 그대로), PDF 출력 방법 정정 — [docs/README.md](./docs/README.md) |
 | **화면 낭독기** | NVDA로 `demo.html`을 읽혀 찾은 문제를 두 시안에 고침: 창을 열면 포커스가 창 안으로 · 창 이름 · 닫으면 연 버튼으로 복귀, 표 행 조작 안내, 붙어 읽히던 숫자 · 상태 구분, 같은 이름 버튼에 건 번호 — [CASE-004 30절](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
-| **검증** | Playwright로 두 시안 × 9화면 × 7폭(280~1920px) + 다크를 렌더링 점검(가로 넘침 · 대비 미달 · 잘림 0), Edge · Firefox · WebKit 회귀(검사 도구 Playwright는 `package.json`의 개발용 의존성). 화면 낭독기는 NVDA로 두 시안의 주요 화면 · 알림 확인, 실제 기기로는 확인하지 않음 |
+| **백엔드 설계서 v1.6** | 시안의 사용자 삭제를 서버 설계에 반영 — [CASE-004 45절](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
+| **화면 검사 `npm test`** | 검사 스크립트를 저장소 [`tests/`](./tests/)에 두고 `npm test` 한 번으로 실행(검사 15개). Edge가 없는 PC는 Playwright Chromium으로 대신 검사, 새로 복제한 저장소에서 `npm ci` → `npm test` 통과 — CASE-004 49 ~ 51절 |
+| **검증** | Playwright로 두 시안 × 8화면 × 19크기 × 2계정(304화면씩) 잘림 점검 0종, Edge · Firefox · WebKit 회귀 문제 0. 화면 낭독기는 NVDA로 두 시안의 주요 화면 · 알림 확인, 실제 폰 · 태블릿으로는 확인하지 않음 |
+
+<details>
+<summary><b>이전 업데이트 — 2026-11-23 백엔드 설계 확정 · 2026-11-20 웹 시안 v2.0</b></summary>
 
 ### 2026-11-23 · 백엔드 설계 확정 · 문서 정리
 
@@ -348,6 +390,8 @@ stateDiagram-v2
 | **권한** | 검사원 / 관리자 분리 — Heatmap · Mask · Overlay(AI 판단 근거)는 **관리자 전용** |
 | **서버 저장소 파일 관리자** | PCB 검사에서 팝업으로 서버 저장소 폴더를 탐색하며 이미지·폴더를 **다중 선택**해 대기열에 추가(시안은 가상 폴더) |
 | **검증** | 헤드리스 브라우저 스모크 테스트(KPI 120=108+7+5, 판정 불변, 스냅샷, 권한 잠금, 필터·CSV, 모달·테마) 통과 |
+
+</details>
 
 ---
 
@@ -387,6 +431,14 @@ stateDiagram-v2
 | **제안 1** | [실전_개발전략_및_진행추천안.pdf](./docs/02_기획/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf) | 4대 골든 케이스 · Mock-First · 만능 CSV 매퍼 · 4p ([MD](./docs/02_기획/데이터_없는_상황의_실전_개발전략_및_진행추천안.md)) |
 | **제안 2** | [타당성_및_기업사례_분석보고서.pdf](./docs/02_기획/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.pdf) | 과업 해부 · 용어 그림 사전 · 기업 사례 · 듀얼 데이터뱅크 · 8p ([MD](./docs/02_기획/아이디어_타당성_및_관련기업_사례_객관적_분석보고서.md)) |
 | **제안 3** | [UI_디자인_개선_제안서.pdf](./docs/02_기획/UI_디자인_개선_제안서.pdf) | 웹 시안 디자인 개선점 18건과 반영 현황 |
+| **점검 · 기록** | [DESIGN_AUDIT.md](./DESIGN_AUDIT.md) · [cases/](./docs/cases/README.md) | 두 시안 디자인 점검 보고서 · 작업별 패치 · 디버깅 사례 |
+
+<details>
+<summary><b>공모 원본 · 팀 기획 문서 · 행정 서류</b></summary>
+<br/>
+
+| 구분 | 문서 | 내용 |
+|:---:|---|---|
 | 원본 01 | [01_공고문_및_과업지시서(원본).pdf](./docs/01_공모_서류/01_공고문_및_과업지시서%28원본%29.pdf) | 모집 공고 · 과업지시서 (p.9~10 [과제 2]) |
 | 원본 02 | [02_참가신청서_카키스케치(10월13일).pdf](./docs/01_공모_서류/02_참가신청서_카키스케치%2810월13일%29.pdf) | 초기 참가신청서 |
 | 원본 03 | [03_위원회_평가결과_안내_카키스케치(11월02일).pdf](./docs/01_공모_서류/03_위원회_평가결과_안내_카키스케치%2811월02일%29.pdf) | 서면평가 결과 (종합 80점) |
@@ -394,6 +446,8 @@ stateDiagram-v2
 | 기획 04 (구판) | [04_PCB_상위기획안_v1.0(11월15일).md](./docs/02_기획/04_PCB_상위기획안_v1.0%2811월15일%29.md) | 상위 기획안 v1.0 (기록용) |
 | 하위 설계 | [PCB_Potential_Defect_Low_Level_Design_v1.2.md](./docs/02_기획/팀_기획문서/PCB_Potential_Defect_Low_Level_Design_v1.2.md) | 잠재적 결함 하위 설계서 v1.2 (팀 저장소 원본, 확장 단계)  |
 | 행정 | [사전조사표.xlsx](./docs/01_공모_서류/%28충청ICT%20현장적용%20프로젝트%29%20참가팀%20기타%20유료%20AI%20및%20개발도구%20이용현황%20사전조사표.xlsx) | 유료 AI · 개발도구 이용현황 사전조사표 |
+
+</details>
 
 백엔드 설계서는 표 데이터([`docs/03_설계서/backend/backend_spec_data.mjs`](./docs/03_설계서/backend/backend_spec_data.mjs))와 본문 템플릿에서 생성하므로, 수정은 이 두 파일에서 하고 `node docs/03_설계서/backend/build_backend_spec.mjs`로 md · CSV를 다시 만듭니다. PDF 재생성 방법은 [docs/README.md](./docs/README.md)에 있습니다.
 

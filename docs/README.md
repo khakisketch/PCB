@@ -26,6 +26,8 @@
 | 참고 | [04_레퍼런스/](./04_레퍼런스/) | UI 개편 시 참고한 화면 캡처 |
 | 팀 문서 | [02_기획/팀_기획문서/](./02_기획/팀_기획문서/README.md) | 팀 저장소 기획 문서 원본 보관본(상위 기획안 v1.1 · MVP 하위 기획안 md · 잠재적 결함 하위 설계서 v1.2)과 차이점 분석 |
 | 기록 | [cases/](./cases/README.md) | 코드 패치·디버깅·운영 이슈 사례 기록 (작업마다 한 건) |
+| 점검 | [../DESIGN_AUDIT.md](../DESIGN_AUDIT.md) | 두 시안 디자인 점검 보고서(66개 규칙 · 이슈 · 제안 적용 기록) |
+| 검사 | [../tests/](../tests/) | 화면 검사 스크립트(`npm test`, Edge · Firefox · WebKit) — 데모 실행과 무관 |
 
 ---
 
@@ -35,14 +37,15 @@
 
 | 폴더·파일 | 내용 |
 |---|---|
-| circuiteye_icon_256.png · avicon.png · demo_images/ | **웹 시안(demo.html · demo2.html)이 직접 읽는 파일** — 위치를 바꾸면 시안과 공개 데모가 깨집니다 |
-| rand/ | 1차 래스터 로고 시안(보관용) |
-| illustrations/ | 문서·README용 도판(nalysis_* 타당성 보고서 · illust_* 완전정복 · strategy_* 개발전략) |
-| screenshots/ | 웹 시안 화면 캡처 |
-| design_review/ | UI 디자인 개선 제안서의 근거 캡처 |
-| ef/ | 과업지시서 구현결과 예시 이미지 |
-| print/ | PDF 렌더링 원본 html과 변환기(uild_spec_print.mjs) |
-| samples/ | 공개 데이터셋 원본(용량이 커서 Git 제외, 출처·라이선스 문서만 추적) |
+| `circuiteye_icon_256.png` · `favicon.png` · `demo_images/` | **웹 시안(demo.html · demo2.html)이 직접 읽는 파일** — 위치를 바꾸면 시안과 공개 데모가 깨집니다 |
+| `brand/` | 1차 래스터 로고 시안(보관용) |
+| `illustrations/` | 문서·README용 도판(`analysis_*` 타당성 보고서 · `illust_*` 완전정복 · `strategy_*` 개발전략) |
+| `screenshots/` | 웹 시안 화면 캡처 |
+| `design_review/` | UI 디자인 개선 제안서의 근거 캡처 |
+| `ref/` | 과업지시서 구현결과 예시 이미지 |
+| `print/` | PDF 렌더링 원본 html과 변환기(`build_spec_print.mjs`) |
+| `samples/` | 공개 데이터셋 원본(용량이 커서 Git 제외, 출처·라이선스 문서만 추적) |
+
 ### 브랜드 (CircuitEye)
 
 | 파일 | 용도 |
