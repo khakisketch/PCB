@@ -930,7 +930,7 @@ kbd { font: inherit; font-size: 12px; padding: 0 4px; border: 1px solid var(--bo
 .psplit:hover::after, .psplit:focus-visible::after, .psplit.drag::after { background: var(--primary); }
 .psplit:focus-visible { outline: none; }
 .rv-split-l { grid-area: 1 / 1; justify-self: end; margin-right: -5px; }
-.nav-split { flex: none; align-self: stretch; position: relative; margin: 0 -5px; }   /* 왼쪽 메뉴 테두리선: 끌어서 메뉴 너비 조절 */
+.nav-split { flex: none; align-self: stretch; position: relative; margin: 0 -4px 0 -5px; }   /* 왼쪽 메뉴 테두리선: 끌어서 메뉴 너비 조절. 9px 손잡이의 좌우 여백 합이 정확히 -9px여야 본문이 메뉴 테두리선을 덮지 않는다 */
 @media (max-width: 1199px) { .nav-split { display: none; } }   /* 레일 · 하단 탭은 너비 고정 */
 .rv-split-i { grid-area: 1 / 2 / 3 / 3; justify-self: start; margin-left: -4px; }
 .fm-split { display: none; }
