@@ -54,7 +54,7 @@
 
 설치 없이 브라우저에서 바로 볼 수 있는 [온라인 데모](https://hy040504.github.io/pcb-demo/)가 있습니다 (모든 데이터는 가상). 로컬에서는 단일 HTML 파일 [`demo.html`](./demo.html)을 브라우저(Chrome · Edge)로 열면 됩니다. 리디자인 시안은 [`demo2.html`](https://hy040504.github.io/pcb-demo/demo2.html)입니다.
 
-> `package.json`은 데모 실행과 무관합니다. 화면 검사에 쓰는 Playwright만 개발용으로 고정해 두었습니다(`npm install` 뒤 브라우저는 `npx playwright install`). 검사 스크립트 자체는 저장소에 없습니다.
+> `package.json`과 `tests/`는 데모 실행과 무관한 화면 검사용입니다. `npm install` → `npx playwright install firefox webkit` → `npm test`(Edge · Firefox · WebKit, 하나라도 문제가 있으면 실패). Edge는 PC에 설치된 것을 씁니다.
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|
@@ -359,6 +359,7 @@ stateDiagram-v2
 ├─ demo2.html                리디자인 시안 v7 (디자인 검수 반영 · 검토 화면 하단 고정 판정 바, 공개: …/pcb-demo/demo2.html)
 ├─ DESIGN_AUDIT.md           두 시안 디자인 점검 보고서 (이슈 · 지표 · 제안 적용 기록)
 ├─ package.json              화면 검사 도구(Playwright)만 개발용으로 고정 — 데모 실행에는 필요 없음
+├─ tests/                    화면 검사(npm test): 회귀 · 기능별 · 잘림 점검
 ├─ README.md
 ├─ docs/
 │  ├─ 00_필독_가이드/          완전정복 입문 가이드 (md · pdf)
