@@ -3619,10 +3619,12 @@ function render() {
   if (!S.user) { app.innerHTML = viewLogin(); playEnter(app); return; }
   const views = { dashboard: viewDashboard, inspect: viewInspect, review: viewReview, history: viewHistory, stats: viewStats, data: viewData, models: viewModels, settings: viewSettings };
   if (U.route === 'stats') S.statsSeenAt = Date.now();   // 통계 화면을 열면 통계 분석 알림 주기를 다시 센다
+  const hq = document.getElementById('histQ'), hDraft = hq && hq.value !== U.hf.q ? hq.value : null;   // 이력 검색칸에 쓰다 만 글(검색 버튼을 누르기 전)은 필터를 바꿔 다시 그려도 지우지 않는다
   const prevRows = new Map(); document.querySelectorAll('.qrow[data-uid]').forEach(e => prevRows.set(e.dataset.uid, e.getBoundingClientRect().top));   // 검사 목록 행의 이전 위치(FLIP 모션용)
   app.innerHTML = shell((views[U.route] || viewDashboard)());
   const m = document.querySelector('.main'); if (m) m.scrollTop = top;
   if (prevRows.size && !REDUCED) flipRows(prevRows);
+  if (hDraft !== null) { const q = document.getElementById('histQ'); if (q) q.value = hDraft; }
   fitChartText(); splitFit();
   playEnter(app);
 }
