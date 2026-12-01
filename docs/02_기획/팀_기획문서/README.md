@@ -10,7 +10,8 @@
 | [`PCB_MVP_Detailed_Plan_v1.0.md`](PCB_MVP_Detailed_Plan_v1.0.md) | 102 KB | `523b2d0`(11-21) | [`../PCB_MVP_Detailed_Plan_v1.0.html`](../PCB_MVP_Detailed_Plan_v1.0.html) — 같은 내용 |
 | [`PCB_Potential_Defect_Low_Level_Design_v1.2.md`](PCB_Potential_Defect_Low_Level_Design_v1.2.md) | 26 KB | `9851399`(11-23) | 없음 — **신규** |
 | [`PCB_Potential_Defect_Low_Level_Design_v1.3.md`](PCB_Potential_Defect_Low_Level_Design_v1.3.md) | 39 KB | `35939a8`(11-28) | 없음 — 12-01 추가 (아래 [7장](#7-잠재적-결함-하위-설계서-v13--v14-12-01-추가)) |
-| [`PCB_Potential_Defect_Low_Level_Design_v1.4.md`](PCB_Potential_Defect_Low_Level_Design_v1.4.md) | 74 KB | `782d0d0`(11-28) | 없음 — 12-01 추가, **현재 최신** |
+| [`PCB_Potential_Defect_Low_Level_Design_v1.4.md`](PCB_Potential_Defect_Low_Level_Design_v1.4.md) | 74 KB | `782d0d0`(11-28) | 없음 — 12-01 추가, 잠재적 결함 설계 최신 |
+| [`PCB_Integrated_Inspection_MVP_Plan_v1.5.md`](PCB_Integrated_Inspection_MVP_Plan_v1.5.md) | 37 KB | `8031f2c`(12-01) | 없음 — 12-01 추가 (아래 [8장](#8-통합-품질검사-mvp-기획서-v15-12-01-추가)), **현재 최신** |
 
 ---
 
@@ -109,4 +110,26 @@ html 텍스트(1,156줄)와 md(1,135줄)를 순서대로 비교한 결과 본문
 | 참고 | 백엔드 설계서: 정밀 검사 제외(25행), 검사 대기열 · `GET /api/queue` 폴링(11 · 210 · 525행), `inspections`에 제품 ID 없음(324행) | 정밀 검사(DINOv2)를 MVP에 포함, 신규 큐 · 폴링 제외, 개별 제품 ID — 잠재적 결함 프로젝트 기준이라 웹 MVP 범위와 같은지 팀 확인 필요 |
 | 참고 | 백엔드 `pcb_models` 다대다(326행) | YOLO 여러 개 연결(ARCH-06)과 일치 |
 
-우리 설계서 두 개는 아직 고치지 않았습니다(12-01 기준). 분석은 절 단위 비교이며 줄 단위 diff는 하지 않았습니다.
+→ 12-01 화면·기능 설계서 v2.5 · 백엔드 설계서 v1.7에서 위 "고칠 것" 3건을 모두 반영(8장 v1.5 기준 포함). "참고" 항목은 두 설계서의 "팀 확인 필요"로 옮김. 분석은 절 단위 비교이며 줄 단위 diff는 하지 않았습니다.
+
+---
+
+## 8. 통합 품질검사 MVP 기획서 v1.5 (12-01 추가)
+
+> 2026-12-01 팀 저장소 `main` `8031f2c`("draft reviewed against the code")로 추가. 바이트 그대로 받아 이 폴더에 둠(blob `360f7b1` 일치). 기준: 팀 코드 저장소 · 하위 설계서 v1.4 · 구현 현황 보고서(앞의 둘 외에는 받지 못함).
+
+1. **성격** — 외관 · 잠재 결함 통합 MVP 기획서. 흐름을 PHASE 1(PCB 종류별 정상 기준 1회 등록) → PHASE 2(제품 반복 검사) → PHASE 3(종합 판정 · 이력)으로 정리. "현재 구현 / v1.5 신규 제안 / 확인 필요"를 구분(12장).
+2. **코드와 대조해 고친 것(0.2절)** — 웹은 Next.js가 아니라 **React 18 + TypeScript + Vite 6**, 외관 엔진은 **DINOv2-Reg ViT-B/14 + YOLO26**(7870) + DINOv2 ROI 정밀 검사(구현됨), Claude 종합 추천도 구현됨, 품질데이터(CSV/엑셀) 업로드는 없음.
+3. **v1.4에서 바뀐 결정(0.3절)** — 정상값 · 허용 범위를 **기준 승인 때 계산 · 승인해 검사 때 재사용**(v1.4는 검사마다 계산), 허용 범위는 부품 공차 최악 조건 계산이 기본(몬테카를로는 참고), 예상 범위는 실측 저장 뒤에 표시.
+4. **신규 제안** — 공차 기반 범위(P1-1), SPICE 모델 없는 IC 부분 시뮬레이션과 "조건부" 기준(P1-2), 패키지별 1번 핀 자동 번호(P1-3).
+5. **그대로인 것** — 상태 코드(`IN_RANGE` · `OUT_OF_RANGE` · `BASELINE_UNAVAILABLE` · `NOT_MEASURED` · `CONDITION_MISMATCH` · `POINT_UNVERIFIED`), 판정 3분리(규칙 · Claude · 검사원), PDF/CSV, Redis · 분산 Worker 없음, GPU 순차.
+6. **저장소** — v1.5도 "PostgreSQL / MinIO"(98 · 278 · 335행). 우리 쪽 결정(SeaweedFS)과 다름 → 팀에 알릴 것.
+
+### 우리 문서에 반영한 것 (12-01, 화면·기능 v2.5 · 백엔드 v1.7)
+
+| 항목 | 반영 |
+|---|---|
+| 기준 문서 · 우선순위 | 두 설계서 모두 `8031f2c` 기준, 잠재적 결함 · 종합 판정은 v1.5(+v1.4)를 따름 |
+| 잠재적 결함 통합 자리 | v1.4 · v1.5 기준으로 다시 씀 — 모듈 이름, `_jobs` 삭제, 개별 제품 ID, 종합 판정 3분리, API 12개, 새 큐 없음, PDF/CSV만, 승인 때 정상값 계산 |
+| 프런트 표기 | 화면·기능 설계서의 `Next.js` 5곳 → React · TypeScript · Vite |
+| 팀 확인 필요로 남김 | ① MVP 범위(v1.5는 외관 · 잠재 · 종합 통합, 우리는 외관만) ② 외관 엔진(우리 PatchCore 전제 ↔ v1.5 DINOv2-Reg + YOLO26) ③ 우리 검사 대기열 ↔ ARCH-19 ④ 저장소 제품(팀은 MinIO) ⑤ 받지 못한 기준 자료 |

@@ -2,13 +2,13 @@
 # CircuitEye — 백엔드 상세 설계 기획서
 
 * **서비스명:** **CircuitEye (써킷아이)** — PCB 외관검사 웹 MVP의 서버(백엔드)
-* **버전:** **1.6** · 2026-11-30 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 **MinIO**, 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가. **v1.4: 대시보드·통계를 팀 하위 기획안 9.9절 기준으로 변경** — `GET /api/dashboard` 하나로 통합(API 23 → 22), 응답을 `inspection_counts` · `ai_counts` · `review_counts` · `daily` · `model_performance`로 바꾸고, 시간대별·불량 유형·TOP 5처럼 서버에 근거 데이터가 없는 항목은 제외, 조회용 View 4개와 `DashboardService` 구조를 추가. **v1.5: 시안의 '검토 대기로 되돌리기'와 '통계 분석 주기 알림'을 서버 설계에 반영** — `PUT /api/reviews/{id}`에 `final_judgment: null`(검토 대기로 되돌리기)과 `REVIEW_NOT_CONFIRMED` 오류를 추가하고, 통계 알림용 `GET·PUT /api/stats-reminder` · `POST /api/stats-reminder/seen`(API 22 → 23), `BE-18`, `app_settings` 테이블, `users.stats_seen_at`을 추가, '뺀 시안 기능' 표에서 두 기능을 삭제. **v1.6 · 2026-11-30: 시안(demo2)의 '사용자 삭제'를 반영** — API #11에 `DELETE /api/users/{id}`(소프트 삭제: `users.deleted_at`, 기록 보존, 세션 폐기, 본인·마지막 관리자 거부)와 삭제 취소(`PATCH {restore}`)를 추가하고 오류 `CANNOT_DELETE_SELF` · `LAST_ADMIN`을 신설. API 개수는 23 그대로)
+* **버전:** **1.7** · 2026-12-01 (**v1.7: 저장소를 MinIO에서 SeaweedFS(S3 API)로 바꾸고, 팀 잠재적 결함 하위 설계서 v1.4 · 통합 품질검사 MVP 기획서 v1.5 기준으로 잠재적 결함 통합 자리를 다시 씀** — `potential_defect_jobs` 삭제, 개별 제품 ID · 종합 판정 3분리 · API 12개 · 새 Worker/큐/Polling 없음 · PDF/CSV만 출력, 환경변수 `MINIO_*` → `S3_*`, 팀과 다른 점을 "구현 전에 합의할 항목"에 추가) · 1.6 · 2026-11-30 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 MinIO(v1.7에서 SeaweedFS로 변경), 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가. **v1.4: 대시보드·통계를 팀 하위 기획안 9.9절 기준으로 변경** — `GET /api/dashboard` 하나로 통합(API 23 → 22), 응답을 `inspection_counts` · `ai_counts` · `review_counts` · `daily` · `model_performance`로 바꾸고, 시간대별·불량 유형·TOP 5처럼 서버에 근거 데이터가 없는 항목은 제외, 조회용 View 4개와 `DashboardService` 구조를 추가. **v1.5: 시안의 '검토 대기로 되돌리기'와 '통계 분석 주기 알림'을 서버 설계에 반영** — `PUT /api/reviews/{id}`에 `final_judgment: null`(검토 대기로 되돌리기)과 `REVIEW_NOT_CONFIRMED` 오류를 추가하고, 통계 알림용 `GET·PUT /api/stats-reminder` · `POST /api/stats-reminder/seen`(API 22 → 23), `BE-18`, `app_settings` 테이블, `users.stats_seen_at`을 추가, '뺀 시안 기능' 표에서 두 기능을 삭제. **v1.6 · 2026-11-30: 시안(demo2)의 '사용자 삭제'를 반영** — API #11에 `DELETE /api/users/{id}`(소프트 삭제: `users.deleted_at`, 기록 보존, 세션 폐기, 본인·마지막 관리자 거부)와 삭제 취소(`PATCH {restore}`)를 추가하고 오류 `CANNOT_DELETE_SELF` · `LAST_ADMIN`을 신설. API 개수는 23 그대로)
 * **구성 범위:** 서버 기능 `BE-01` ~ `BE-{{N:funcs}}` · REST API {{N:apis}}(시안 설계서 13개 중 대시보드·통계 2개를 하나로 합친 12 + 신규 11) · DB 테이블 {{N:tables}}(기존 5 + 신규 4) · 보안 규칙 {{N:security}}
-* **기준 문서:** 팀 기획 문서(GitHub `khakisketch/PCB` `main` `9851399`, 보관본 `docs/02_기획/팀_기획문서/`) — 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`, 상위 기획안 `PCB_상위기획안_v1.1`, 잠재적 결함 하위 설계서 `PCB_Potential_Defect_Low_Level_Design_v1.2`. 그 밖에 `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.3), 웹 MVP 시안 `demo.html`. 팀 문서끼리 다르면 MVP 범위 · DB · API는 하위 기획안, 개념 · 원칙 · 확장 방향은 상위 기획안을 따릅니다.
+* **기준 문서:** 팀 기획 문서(GitHub `khakisketch/PCB` `main` `8031f2c`, 보관본 `docs/02_기획/팀_기획문서/`) — 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`, 상위 기획안 `PCB_상위기획안_v1.1`, 잠재적 결함 하위 설계서 `PCB_Potential_Defect_Low_Level_Design_v1.4`(11-28 ARCH-01~21 합의 반영), 통합 품질검사 MVP 기획서 `PCB_Integrated_Inspection_MVP_Plan_v1.5`(12-01, 팀 코드와 대조한 검토본). 그 밖에 `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.5), 웹 MVP 시안 `demo.html`. 팀 문서끼리 다르면 웹 MVP의 범위 · DB · API는 하위 기획안, 잠재적 결함 · 종합 판정은 통합 기획서 v1.5(v1.5가 바꾼 v1.4 결정 포함)와 하위 설계서 v1.4, 개념 · 원칙 · 확장 방향은 상위 기획안을 따릅니다.
 * **수행 팀:** **KHAKISKETCH (카키스케치 — 송재찬 · 정희태 · 연승현)**
 * **자료 구분:** 설계 문서입니다. 아래의 **기간 · 성능 수치는 설계 목표(제안값)** 이며 측정 결과가 아닙니다. 참조 코드는 서버 환경에서 테스트하기 전의 참조 구현입니다.
-* **시연 환경:** **PostgreSQL**과 **MinIO**를 사용하고, 검사는 **대기열에서 1건씩** 처리합니다(동시 AI 검사 1건).
-* **병합 기준과 결정:** 저장소는 **MinIO**, 그 외 상세 설계는 **기획안을 따릅니다.** 기획안과 다른 점은 하나뿐입니다 — 기획안은 "자동 작업 대기열 없음, 두 번째 요청은 409"이지만 이 문서는 **접수한 검사를 대기열에 쌓아 1건씩 처리**합니다(사용자 결정). 인증은 혼합안(argon2id 해시 · DB 세션 2시간 · 비밀번호 변경 시 세션 폐기)입니다.
+* **시연 환경:** **PostgreSQL**과 **SeaweedFS**(S3 API 객체 저장소)를 사용하고, 검사는 **대기열에서 1건씩** 처리합니다(동시 AI 검사 1건).
+* **병합 기준과 결정:** 저장소는 **SeaweedFS**(v1.6까지 MinIO — 커뮤니티판 유지보수 중단으로 12-01 변경), 그 외 상세 설계는 **기획안을 따릅니다.** 기획안과 다른 점은 하나뿐입니다 — 기획안은 "자동 작업 대기열 없음, 두 번째 요청은 409"이지만 이 문서는 **접수한 검사를 대기열에 쌓아 1건씩 처리**합니다(사용자 결정). 인증은 혼합안(argon2id 해시 · DB 세션 2시간 · 비밀번호 변경 시 세션 폐기)입니다.
 
 ---
 
@@ -20,12 +20,12 @@
 
 | 구분 | 이 문서가 정의하는 범위 |
 |---|---|
-| **서버 기능** | 인증·권한, 검사 접수·대기열(1건씩)·취소·재검사, MinIO 객체 저장, 외부 PatchCore 엔진 어댑터, 검토 확정, 이력·통계, PCB·모델·연결 관리, 감사, 헬스체크 |
-| **운영 환경** | GB10 서버 한 대의 Docker Compose(FastAPI · PostgreSQL · MinIO · Nginx · 엔진). 개발 PC는 같은 구성을 Docker로 실행 |
+| **서버 기능** | 인증·권한, 검사 접수·대기열(1건씩)·취소·재검사, SeaweedFS 객체 저장, 외부 PatchCore 엔진 어댑터, 검토 확정, 이력·통계, PCB·모델·연결 관리, 감사, 헬스체크 |
+| **운영 환경** | GB10 서버 한 대의 Docker Compose(FastAPI · PostgreSQL · SeaweedFS · Nginx · 엔진). 개발 PC는 같은 구성을 Docker로 실행 |
 | **제외** | 자체 PatchCore 학습·추론, 정밀 검사, **잠재적 결함 검사**(상위 기획안 v1.1의 수동 전기검사 F08 · F09와 Claude·PRISM 연계 E01~E08 — 하위 기획안 기준 추후 확장, 아래 [통합 자리](#잠재적-결함-모듈-통합-자리-확장--이번-범위-아님) 참조), LLM(Claude) 연동, 기업 품번 관리, Redis·별도 Worker, 모바일 전용 앱 |
 | **시안과의 관계** | 시안의 화면·문구·상태 규칙은 그대로 두고, 서버가 같은 규칙을 강제합니다(시안의 클라이언트 측 규칙은 서버 규칙의 사본일 뿐) |
 
-> **핵심 한 문장:** 검사 이미지와 결과 파일은 **MinIO**에 두고 DB에는 Object Key만 기록하며, 사진을 접수하면 **대기열에서 1건씩** 검사합니다.
+> **핵심 한 문장:** 검사 이미지와 결과 파일은 **SeaweedFS**에 두고 DB에는 Object Key만 기록하며, 사진을 접수하면 **대기열에서 1건씩** 검사합니다.
 
 ### 기획안에 없어서 이번 설계에서 뺀 시안 기능 (후속 후보)
 
@@ -35,7 +35,7 @@
 |---|---|---|
 | 서버 폴더 파일 관리자(폴더 탐색·썸네일·경로 입력), 폴더 일괄 검사 | SC-02 · FN-24 · FN-22 | 입력은 이미지 업로드 1장씩으로 단순화 |
 | 데이터뱅크 파일 관리(PCB별 정상 이미지·Memory Bank 업로드) | SC-08 · FN-23 | 기획안에 없음 |
-| 큰 파일 청크 업로드·같은 이름 파일의 덮어쓰기/이름 바꾸기 | FN-23 | 검사 이미지는 10MB 이하, MinIO에 ID로 저장해 이름 충돌 없음 |
+| 큰 파일 청크 업로드·같은 이름 파일의 덮어쓰기/이름 바꾸기 | FN-23 | 검사 이미지는 10MB 이하, SeaweedFS에 ID로 저장해 이름 충돌 없음 |
 | 보관 기간 정리·저장소 설정(경로·OS·DB 종류) | SC-06 · FN-21 | 기획안은 보관 정책을 추후 검토로 둠 |
 | 임계값 변경 | SC-05 · FN-16 | 기획안은 엔진 임계값 사용, 자동 보정은 추후 |
 | 이력 CSV 내보내기 | SC-04 · FN-13 | 기획안에 없음 |
@@ -43,18 +43,21 @@
 
 ### 잠재적 결함 모듈 통합 자리 (확장 · 이번 범위 아님)
 
-팀의 잠재적 결함 하위 설계서 v1.2(검토용, 미구현)는 PRISM 회로 복원 → Claude 보완 → 사람 검증 → KiCad/ngspice 시뮬레이션 → 실측 비교 → Claude 원인 설명을 **독립 모듈(`modules/potential_defects/`)과 시험용 웹으로 먼저 만든 뒤** 이 서버에 붙입니다. 지금 만들 것은 없고, 나중에 붙일 때 이 설계와 충돌하지 않도록 맞물리는 지점만 정해 둡니다.
+팀의 잠재적 결함 하위 설계서 v1.4(2026-11-28 ARCH-01~21 합의 반영)와 통합 품질검사 MVP 기획서 v1.5(2026-12-01, 팀 코드와 대조)는 외관 검사 · 잠재적 결함(DC 전압 실측과 ngspice 정상값 비교) · 종합 판정을 한 플랫폼에서 다룹니다. 잠재적 결함 엔진은 메인 서버와 REST로 분리된 별도 서비스이고(ARCH-17, v1.5 기준 포트 8100), 웹은 메인 FastAPI만 부릅니다. 이번 범위에서 만들 것은 없고, 나중에 붙일 때 이 설계와 충돌하지 않도록 맞물리는 지점만 정해 둡니다.
 
 | 통합 지점 | 이 설계에서의 자리 |
 |---|---|
-| 기준 연결 | 하위 설계서의 `registrations`(PCB 모델·리비전) 자리는 이 설계의 `pcbs`입니다. 리비전 컬럼은 통합 때 `pcbs`에 추가할지 결정합니다. |
-| 검사 연결 | 측정값 · 결과 테이블(`potential_defect_measurements` · `_results`)은 `inspections.id`에 FK로 연결합니다. 외관 판정(`ai_judgment` · `final_judgment`)은 그대로 두고, 전기 결과와 종합 판정은 별도 컬럼 · 테이블로 둡니다. |
-| 신규 테이블 | `potential_defect_registrations` · `_test_points` · `_jobs` · `_measurements` · `_results`(하위 설계서 7.2절). 기존 8테이블은 바꾸지 않습니다. |
-| API | `/api/potential-defects/...` 아래 8개(하위 설계서 8장). 공통 규약(오류 형식 · 인증 쿠키 · CSRF · 감사 로그)은 이 설계를 따릅니다. |
-| 오래 걸리는 작업 | PRISM 복원 · 시뮬레이션 · Claude 호출은 `potential_defect_jobs`로 추적하고, 진행 알림은 이 설계의 SSE 방식을 재사용합니다. 외관 검사 대기열(동시 1건)과는 분리합니다. |
-| 파일 | MinIO 같은 bucket에 별도 접두사(예: `potential-defects/`)로 회로 파일 · 복원 결과 · 시뮬레이션 로그를 둡니다. 승인 변경 내역은 덮어쓰지 않습니다. |
-| 권한 | 회로 정보 · 측정 기준의 승인 · 변경은 상위 기획안 v1.1의 "회로 전문가 또는 관리자" — 이 설계의 `ADMIN`으로 둘지, 역할을 추가할지 통합 때 결정합니다. |
-| 외부 전송 | 상위 기획안 v1.1: 회로 이미지와 Netlist는 기밀이며 허가 없이 외부 AI(Claude 포함)로 보내지 않습니다. Claude 연동 방식(API 또는 MCP)과 전송 범위는 하위 기획에서 정합니다. |
+| 기준 연결 | v1.4의 기존 `registrations`(PCB 모델 · 리비전) 자리는 이 설계의 `pcbs`입니다. 리비전 컬럼은 통합 때 `pcbs`에 추가할지 결정합니다. 정상 기준은 `potential_defect_registrations`에 버전으로 두고, v1.5에 따라 **기준 승인 때 정상값 · 허용 범위(부품 공차를 넣은 최악 조건 계산)를 계산 · 승인해 검사 때 재사용**합니다. |
+| 개별 제품 ID | ARCH-13: 실물 PCB마다 제품 ID를 발급합니다(QR은 확장). 이 설계의 `inspections`에는 제품 ID가 없으므로 통합 때 개별 제품 테이블(제품 ID · `pcb_id` · 리비전 · 생성 시각)을 추가하고 `inspections`에 제품 ID 열(NULL 허용)을 더합니다. |
+| 검사 연결 | `potential_defect_test_points` · `_measurements` · `_results`는 검사 ID와 기준 버전에 연결합니다. 외관 판정(`ai_judgment` · `final_judgment`)은 그대로 둡니다. |
+| 종합 판정 | 규칙 판정 후보 · Claude 종합 추천 · 검사원 최종 판정을 **따로 저장**하고 변경 이력을 남깁니다(ARCH-14). 필수 근거가 부족하면 자동 PASS 금지, 다른 제품 ID의 결과는 결합하지 않습니다. |
+| 신규 테이블 | `potential_defect_registrations` · `_test_points` · `_measurements` · `_results`와 개별 제품 · 종합 판정 영역(v1.4 8.2절). **`potential_defect_jobs`는 만들지 않습니다**(v1.4: 신규 작업 큐 테이블 구현 안 함). 핵심 ID · 수치 · 단위 · 판정 · 시각은 일반 컬럼, 가변 부가 데이터만 JSONB(ARCH-20). 기존 테이블은 제품 ID 열 추가 외에는 바꾸지 않습니다. |
+| API | `/api/potential-defects/...` 아래 12개(v1.4 8.3절 — `registrations` 6 · `inspections` 6, 보고서는 `result?format=pdf` · `csv`). 별도 `simulate` · `/jobs` 없음. 공통 규약(오류 형식 · 인증 쿠키 · CSRF · 감사 로그)은 이 설계를 따릅니다. |
+| 실행 방식 | 새 Worker · 큐 · Redis · Polling · Callback을 두지 않습니다(ARCH-19). 진행 표시는 기존 SSE를 씁니다(ARCH-21). GPU 작업(외관 엔진 · PRISM · 배선 모델)은 한 번에 하나(ARCH-18)이므로 이 설계의 검사 대기열(동시 1건)과 같은 제한을 쓸지 통합 때 확인합니다. ngspice · Claude 호출 · DB 저장 같은 비GPU 작업은 따로 진행할 수 있고, 사용자가 실측하는 동안 GPU를 잡지 않습니다. |
+| 파일 | SeaweedFS 같은 bucket에 별도 접두사(예: `potential-defects/`)로 원본 · 마스크 · 오버레이 · 설계 파일 · Netlist · 시뮬레이션 원본 · 보고서를 둡니다. 덮어쓰지 않고 버전을 남깁니다. 잠재적 결함 엔진의 `PD_DATA_DIR` JSON 저장은 유지하고, 메인 서버가 승인된 결과를 영구 저장합니다(v1.5 7.2절, 동기화 실패 정책은 구현 전 확인). |
+| 출력 | 사용자에게 주는 파일은 **PDF · CSV만**입니다. JSON 다운로드는 제공하지 않습니다(ARCH-15). |
+| 권한 | 기존 관리자 · 일반 사용자 구분을 재사용합니다(v1.4 11.2절). 회로 정보 · 정상 기준의 승인 · 변경은 `ADMIN`이 합니다. |
+| 외부 전송 | 상위 기획안 v1.1: 회로 이미지와 Netlist는 기밀이며 허가 없이 외부 AI(Claude 포함)로 보내지 않습니다. Claude는 확인 방법 · 측정점 · 결함 설명만 돕고 연결 정보 · 허용 범위 · 판정을 바꾸지 않습니다(v1.5 6.3절). |
 
 ## 2. 문제와 설계 목표
 
@@ -62,8 +65,8 @@
 
 | 항목 | 시안(현재) | 서버(이 문서) |
 |---|---|---|
-| 검사 | 브라우저 타이머가 점수를 만들어 대기열에서 한 장씩 처리 | 업로드를 MinIO에 저장하고 서버 **대기열**이 엔진을 호출해 1건씩 처리 |
-| 파일 | 브라우저 메모리의 샘플 이미지 | MinIO의 원본·결과 파일(Object Key) |
+| 검사 | 브라우저 타이머가 점수를 만들어 대기열에서 한 장씩 처리 | 업로드를 SeaweedFS에 저장하고 서버 **대기열**이 엔진을 호출해 1건씩 처리 |
+| 파일 | 브라우저 메모리의 샘플 이미지 | SeaweedFS의 원본·결과 파일(Object Key) |
 | 권한 | 화면에서 버튼 비활성화 | 서버가 매 요청마다 역할 검증 |
 | 판정·검토 | 클라이언트 규칙 | AI 판정 불변, 사용자 검토는 별도 보존 |
 
@@ -82,7 +85,7 @@
 | 용어 | 뜻 |
 |---|---|
 | **검사 대기열(큐)** | 검사 상태(`WAITING`·`ING`…)를 DB에 저장한 순서 대기 목록. 서버가 1건씩 꺼내 실행한다 |
-| **MinIO · Object Key** | S3 호환 객체 저장소와 그 안의 파일 주소(예: `originals/2026/11/21/201.jpg`). DB에는 이 주소만 적는다 |
+| **SeaweedFS · Object Key** | S3 API를 제공하는 오픈소스 객체 저장소와 그 안의 파일 주소(예: `originals/2026/11/21/201.jpg`). DB에는 이 주소만 적는다 |
 | **InferenceAdapter** | 외부 PatchCore 엔진 호출·응답 정규화·헬스체크를 맡는 교체 가능한 어댑터 |
 | **AI 판정 / 사용자 판정** | AI 판정(`ai_judgment`)은 엔진 결과, 사용자 판정(`final_judgment`)은 사람이 검토한 결과. 둘 다 `PASS`/`FAIL`이며 각각 보존한다 |
 | **`FAIL`과 `FAILED`** | `FAIL`은 검사 **판정**(이상 의심), `FAILED`는 검사 **실행 자체의 실패** |
@@ -117,7 +120,7 @@
         |                  v                 v                   |
         |          [ObjectStorage]   [InferenceAdapter] --HTTP--> [PatchCore 엔진 REST]
         v                  |                                     (GB10, 내부망)
-   [PostgreSQL]      [MinIO: 검사 원본·결과 (내부망 전용)]   [전처리 이미지 폴더(로컬)]
+   [PostgreSQL]      [SeaweedFS: 검사 원본·결과 (내부망 전용)]   [전처리 이미지 폴더(로컬)]
 ```
 
 ### 권고 기술 스택
@@ -126,13 +129,13 @@
 |---|---|---|
 | 웹 서버 | `Python 3.11+` · `FastAPI` · `uvicorn` | Docker 컨테이너 |
 | 데이터 접근 | `SQLAlchemy 2.x` · `Alembic` · `Pydantic v2` | `PostgreSQL 15+` 전용(개발 PC도 같은 DB) |
-| 객체 저장소 | `MinIO`(S3 호환) · `minio` 또는 `boto3` 클라이언트 | 검사 원본·Heatmap·Anomaly Map, 포트 9000은 내부망 전용 |
+| 객체 저장소 | `SeaweedFS`(Apache-2.0, S3 API) · `boto3` 클라이언트 | 검사 원본·Heatmap·Anomaly Map, S3 포트 8333은 내부망 전용. S3 API만 쓰므로 다른 S3 호환 저장소로 바꿀 수 있음 |
 | 이미지 검증 | `Pillow` | 매직 바이트 확인, 디코딩 검증, 해상도 기록 |
 | 외부 호출 | `httpx` (async) | 타임아웃 60초 · 5xx 2회 재시도 |
 | 인증 | `argon2-cffi` · 서버 세션(DB) | 토큰 없이 **세션 쿠키 2시간** |
 | 백그라운드 | 프로세스 내 작업 관리자(`InspectionTaskManager`) + DB 검사 상태 대기열 | Redis·별도 Worker 없음, 단일 서버 전제 |
 | 관측성 | JSON 로그 · `/healthz` · `/readyz` · Prometheus 호환 `/metrics` | 요청 ID로 추적 |
-| 테스트 | `pytest` · `httpx.AsyncClient` · 테스트 전용 PostgreSQL·MinIO | 기획안 T01~T27 기준을 따름 |
+| 테스트 | `pytest` · `httpx.AsyncClient` · 테스트 전용 PostgreSQL·SeaweedFS | 기획안 T01~T27 기준을 따름 |
 
 ### 폴더 구조
 
@@ -147,7 +150,7 @@ server/
 │  ├─ services/
 │  │  ├─ inspection.py        # 검사 접수 · 판정 · 불변 규칙 · 취소 · 재검사
 │  │  ├─ queue.py             # 검사 대기열 · InspectionTaskManager(1건씩)
-│  │  ├─ object_storage.py    # MinIO 업로드·다운로드(ObjectStorage 인터페이스)
+│  │  ├─ object_storage.py    # SeaweedFS 업로드·다운로드(ObjectStorage 인터페이스)
 │  │  ├─ dashboard.py         # DashboardService · View 집계 + 비율 계산(일치율·오경보율·검출률)
 │  │  ├─ inference_adapter.py # PatchCoreAdapter + MockAdapter
 │  │  └─ audit.py
@@ -166,10 +169,10 @@ server/
 | `nginx` | 정적 웹 + `/api` 프록시 | 80번 포트(HTTP). 웹과 API를 같은 주소로 두어 CORS 불필요. HTTPS는 후속 |
 | `backend` | FastAPI | 내부 8000 |
 | `postgres` | PostgreSQL | 내부 5432, 볼륨 분리 |
-| `minio` | 객체 저장소 | 내부 9000, 관리 콘솔은 관리자용 내부 접근만 |
+| `seaweedfs` | 객체 저장소(`weed server -s3` — master · volume · filer · S3를 한 컨테이너로) | 내부 8333(S3), 관리 화면(9333 등)은 관리자용 내부 접근만, ARM64 이미지 사용 |
 | `engine` | PatchCore 엔진 REST | 내부망 전용, Swagger는 관리자 접근만 |
 
-운영과 테스트는 Compose 프로젝트 이름과 볼륨을 분리해 테스트가 운영 DB·MinIO·GPU에 영향을 주지 않게 합니다. GB10은 ARM64이므로 엔진·라이브러리 호환을 0단계에서 확인합니다(R-11).
+운영과 테스트는 Compose 프로젝트 이름과 볼륨을 분리해 테스트가 운영 DB·SeaweedFS·GPU에 영향을 주지 않게 합니다. GB10은 ARM64이므로 엔진·라이브러리 호환을 0단계에서 확인합니다(R-11).
 
 ### 프록시 설정 (HTTP 기준)
 
@@ -194,7 +197,7 @@ server {
 }
 ```
 
-MinIO와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
+SeaweedFS와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
 
 ---
 
@@ -241,7 +244,7 @@ MinIO와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
 1. **AI 최초 판정 불변** — API와 DB(트리거) 양쪽에서 수정 차단.
 2. **불완전 검사 정상 처리 금지.**
 3. **스냅샷 격리** — 임계값·모델 버전·연결 변경은 이후 검사에만 적용.
-4. **외부 의존 격리** — 엔진·MinIO 장애 시 이력·검토·사용자 관리는 계속 동작(`/readyz`만 `503`).
+4. **외부 의존 격리** — 엔진·SeaweedFS 장애 시 이력·검토·사용자 관리는 계속 동작(`/readyz`만 `503`).
 5. **권한 분리** — 관리자 전용 기능은 서버에서도 `ADMIN`만 허용.
 
 ---
@@ -251,9 +254,9 @@ MinIO와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
 | 항목 | 설계 목표 | 수단 |
 |---|---|---|
 | 이력 조회(50건) | p95 1초 이하 | 인덱스, `limit`/`offset` |
-| 검사 접수 응답(10MB 이하 업로드 → MinIO 저장 → `202`) | p95 3초 이하 | 스트리밍 업로드, 검증 후 즉시 응답 |
+| 검사 접수 응답(10MB 이하 업로드 → SeaweedFS 저장 → `202`) | p95 3초 이하 | 스트리밍 업로드, 검증 후 즉시 응답 |
 | 대기열 현황 조회 | p95 500ms 이하 | `WAITING`·`ING` 부분 인덱스 |
-| 원본 이미지 보기(10MB 이하) | p95 1초 이하 | MinIO에서 스트리밍 전달, ETag |
+| 원본 이미지 보기(10MB 이하) | p95 1초 이하 | SeaweedFS에서 스트리밍 전달, ETag |
 | 대기열 50장 | 모의 어댑터 3분 이하. 실제 엔진은 건당 응답 시간 × 50 | 대기열 1건씩 순차 실행 |
 
 기획안은 처리 시간을 p50/p95로 **측정**하고 목표 수치는 측정 뒤에 정한다고 적었습니다. 위 수치는 그 전까지 쓰는 넉넉한 제안값입니다.
@@ -289,7 +292,7 @@ MinIO와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
 
 ## 1. 계층 구조
 
-* **라우터**(HTTP 입출력·권한 의존성) → **서비스**(업무 규칙·트랜잭션) → **리포지토리/모델**(SQLAlchemy) · **어댑터**(엔진 · MinIO).
+* **라우터**(HTTP 입출력·권한 의존성) → **서비스**(업무 규칙·트랜잭션) → **리포지토리/모델**(SQLAlchemy) · **어댑터**(엔진 · SeaweedFS).
 * 모든 쓰기는 서비스 계층을 거치며, 한 요청은 한 트랜잭션입니다(검사 저장 + 감사 로그는 같은 트랜잭션).
 * 라우터는 얇게 유지하고(검증·직렬화), 판정·상태 전이·권한 같은 규칙은 서비스에만 둡니다.
 
@@ -307,7 +310,7 @@ MinIO와 엔진 포트는 프록시로 공개하지 않습니다(SEC-07).
 ALTER TABLE inspections ADD COLUMN status TEXT NOT NULL DEFAULT 'COMPLETED' CHECK (status IN ('WAITING','ING','COMPLETED','FAILED','CANCELLED'));
 ALTER TABLE inspections ADD COLUMN model_id INTEGER REFERENCES models(id);
 ALTER TABLE inspections ADD COLUMN previous_inspection_id INTEGER REFERENCES inspections(id);   -- 재검사 연결
-ALTER TABLE inspections ADD COLUMN original_key TEXT;                -- MinIO Object Key (originals/…)
+ALTER TABLE inspections ADD COLUMN original_key TEXT;                -- SeaweedFS Object Key (originals/…)
 ALTER TABLE inspections ADD COLUMN original_filename TEXT;           -- 원래 파일 이름(표시용)
 ALTER TABLE inspections ADD COLUMN heatmap_key TEXT;                 -- results/… Heatmap PNG
 ALTER TABLE inspections ADD COLUMN anomaly_map_key TEXT;             -- results/… Anomaly Map NPY
@@ -403,18 +406,18 @@ SELECT * FROM inspections WHERE status = 'COMPLETED' AND final_judgment IS NULL;
 
 **집계 예시(가상 데이터):** 검토 완료 112건의 판정 조합이 AI PASS·사용자 PASS 99, AI FAIL·사용자 PASS 3, AI PASS·사용자 FAIL 1, AI FAIL·사용자 FAIL 9이면 일치율 `(99+9)/112`=96.4%, 오경보율 `3/(99+3)`=2.9%, 검출률 `9/(1+9)`=90.0%입니다(팀 하위 기획안 9.9절의 예시와 같은 값).
 
-### 파일 저장 규칙 (MinIO)
+### 파일 저장 규칙 (SeaweedFS)
 
 | 대상 | 저장 위치 | DB에 적는 것 |
 |---|---|---|
-| 검사 원본 | MinIO bucket `pcb-inspections` · `originals/YYYY/MM/DD/{이미지 ID}.{확장자}` | `inspections.original_key`, 원래 이름은 `original_filename` |
-| 결과 파일 | MinIO `results/…` — Heatmap PNG, Anomaly Map NPY | `heatmap_key`, `anomaly_map_key` |
+| 검사 원본 | SeaweedFS bucket `pcb-inspections` · `originals/YYYY/MM/DD/{이미지 ID}.{확장자}` | `inspections.original_key`, 원래 이름은 `original_filename` |
+| 결과 파일 | SeaweedFS `results/…` — Heatmap PNG, Anomaly Map NPY | `heatmap_key`, `anomaly_map_key` |
 | 전처리 이미지(관리자용) | 서버 로컬 `data/preprocessed/` | 없음(DB 컬럼을 두지 않음) |
 
 * Object Key는 PCB·모델 이름이 아니라 **이미지 ID**로 만들어 이름이 바뀌어도 영향이 없습니다. 날짜는 KST 기준입니다.
 * 원본은 덮어쓰지 않고, 다른 검사가 함께 쓰는 Object Key는 삭제하지 않습니다.
 * 필수 결과 파일이 모두 저장된 뒤 DB 트랜잭션으로 결과와 완료 상태를 확정합니다. 운영 중 생긴 고아 파일은 기록하고 관리자 확인 뒤 별도로 정리합니다.
-* MinIO는 `ObjectStorage` 인터페이스 뒤에 두어 필요하면 다른 저장소로 바꿀 수 있고, 브라우저에는 직접 공개하지 않습니다(SEC-07). 이미지는 백엔드가 권한 확인 뒤 전달합니다.
+* SeaweedFS는 `ObjectStorage` 인터페이스 뒤에 두어 필요하면 다른 저장소로 바꿀 수 있고, 브라우저에는 직접 공개하지 않습니다(SEC-07). 이미지는 백엔드가 권한 확인 뒤 전달합니다.
 
 ## 3. REST API 전체 목록 ({{N:apis}}개)
 
@@ -442,9 +445,9 @@ SELECT * FROM inspections WHERE status = 'COMPLETED' AND final_judgment IS NULL;
 
 > **기획안과 다른 점:** 기획안 10장은 "자동 작업 대기열은 만들지 않고 두 번째 요청은 409"로 했지만, 이 문서는 **접수한 검사를 대기열에 쌓아 1건씩 처리**합니다(사용자 결정). 동시 AI 검사 1건, Redis·별도 Worker 없음(FastAPI 내부 `InspectionTaskManager`)은 기획안 그대로입니다.
 
-1. **접수** — `POST /api/inspections`가 이미지 형식·10MB·매직 바이트를 확인하고, PCB↔모델 연결과 모델 상태를 확인한 뒤, MinIO `originals/`에 저장하고 `inspections`에 `status=WAITING`, `queued_at`을 기록하고 `202`로 응답합니다. 접수만 하면 순서대로 자동 검사하므로 별도 실행 버튼이 없습니다(한 검사에 사진 1장).
+1. **접수** — `POST /api/inspections`가 이미지 형식·10MB·매직 바이트를 확인하고, PCB↔모델 연결과 모델 상태를 확인한 뒤, SeaweedFS `originals/`에 저장하고 `inspections`에 `status=WAITING`, `queued_at`을 기록하고 `202`로 응답합니다. 접수만 하면 순서대로 자동 검사하므로 별도 실행 버튼이 없습니다(한 검사에 사진 1장).
 2. **실행** — 작업 관리자가 `WAITING`을 `queued_at` 순으로 1건 가져와 `ING`로 바꾸고 엔진을 호출합니다. 여러 프로세스에서도 중복 실행되지 않도록 `SELECT … FOR UPDATE SKIP LOCKED`로 가져옵니다. 동시 실행 수는 `MAX_CONCURRENT_INSPECTIONS`(기본 **1**)입니다. 엔진 호출이 끝나기 전에는 슬롯을 놓지 않습니다.
-3. **완료** — 점수·판정과 Heatmap·Anomaly Map(MinIO `results/`)을 모두 저장한 뒤 **한 트랜잭션**으로 `COMPLETED`로 바꿉니다. 필수 결과 파일 저장에 실패하면 `COMPLETED`가 아니라 `FAILED`입니다. `FAIL` 판정은 `final_judgment = NULL`로 검토 대기에, `PASS`는 자동 확정됩니다.
+3. **완료** — 점수·판정과 Heatmap·Anomaly Map(SeaweedFS `results/`)을 모두 저장한 뒤 **한 트랜잭션**으로 `COMPLETED`로 바꿉니다. 필수 결과 파일 저장에 실패하면 `COMPLETED`가 아니라 `FAILED`입니다. `FAIL` 판정은 `final_judgment = NULL`로 검토 대기에, `PASS`는 자동 확정됩니다.
 4. **실패** — 엔진 오류·타임아웃(어댑터 안에서 5xx 2회 재시도 후)은 검사를 `FAILED`로 표시하고 **판정을 만들지 않습니다.** 사용자가 재검사(`POST /api/inspections/{id}/retest`)로 다시 등록합니다.
 5. **취소** — `WAITING`은 즉시 `CANCELLED`. `ING`는 취소를 표시해 두고, 엔진 호출이 끝난 뒤 결과를 버리며 `CANCELLED`로 확정합니다(그때까지 슬롯 유지).
 6. **재시작** — 서버가 다시 켜지면 남은 `ING`는 `FAILED`로 조정하고(기획안 방식, 사용자가 재검사), `WAITING`은 DB에 남아 이어서 처리합니다.
@@ -487,8 +490,8 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 | 주제 | 설계 |
 |---|---|
 | 마이그레이션 | Alembic 리비전으로만 스키마를 바꿈. PostgreSQL 전용 |
-| 시드 | 개발·시연용 120건(PASS 108 · FAIL 7 · 검토 대기 5)을 시안과 같은 규칙으로 적재하는 스크립트. 시드 이미지는 MinIO에 적재(운영에서는 실행하지 않음) |
-| 백업 | DB: `pg_dump`(일 1회, 1년 보관) · MinIO: `mc mirror`로 DB와 **같은 기준 시점**에 복사 · 전처리 이미지 폴더 복사 · 복원 리허설에서 Object Key와 파일의 일치까지 확인. 볼륨 삭제 명령은 일반 재배포 절차에 넣지 않음 |
+| 시드 | 개발·시연용 120건(PASS 108 · FAIL 7 · 검토 대기 5)을 시안과 같은 규칙으로 적재하는 스크립트. 시드 이미지는 SeaweedFS에 적재(운영에서는 실행하지 않음) |
+| 백업 | DB: `pg_dump`(일 1회, 1년 보관) · SeaweedFS: S3 동기화 도구(예: `rclone sync`)로 DB와 **같은 기준 시점**에 복사 · 전처리 이미지 폴더 복사 · 복원 리허설에서 Object Key와 파일의 일치까지 확인. 볼륨 삭제 명령은 일반 재배포 절차에 넣지 않음 |
 | 보관 기간 | 자동 삭제·보관기간 정책은 기획안과 같이 **추후 검토**(이번 설계에서 제외) |
 
 ## 9. 환경변수
@@ -498,8 +501,8 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 ## 10. 운영·관측
 
 * **로그:** JSON 구조화(시각 · 수준 · 요청 ID · 사용자 · 경로 · 지연). 비밀정보는 마스킹.
-* **헬스체크:** `/healthz`는 프로세스 생존만, `/readyz`는 DB 연결 · MinIO 연결 · 어댑터 상태를 점검해 하나라도 실패하면 `503`.
-* **메트릭:** 요청 수·지연·오류율, 대기열 길이(`WAITING` 수), 엔진 지연·실패율, MinIO·DB 볼륨 여유 용량. 여유 용량 **10% 이하는 "주의", 5% 이하는 "경고"** 로 두 단계 알림(주의는 화면 안내, 경고는 화면 안내와 관리자 알림 로그).
+* **헬스체크:** `/healthz`는 프로세스 생존만, `/readyz`는 DB 연결 · SeaweedFS 연결 · 어댑터 상태를 점검해 하나라도 실패하면 `503`.
+* **메트릭:** 요청 수·지연·오류율, 대기열 길이(`WAITING` 수), 엔진 지연·실패율, SeaweedFS·DB 볼륨 여유 용량. 여유 용량 **10% 이하는 "주의", 5% 이하는 "경고"** 로 두 단계 알림(주의는 화면 안내, 경고는 화면 안내와 관리자 알림 로그).
 * **알림(후속):** 용량·엔진 장애를 담당자에게 통지.
 
 ## 11. 보안 규칙
@@ -515,7 +518,7 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 | 구분 | 요구(설계 목표) |
 |---|---|
 | 성능 | PART 03의 목표(측정 후 확정) |
-| 가용성 | 엔진·MinIO 장애가 이력 조회·검토를 막지 않음, 서버 재시작 후 대기열 재개 |
+| 가용성 | 엔진·SeaweedFS 장애가 이력 조회·검토를 막지 않음, 서버 재시작 후 대기열 재개 |
 | 보안 | PART 04 · 11장 보안 규칙 전부, CORS 허용 목록, 쿠키 보안 속성, 비밀정보 환경변수 |
 | 유지보수 | 라우터-서비스-어댑터 분리, 마이그레이션 필수, 판정·상태 전이 규칙은 서비스 한 곳 |
 | 확장성 | 단일 서버(MVP) → 동시 검사 수 상향·별도 Worker·다중 서버로 확장 가능한 어댑터 경계(`InferenceAdapter` · `ObjectStorage`) |
@@ -535,8 +538,8 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 |---|---|
 | 검사 대기열(`queueAdd`·타이머) | `POST /api/inspections`로 접수하고 `GET /api/queue`·SSE로 순번·진행률 표시 |
 | `mockApiScore` | 서버 `MockAdapter`로 이관(`INFERENCE_MODE=mock`) |
-| 시드 120건 | 서버 시드 스크립트(이미지는 MinIO에 적재) |
-| 이미지 표시 | `GET /api/inspections/{id}/image`(MinIO 객체를 백엔드가 전달) |
+| 시드 120건 | 서버 시드 스크립트(이미지는 SeaweedFS에 적재) |
+| 이미지 표시 | `GET /api/inspections/{id}/image`(SeaweedFS 객체를 백엔드가 전달) |
 | 서버 폴더 파일 관리자·데이터뱅크·저장소 설정·임계값 변경·CSV 내보내기 | 이번 서버 설계에서 제외(PART 01 · 1장 표). 화면 처리 방향은 별도로 정함 |
 | 대시보드(`SC-01`) 호출 | `GET /api/dashboard/summary` → `GET /api/dashboard`. 검토 대기 5건은 `GET /api/reviews?filter=pending&limit=5`, 최근 5건은 `GET /api/inspections?limit=5`로 따로 조회 |
 | 통계 분석(`SC-07`) 호출 | `GET /api/stats/summary?days=` → `GET /api/dashboard?start_date=&end_date=`(7일·14일 버튼은 화면이 기간으로 변환). KPI는 일치율·오경보율·검출률·평균 AI 소요시간(`model_performance`) |
@@ -548,18 +551,20 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 
 ### 구현 전에 합의할 항목
 
-1. **저장소 용량:** MinIO 데이터 볼륨의 위치·예상 이미지 수·용량, 백업 주기.
+1. **저장소 용량:** SeaweedFS 데이터 볼륨의 위치·예상 이미지 수·용량, 백업 주기.
 2. **외부 API 계약:** `/predict/anomaly` 응답 스키마, Anomaly Map 확보(엔진 수정 여부), 10MB 한도 확인, 엔진 동시 처리 한계(현재 1건).
 3. **서버 사양:** GB10(ARM64)에서 엔진·Pillow·GPU 라이브러리 호환 확인.
 4. **인증 방식:** 혼합안(argon2id · DB 세션 2시간 · 변경 시 세션 폐기)으로 확정, SSO는 후속.
 5. **공개 데이터셋(PKU 등) 라이선스:** 시안 문서의 미확인 조치를 유지하는지.
 6. **전송 구간:** 시연·운영 모두 HTTP(평문)로 진행하는지, 웹 카메라가 필요할 때 HTTPS로 바꾸는지(R-07).
-7. **MinIO 라이선스·정책:** 도입 전 현재 버전의 라이선스와 기능 범위 확인(R-08).
+7. **저장소 제품:** **SeaweedFS로 결정(12-01).** MinIO 커뮤니티판은 AGPLv3 · 소스 전용 배포이고 GitHub 저장소가 2026-04-25 보관 처리되어 제외했습니다. 팀 v1.4 · v1.5는 아직 MinIO로 적고 있어 팀 문서에도 반영이 필요합니다. 도입 때 버전을 고정하고 ARM64 이미지를 확인합니다(R-08).
 8. **대기열 정책:** 취소 권한(본인·ADMIN), 대기 건수 상한(`QUEUE_MAX_WAITING`). 기획안의 "대기열 없음"에서 바꾼 점을 팀이 확인.
 9. **뺀 시안 기능의 처리:** 폴더 파일 관리자·데이터뱅크·보관 정리·임계값 변경·CSV 내보내기를 후속으로 둘지, 시안에서도 숨길지.
-10. **수동 전기검사의 MVP 포함 여부:** 상위 기획안 v1.1은 F08 · F09(전문가 검증 기준 등록 · 수동 측정 입력)를 MVP 표에 두고, 하위 기획안은 잠재적 결함 검사를 "추후 확장"으로 둡니다. 이 설계는 하위 기획안을 따라 제외했으므로 팀이 확인해야 합니다.
-11. **잠재적 결함 기준 문서:** 하위 설계서 v1.2가 기준으로 든 `PCB_Potential_Defect_Detailed_Plan_v1.0` · `PCB_Potential_Defect_Low_Level_Design_v1.1`은 팀 저장소에 없어 확인하지 못했습니다.
+10. **MVP 범위:** 팀 통합 기획서 v1.5는 제목부터 "외관 · 잠재 결함 통합 품질검사 MVP"이고, v1.4 12장도 정밀 검사(DINOv2 ROI) · 전기 검사 · 종합 판정 · 개별 제품 ID를 MVP에 넣습니다. 이 설계는 하위 기획안 v1.0을 따라 외관 검사만 다루므로(정밀 검사 · 잠재적 결함 제외) 팀이 범위를 확정해야 합니다.
+11. **외관 엔진:** 이 설계는 외부 PatchCore 엔진(`/predict/anomaly`)을 전제로 합니다. v1.4는 일반 검사 PatchCore + YOLO, v1.5(팀 코드 기준)는 DINOv2-Reg ViT-B/14 + YOLO26(포트 7870)이라고 적습니다. 엔진은 `InferenceAdapter` 뒤에 있으므로 0단계 응답 검증 때 실제 엔진에 맞춥니다.
+12. **대기열과 ARCH-19:** v1.4는 새 Worker · 큐 · Polling을 두지 않는다고 정했습니다. 이 설계의 검사 대기열(사용자 결정, 프로세스 안 작업 관리자 + DB 상태, 별도 Worker 없음)이 이 원칙에 맞는지 팀이 확인해야 합니다.
+13. **받지 못한 기준 자료:** v1.4가 기준으로 든 `PCB 검사 시스템 지도.html`과 2026-11-28 ARCH 합의록, v1.5가 든 구현 현황 보고서와 팀 코드 저장소는 팀 저장소에 없어 확인하지 못했습니다.
 
 ## 6. 결론
 
-백엔드는 **"MinIO에 검사 파일을 두고, 접수한 검사를 대기열에서 1건씩 처리하며, 서버가 규칙을 강제한다"** 가 중심입니다. 검사는 이미지를 접수하면 MinIO에 원본을 저장하고 `WAITING`으로 쌓은 뒤 순서대로 `ING`→`COMPLETED`로 진행하며, AI 판정 불변·실패 시 판정 미생성·외부 의존 격리라는 시안의 규칙을 서버와 DB에서 한 번 더 강제합니다. 먼저 **0단계(엔진 응답 검증)** 와 **1~3단계(기반 · 마스터 데이터 · 검사 접수·대기열)** 를 MinIO 저장 테스트와 함께 완성하면 시안의 핵심 흐름을 실제 서버로 전환할 수 있습니다.
+백엔드는 **"SeaweedFS에 검사 파일을 두고, 접수한 검사를 대기열에서 1건씩 처리하며, 서버가 규칙을 강제한다"** 가 중심입니다. 검사는 이미지를 접수하면 SeaweedFS에 원본을 저장하고 `WAITING`으로 쌓은 뒤 순서대로 `ING`→`COMPLETED`로 진행하며, AI 판정 불변·실패 시 판정 미생성·외부 의존 격리라는 시안의 규칙을 서버와 DB에서 한 번 더 강제합니다. 먼저 **0단계(엔진 응답 검증)** 와 **1~3단계(기반 · 마스터 데이터 · 검사 접수·대기열)** 를 SeaweedFS 저장 테스트와 함께 완성하면 시안의 핵심 흐름을 실제 서버로 전환할 수 있습니다.

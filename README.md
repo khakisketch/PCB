@@ -11,7 +11,7 @@
 
 ![과제](https://img.shields.io/badge/과제_2-외관불량_판정·데이터_정형화-0f172a?style=flat-square)
 ![Vision](https://img.shields.io/badge/Vision-PatchCore_이상탐지-2563eb?style=flat-square)
-![Backend](https://img.shields.io/badge/Backend-FastAPI_·_PostgreSQL_·_S3_호환_저장소-0d9488?style=flat-square)
+![Backend](https://img.shields.io/badge/Backend-FastAPI_·_PostgreSQL_·_SeaweedFS-0d9488?style=flat-square)
 ![Status](https://img.shields.io/badge/단계-웹_시안_완료_·_서버_구현_전-d97706?style=flat-square)
 
 <table>
@@ -20,8 +20,8 @@
     <td align="center" width="50%"><a href="https://hy040504.github.io/pcb-demo/demo2.html"><b>▶ 리디자인 시안</b></a><br/><sub><code>demo2.html</code> · 검수 반영</sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf"><b>화면·기능 설계서</b></a><br/><sub>v2.4 · PDF</sub></td>
-    <td align="center"><a href="./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf"><b>백엔드 설계서</b></a><br/><sub>v1.6 · PDF</sub></td>
+    <td align="center"><a href="./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf"><b>화면·기능 설계서</b></a><br/><sub>v2.5 · PDF</sub></td>
+    <td align="center"><a href="./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf"><b>백엔드 설계서</b></a><br/><sub>v1.7 · PDF</sub></td>
   </tr>
 </table>
 
@@ -45,8 +45,8 @@
 |---|---|
 | **문제** | 중소 제조기업은 고가 검사장비와 전용 AI 도입이 어렵고, 불량 학습 데이터도 부족합니다. |
 | **해법** | 정상 PCB 사진만으로 동작하는 `PatchCore` 이상탐지를 외부 엔진 API로 호출하고, 판정은 사람이 확인합니다. |
-| **지금 있는 것** | 클릭해 볼 수 있는 **웹 시안 2종**(`demo.html` · 리디자인 `demo2.html`, 8메뉴 · 샘플 이미지 54장), **설계서 2종**(화면·기능 v2.4 / 백엔드 v1.6), 세 브라우저 **화면 검사**(`npm test`)입니다. 실제 서버는 아직 구현 전입니다. |
-| **다음 단계** | 엔진 응답 검증 · 저장소 선정(MinIO 대체) → FastAPI 서버 · 저장소 · 검사 대기열 구현 → 웹 연동 · GB10 배포 |
+| **지금 있는 것** | 클릭해 볼 수 있는 **웹 시안 2종**(`demo.html` · 리디자인 `demo2.html`, 8메뉴 · 샘플 이미지 54장), **설계서 2종**(화면·기능 v2.5 / 백엔드 v1.7), 세 브라우저 **화면 검사**(`npm test`)입니다. 실제 서버는 아직 구현 전입니다. |
+| **다음 단계** | 엔진 응답 검증 → FastAPI 서버 · SeaweedFS 저장소 · 검사 대기열 구현 → 웹 연동 · GB10 배포 |
 
 ## 목차
 
@@ -260,7 +260,7 @@ flowchart LR
 
 ## 7. 백엔드 설계 요약
 
-상세 내용은 [**백엔드 상세 설계 기획서 v1.6**](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf)([MD](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/03_설계서/CircuitEye_백엔드_명세목록.csv))에 있습니다. 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 하고, 저장소와 검사 실행 방식만 팀 결정으로 정했습니다.
+상세 내용은 [**백엔드 상세 설계 기획서 v1.7**](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf)([MD](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/03_설계서/CircuitEye_백엔드_명세목록.csv))에 있습니다. 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 기준으로 하고, 저장소와 검사 실행 방식만 팀 결정으로 정했습니다.
 
 ### 시스템 구성
 
@@ -269,7 +269,7 @@ flowchart LR
   W["웹 콘솔<br/>(React · Vite)"] -->|HTTP| N["Nginx"]
   N --> A["FastAPI 서버"]
   A --> PG[("PostgreSQL<br/>검사 · 사용자 · 세션")]
-  A --> MO[("S3 호환 저장소<br/>원본 · Heatmap · Anomaly Map")]
+  A --> MO[("SeaweedFS (S3 API)<br/>원본 · Heatmap · Anomaly Map")]
   A --> Q["검사 대기열<br/>(동시 1건)"]
   Q --> AD["InferenceAdapter"]
   AD -->|REST| E["PatchCore 엔진<br/>(GB10, 내부망)"]
@@ -296,7 +296,7 @@ stateDiagram-v2
 
 | 항목 | 결정 |
 |---|---|
-| **저장소** | **S3 호환 저장소**(설계서 v1.6은 MinIO, 대체 제품 선정 중) — bucket `pcb-inspections`, 이미지 ID 기반 Object Key, DB에는 Key만 저장 |
+| **저장소** | **SeaweedFS**(S3 API, 12-01 MinIO 대체) — bucket `pcb-inspections`, 이미지 ID 기반 Object Key, DB에는 Key만 저장 |
 | **검사 실행** | 접수하면 대기열에 쌓여 **1건씩 순서대로** 실행(동시 AI 검사 1건). 기획안의 "대기열 없음"에서 바꾼 유일한 점 |
 | **판정 · 역할** | `PASS`/`FAIL`, `USER`/`ADMIN`. AI 최초 판정은 불변이고 사용자 검토는 별도 보존 |
 | **인증** | argon2id 해시 · DB 세션 쿠키 2시간 · 비밀번호 변경 시 세션 폐기 · CSRF(Origin) 검사 |
@@ -316,7 +316,7 @@ stateDiagram-v2
 > **아직 확인하지 않은 것** — 엔진 응답 스키마와 Anomaly Map 확보 방법(엔진 필요), GB10(ARM64)에서 실제로 도는지(장비 필요).
 >
 > **조사로 확인한 것 (2026-12-01, 출처는 CASE-004 57절)**
-> - **MinIO** — 커뮤니티판은 AGPLv3이고 2025-10부터 소스로만 배포, GitHub 저장소는 2026-04-25에 보관(archived) 처리되어 더 이상 유지보수되지 않습니다. **결정(12-01): MinIO 대신 다른 S3 호환 저장소를 씁니다.** 후보는 SeaweedFS(Apache-2.0, 단일 서버 · ARM64 배포본, 최신 4.56 · 2026-11-30)와 RustFS(Apache-2.0, 1.0이 2026-09로 아직 짧음). 팀 잠재적 결함 설계서 v1.4도 MinIO를 제품 이름으로 적고 있어 팀 합의가 필요합니다.
+> - **MinIO** — 커뮤니티판은 AGPLv3이고 2025-10부터 소스로만 배포, GitHub 저장소는 2026-04-25에 보관(archived) 처리되어 더 이상 유지보수되지 않습니다. **결정(12-01): MinIO 대신 SeaweedFS를 씁니다**(Apache-2.0, 단일 서버 · ARM64 배포본, 최신 4.56 · 2026-11-30, S3 API로만 접근해 교체 가능). 백엔드 설계서 v1.7에 반영. 팀 잠재적 결함 설계서 v1.4 · 통합 기획서 v1.5는 아직 MinIO로 적고 있어 팀에 알려야 합니다.
 > - **PKU-Market-PCB** — 원 배포처에 라이선스 표기가 없습니다. **결정(12-01): 데모 웹(시안 화면)에서만 쓰고, 학습 · 기준 데이터 · 실서비스에는 쓰지 않습니다.**
 > - **GB10** — NVIDIA는 NGC PyTorch 컨테이너 사용을 안내하며, 일반 PyTorch 설치본은 GB10(sm_121)을 지원하지 않는다는 사용자 보고가 있습니다. 장비가 오면 컨테이너로 PatchCore 추론을 먼저 시험합니다.
 
@@ -328,7 +328,7 @@ stateDiagram-v2
 |---|---|
 | **Frontend** | 시안: 단일 HTML(`demo.html` · `demo2.html`). 서버 연동 단계: `React` · `TypeScript` · `Vite` (하위 기획안 기준) · `Pretendard` |
 | **Backend** | `Python 3.11` · `FastAPI` · `SQLAlchemy 2` · `Alembic` · `Pydantic v2` · `httpx` · `argon2-cffi` |
-| **Data** | `PostgreSQL`(검사 · 사용자 · 세션) · S3 호환 저장소(검사 원본 · 결과 파일, MinIO 대체 선정 중) |
+| **Data** | `PostgreSQL`(검사 · 사용자 · 세션) · `SeaweedFS`(S3 API — 검사 원본 · 결과 파일) |
 | **Vision AI** | 외부 `Industrial Defect Inspection` 엔진(`PatchCore`)을 `InferenceAdapter` 한 곳에서만 REST 호출 (모델 직접 구현 없음, 개발 중에는 `MockAdapter`) |
 | **Infra** | `NVIDIA DGX Spark`(GB10, ARM64) 한 대 · `Docker Compose` · `Nginx` · `Git / GitHub` |
 | **확장 (후속)** | Heatmap·Mask·Overlay 실데이터, 자체 Memory Bank, 사용자 검토 기반 학습 루프, `Upstage Solar API` · `Anthropic Claude API (MCP)` 등 능동 진단 |
@@ -351,7 +351,7 @@ stateDiagram-v2
 | 11/24 ~ 30 | 시안 검수 · 점검 | `demo2.html` 디자인 검수 23건 + 후속, 66개 규칙 디자인 점검, NVDA 낭독 점검, 화면 검사 `npm test` | 완료 |
 | 11/30 ~ 12/01 | **최종점검** | MVP 종합평가 · 필수 산출물 3종 제출 (우수 5팀 선발) | 완료 |
 | 12/02 ~ 04 | **SoftWave 2026** | 우수팀 기업 현장적용 · 코엑스 A홀 전시 | 목표 |
-| 미정 | 서버 구현 · 연동 | 엔진 응답 검증 → FastAPI + S3 호환 저장소 + 검사 대기열 + `PatchCore` 엔진 연동 (구현 전) | 예정 |
+| 미정 | 서버 구현 · 연동 | 엔진 응답 검증 → FastAPI + SeaweedFS + 검사 대기열 + `PatchCore` 엔진 연동 (구현 전) | 예정 |
 
 ---
 
@@ -370,6 +370,7 @@ stateDiagram-v2
 | **README · PDF** | README 캡처 12장을 지금 화면으로 다시 찍고 목차를 네 묶음으로 재구성. 화면·기능 설계서 · 백엔드 설계서 · 타당성 분석보고서 PDF를 웹 글꼴(Pretendard)로 다시 출력(쪽 수 그대로), PDF 출력 방법 정정 — [docs/README.md](./docs/README.md) |
 | **화면 낭독기** | NVDA로 `demo.html`을 읽혀 찾은 문제를 두 시안에 고침: 창을 열면 포커스가 창 안으로 · 창 이름 · 닫으면 연 버튼으로 복귀, 표 행 조작 안내, 붙어 읽히던 숫자 · 상태 구분, 같은 이름 버튼에 건 번호 — [CASE-004 30절](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
 | **백엔드 설계서 v1.6** | 시안의 사용자 삭제를 서버 설계에 반영 — [CASE-004 45절](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
+| **설계서 v2.5 · v1.7 (12-01)** | 저장소를 SeaweedFS로 확정, 팀 잠재적 결함 설계서 v1.4 · 통합 기획서 v1.5 기준으로 두 설계서의 잠재적 결함 통합 자리 정렬(`potential_defect_jobs` 삭제 · 개별 제품 ID · 종합 판정 3분리 · API 12개 · PDF/CSV만), 프런트 표기 `React` · `TypeScript` · `Vite`로 통일 — [CASE-004 59절](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
 | **화면 검사 `npm test`** | 검사 스크립트를 저장소 [`tests/`](./tests/)에 두고 `npm test` 한 번으로 실행(검사 16개). Edge가 없는 PC는 Playwright Chromium으로 대신 검사, 새로 복제한 저장소에서 `npm ci` → `npm test` 통과 — CASE-004 49 ~ 51절 |
 | **검증** | Playwright로 두 시안 × 8화면 × 19크기 × 2계정(304화면씩) 잘림 점검 0종, Edge · Firefox · WebKit 회귀 문제 0. 화면 낭독기는 NVDA로 두 시안의 주요 화면 · 알림 확인, 실제 폰 · 태블릿으로는 확인하지 않음 |
 
@@ -415,7 +416,7 @@ stateDiagram-v2
 │  ├─ 01_공모_서류/            공고문 · 참가신청서 · 평가결과 · 사전조사표(xlsx)
 │  ├─ 02_기획/                 상위 기획안 v1.0(구판), 하위 기획안 v1.0(html), 개발전략, 타당성 보고서, UI 디자인 제안서
 │  │  └─ 팀_기획문서/          팀 저장소 원본: 상위 기획안 v1.1 · MVP 하위 기획안(md) · 잠재적 결함 하위 설계서 v1.2
-│  ├─ 03_설계서/               화면·기능 설계서 v2.4, 백엔드 설계서 v1.6 (md · pdf · 명세목록 csv)
+│  ├─ 03_설계서/               화면·기능 설계서 v2.5, 백엔드 설계서 v1.7 (md · pdf · 명세목록 csv)
 │  │  └─ backend/             백엔드 설계서 생성기 (표 데이터 + 템플릿 → md · csv)
 │  ├─ 04_레퍼런스/             UI 개편 시 참고한 화면 캡처
 │  ├─ cases/                  코드 패치·디버깅·운영 이슈 사례 기록
@@ -428,8 +429,8 @@ stateDiagram-v2
 | 구분 | 문서 | 내용 |
 |:---:|---|---|
 | **웹 시안** | [demo.html](./demo.html) | CircuitEye 인터랙티브 웹 MVP (8메뉴 + 로그인, 검사원/관리자 권한, 라이트/다크, 모바일 반응형) |
-| **설계서 1** | [화면기능정의서_및_개발상세기획서.pdf](./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v2.4 · 화면 8메뉴 · 24기능 · 팀 기획 문서 대응표 · 서버 상태 · 권한 차이 · DB DDL · 외부 API 어댑터 · 확장 로드맵 ([MD](./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
-| **설계서 2** | [CircuitEye_백엔드_상세설계기획서.pdf](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf) | v1.6 · 기능 18 · API 23 · 테이블 9 · MinIO · 검사 대기열 · 인증 · 보안 · 일정 · 인수 기준 ([MD](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/03_설계서/CircuitEye_백엔드_명세목록.csv)) |
+| **설계서 1** | [화면기능정의서_및_개발상세기획서.pdf](./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | v2.5 · 화면 8메뉴 · 24기능 · 팀 기획 문서 대응표 · 서버 상태 · 권한 차이 · DB DDL · 외부 API 어댑터 · 확장 로드맵 ([MD](./docs/03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
+| **설계서 2** | [CircuitEye_백엔드_상세설계기획서.pdf](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf) | v1.7 · 기능 18 · API 23 · 테이블 9 · SeaweedFS · 검사 대기열 · 인증 · 보안 · 일정 · 인수 기준 ([MD](./docs/03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./docs/03_설계서/CircuitEye_백엔드_명세목록.csv)) |
 | **하위 기획안** | [PCB_MVP_Detailed_Plan_v1.0.html](./docs/02_기획/PCB_MVP_Detailed_Plan_v1.0.html) | 백엔드 설계의 기준이 된 상세 기획안(DB 8테이블 · API · 상태 규칙 · 테스트 27개 · 배포) |
 | **패치 노트** | [패치노트_CHANGELOG.md](./docs/패치노트_CHANGELOG.md) | 버전별 변경 · 검증 이력 |
 | **필독** | [00_[필독]_PCB_프로젝트_완전정복.pdf](./docs/00_필독_가이드/00_%5B필독%5D_PCB_프로젝트_완전정복.pdf) | 배경 · 용어 · 요구사항 입문 가이드 ([MD](./docs/00_필독_가이드/00_%5B필독%5D_PCB_프로젝트_완전정복.md)) |
