@@ -10,6 +10,7 @@ const SUITE = [
   ['s47-notif-readall.js'],                              // 알림 "모두 읽기"(3개 브라우저)
   ['s47-topbar-brand.js'],                               // 태블릿 · 폰 상단 이름(3개 브라우저)
   ['s48-nav-border.js'],                                 // 메뉴 테두리선(3개 브라우저)
+  ['s49-storage-callout.js'],                            // 검토 말풍선 선 · 설정 저장소 위치 목록(3개 브라우저)
   ['clip-audit.js', 'demo2'], ['clip-audit.js', 'demo'], // 19개 크기 × 8화면 × 2계정 잘림 · 화면 밖
 ];
 const only = process.argv[2];

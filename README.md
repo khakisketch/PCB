@@ -365,7 +365,7 @@ stateDiagram-v2
 | **README · PDF** | README 캡처 12장을 지금 화면으로 다시 찍고 목차를 네 묶음으로 재구성. 화면·기능 설계서 · 백엔드 설계서 · 타당성 분석보고서 PDF를 웹 글꼴(Pretendard)로 다시 출력(쪽 수 그대로), PDF 출력 방법 정정 — [docs/README.md](./docs/README.md) |
 | **화면 낭독기** | NVDA로 `demo.html`을 읽혀 찾은 문제를 두 시안에 고침: 창을 열면 포커스가 창 안으로 · 창 이름 · 닫으면 연 버튼으로 복귀, 표 행 조작 안내, 붙어 읽히던 숫자 · 상태 구분, 같은 이름 버튼에 건 번호 — [CASE-004 30절](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
 | **백엔드 설계서 v1.6** | 시안의 사용자 삭제를 서버 설계에 반영 — [CASE-004 45절](./docs/cases/사례-04-demo2-디자인-검수-반영-2026-11-26.md) |
-| **화면 검사 `npm test`** | 검사 스크립트를 저장소 [`tests/`](./tests/)에 두고 `npm test` 한 번으로 실행(검사 15개). Edge가 없는 PC는 Playwright Chromium으로 대신 검사, 새로 복제한 저장소에서 `npm ci` → `npm test` 통과 — CASE-004 49 ~ 51절 |
+| **화면 검사 `npm test`** | 검사 스크립트를 저장소 [`tests/`](./tests/)에 두고 `npm test` 한 번으로 실행(검사 16개). Edge가 없는 PC는 Playwright Chromium으로 대신 검사, 새로 복제한 저장소에서 `npm ci` → `npm test` 통과 — CASE-004 49 ~ 51절 |
 | **검증** | Playwright로 두 시안 × 8화면 × 19크기 × 2계정(304화면씩) 잘림 점검 0종, Edge · Firefox · WebKit 회귀 문제 0. 화면 낭독기는 NVDA로 두 시안의 주요 화면 · 알림 확인, 실제 폰 · 태블릿으로는 확인하지 않음 |
 
 <details>
