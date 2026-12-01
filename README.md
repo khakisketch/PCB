@@ -230,7 +230,7 @@
 
 - **불량 라벨 없이 시작:** 정상 사진의 패치 특징만으로 메모리 뱅크를 만들고, 열지도(Heatmap)와 이상 점수(Anomaly Score)를 산출합니다.
 - **3종 모델 비교:** `YOLO11s` · `RT-DETR-L` · `PatchCore`를 동일 조건(정확도 · 미탐률 · 추론속도)에서 비교하고, 현장 도입성과 뱅크 즉시 확장성이 높은 `PatchCore`를 기본 탑재합니다.
-- **직접 학습하지 않고 공개 엔진 사용:** MVP는 공개 PCB용 PatchCore 엔진(`5dawn/industrial-defect-inspection`, VisA `pcb1`)을 REST로 호출합니다. 이 모델은 `pcb1` 범위에서 학습되어, 다른 실제 기판에서는 정상도 `FAIL`로 나올 수 있습니다.
+- **엔진은 호출만 합니다:** 초기 기획은 공개 PCB용 PatchCore 엔진(`5dawn/industrial-defect-inspection`, VisA `pcb1` 범위에서 학습)을 REST로 호출하는 것이었고, 12-01부터는 팀 외관 검사 엔진(DINOv2-Reg + YOLO26)을 같은 방식(`InferenceAdapter`)으로 호출합니다. 어느 쪽이든 학습한 기판 범위 밖의 실제 기판은 정상도 `FAIL`로 나올 수 있어, 엔진 응답과 정확도는 실제 엔진으로 확인하기 전까지 검증되지 않았습니다.
 
 ### 6-2. 과업지시서 6대 기능 기준 4단계 파이프라인
 
