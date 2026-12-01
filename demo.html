@@ -132,7 +132,7 @@ button.pill:hover:not(.active) { border-color: var(--border-strong); }
 /* 통계 분석 · 데이터 관리 */
 .drop { border: 2px dashed var(--border); border-radius: var(--r-lg); padding: 24px; text-align: center; color: var(--text-3); background: var(--bg-muted); }
 .seg-row { display: flex; gap: 8px; flex-wrap: wrap; }
-/* 서버(PatchCore API) 온라인/오프라인 표시 */
+/* 서버(외관 엔진 API) 온라인/오프라인 표시 */
 button.pill.api { gap: 8px; }
 button.pill.api.red .dot { animation: blink 1.2s infinite; }
 @keyframes blink { 50% { opacity: .25; } }
@@ -909,7 +909,7 @@ function createInitialState(keep = {}) {
     theme: keep.theme || 'light',
     user: keep.user || null,
     inspections: list,
-    pcbs: [{ id: 'PCB1', model: 'Industrial PatchCore', status: '검사 가능' }],
+    pcbs: [{ id: 'PCB1', model: 'DINOv2-Reg + YOLO26', status: '검사 가능' }],
     banks: Object.create(null),   // PCB 종류별 데이터뱅크 파일 { 'PCB1': [{ id, name, size, kind, at, src }] } — 시연용(브라우저 메모리)
     model: { active: 'v0.3.0', threshold: 0.60, versions: [
       { v: 'v0.3.0', note: '공개 Memory Bank · 현재 운영', date: '2026-11-18' },
@@ -921,7 +921,7 @@ function createInitialState(keep = {}) {
       { name: '김하늘', role: '검사원', company: '어보브반도체', status: '활성' },
       { name: '박현장', role: '검사원', company: '디엘정보기술', status: '활성' }
     ],
-    api: keep.api || { online: true, ms: 142, checkedAt: Date.now() },   // 외부 PatchCore API 연결 상태 (시연용)
+    api: keep.api || { online: true, ms: 142, checkedAt: Date.now() },   // 외관 엔진 API 연결 상태 (시연용)
     settings: { camera: '기본 카메라 (USB 현미경)', resolution: '1920 × 1080', retention: '90일', serverOs: 'Linux', storagePath: '/srv/circuiteye/storage', dbKind: 'PostgreSQL',
       // 등록한 저장소 위치. storagePath · serverOs는 storageIdx가 가리키는 저장소에서 정해진다(useStorage)
       storages: [{ name: '기본 저장소', path: '/srv/circuiteye/storage' }, { name: '보관용 NAS', path: '/mnt/nas/circuiteye' }], storageIdx: 0 },
@@ -1149,21 +1149,21 @@ function login(key) {
 function logout() { S.user = null; U.anim = true; history.replaceState(null, '', '#login' + (S.theme === 'dark' ? '-dark' : '')); render(); }
 
 /**
- * 외부 PatchCore API 서버 상태 배지(온라인/오프라인)를 생성한다. 누르면 상태 상세 모달이 열린다.
+ * 외관 엔진 API 서버 상태 배지(온라인/오프라인)를 생성한다. 누르면 상태 상세 모달이 열린다.
  * @returns {string} HTML
  */
 function apiPill() {
   const on = S.api.online;
-  return `<button class="pill api ${on ? 'green' : 'red'}" onclick="openApiStatus()" title="외부 PatchCore 추론 API 연결 상태 — 눌러서 상세 보기" aria-label="PatchCore API ${on ? '온라인' : '오프라인'}"><span class="dot"></span><span class="api-name">PatchCore</span>${on ? '온라인' : '오프라인'}</button>`;
+  return `<button class="pill api ${on ? 'green' : 'red'}" onclick="openApiStatus()" title="외관 검사 엔진 API 연결 상태 — 눌러서 상세 보기" aria-label="외관 엔진 API ${on ? '온라인' : '오프라인'}"><span class="dot"></span><span class="api-name">외관 엔진</span>${on ? '온라인' : '오프라인'}</button>`;
 }
 
 /** API 서버 상태 상세 모달을 연다 (관리자는 온/오프라인 전환 시연 가능). */
 function openApiStatus() {
   const a = S.api, on = a.online, adm = isAdmin();
-  openModal(`<div class="row between"><b style="font-size:18px">PatchCore API 서버 상태</b><button class="icon-btn" onclick="closeModal()" aria-label="닫기">${ic('x')}</button></div>
+  openModal(`<div class="row between"><b style="font-size:18px">외관 엔진 서버 상태</b><button class="icon-btn" onclick="closeModal()" aria-label="닫기">${ic('x')}</button></div>
     <div style="margin:16px 0"><span class="pill ${on ? 'green' : 'red'} lg"><span class="dot"></span>${on ? '온라인 — 검사 가능' : '오프라인 — 검사 불가'}</span></div>
     <dl class="kv"><dt>엔드포인트</dt><dd><code>POST /v1/inspect</code> (서버 환경변수로 고정)</dd><dt>응답 시간</dt><dd>${on ? a.ms + ' ms' : '—'}</dd>
-      <dt>마지막 확인</dt><dd>${hhmm(a.checkedAt)}</dd><dt>활성 모델</dt><dd>Industrial PatchCore ${S.model.active}</dd></dl>
+      <dt>마지막 확인</dt><dd>${hhmm(a.checkedAt)}</dd><dt>활성 모델</dt><dd>DINOv2-Reg + YOLO26 ${S.model.active}</dd></dl>
     ${on ? '' : '<div class="note">서버가 응답하지 않으면 검사를 시작할 수 없으며, 이미 저장된 이력 조회·검토 판정은 계속 사용할 수 있습니다.</div>'}
     <div class="row" style="justify-content:flex-end;margin-top:16px">${adm
       ? `<button class="btn outline" onclick="checkApi()">연결 확인</button><button class="btn ${on ? 'danger' : 'primary'}" onclick="toggleApi()">${on ? '오프라인으로 전환 (시연)' : '온라인으로 복구 (시연)'}</button>`
@@ -1181,7 +1181,7 @@ function checkApi() {
 function toggleApi() {
   if (!isAdmin()) return toast('관리자만 전환할 수 있습니다');
   S.api.online = !S.api.online; S.api.checkedAt = Date.now(); S.api.ms = S.api.online ? 142 : 0; render(); openApiStatus();
-  toast(S.api.online ? 'PatchCore API 온라인으로 복구' : 'PatchCore API 오프라인 — 검사가 차단됩니다');
+  toast(S.api.online ? '외관 엔진 API 온라인으로 복구' : '외관 엔진 API 오프라인 — 검사가 차단됩니다');
 }
 
 /**
@@ -1256,7 +1256,7 @@ function viewDashboard() {
   const pc = n => (st.total ? (n / st.total * 100).toFixed(1) : '0.0') + '%';
   const first = S.inspections.filter(r => r.final === null).sort((a, b) => b.n - a.n)[0];
   const roleStrip = isAdmin()
-    ? `<div class="role-strip">${S.api.online ? '' : '<span class="rs-warn">PatchCore API 오프라인 · 새 검사를 시작할 수 없습니다</span>'}
+    ? `<div class="role-strip">${S.api.online ? '' : '<span class="rs-warn">외관 엔진 API 오프라인 · 새 검사를 시작할 수 없습니다</span>'}
         <span class="rs-meta">활성 모델 <b>${S.model.active}</b> · 임계값 <b>${S.model.threshold.toFixed(2)}</b> · 활성 사용자 <b>${S.users.filter(u => u.status === '활성').length}명</b></span>
         <span class="rs-links"><button class="rs-link" onclick="go('models')">모델·임계값 관리</button><button class="rs-link" onclick="go('settings')">사용자 관리</button></span></div>`
     : '';   // 검사원: '검토 시작 · 새 검사'는 아래 검토 대기 블록에 있다
@@ -1287,7 +1287,7 @@ function viewDashboard() {
 function gotoHistory(flt) { U.hf = { period: 'all', pcb: 'all', result: flt, q: '' }; go('history'); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   6. [메뉴 2] PCB 검사 — PCB 선택 · 촬영/업로드 · PatchCore API 호출
+   6. [메뉴 2] PCB 검사 — PCB 선택 · 촬영/업로드 · 외관 엔진 API 호출
    ═══════════════════════════════════════════════════════════════════════════ */
 /* ═══════════════════════════════════════════════════════════════════════════
    6. [메뉴 2] PCB 검사 — PCB 종류 선택 · 여러 장 업로드(드래그 앤 드롭) · 일괄 검사
@@ -1378,7 +1378,7 @@ function queueClear() { if (U.running) return; U.queue = []; render(); }
 function queueClearDone() { if (U.running) return; U.queue = U.queue.filter(q => q.st !== 'done'); render(); }
 
 /**
- * 외부 PatchCore API 응답을 모사해 이상 점수를 산출한다 (시연용: 샘플은 순환 값, 업로드 파일은 파일 정보 기반).
+ * 외관 엔진 API 응답을 모사해 이상 점수를 산출한다 (시연용: 샘플은 순환 값, 업로드 파일은 파일 정보 기반).
  * @param {object} q 대기열 항목
  * @returns {number} 0~1 이상 점수
  */
@@ -1394,13 +1394,13 @@ function mockApiScore(q) {
 const sleep = ms => new Promise(r => setTimeout(r, REDUCED ? Math.min(ms, 120) : ms));
 
 /**
- * 일괄 검사: 대기 중인 이미지를 순서대로 PatchCore API에 보내고(시뮬레이션) 결과를 검사 이력에 저장한다.
+ * 일괄 검사: 대기 중인 이미지를 순서대로 외관 엔진 API에 보내고(시뮬레이션) 결과를 검사 이력에 저장한다.
  * AI 이상 → '검토 대기' 큐 편입 / AI 정상 → 정상 자동 확정. 실서비스에서는 같은 POST /api/inspections 를 이미지마다 호출한다.
  * 서버 연결이 끊기면 남은 이미지는 대기 상태로 두고 중단한다. 검사 도중 로그아웃하거나 데모를 초기화하면 이후 이미지는 저장하지 않고 멈춘다.
  */
 async function runBatch() {
   if (U.running) return;
-  if (!S.api.online) return toast('PatchCore API 서버가 오프라인입니다. 연결 복구 후 다시 시도하세요');
+  if (!S.api.online) return toast('외관 엔진 서버가 오프라인입니다. 연결 복구 후 다시 시도하세요');
   const todo = U.queue.filter(q => q.st !== 'done');
   if (!todo.length) return toast('검사할 이미지를 추가하세요');
   U.running = true; render();
@@ -1435,7 +1435,7 @@ function viewInspect() {
   const q = U.queue, off = !S.api.online, total = q.length, done = q.filter(x => x.st === 'done'), waiting = total - done.length;
   const anom = done.filter(x => x.rec.ai === 'ANOMALY'), pct = total ? Math.round(done.length / total * 100) : 0;
   const lastRec = done.length ? done[done.length - 1].rec : null;
-  const req = JSON.stringify({ image: '<base64 PCB 이미지>', pcb_id: U.pcb, model: 'industrial-patchcore', version: S.model.active }, null, 2);
+  const req = JSON.stringify({ image: '<base64 PCB 이미지>', pcb_id: U.pcb, model: 'dinov2-reg-yolo26', version: S.model.active }, null, 2);
   const res = lastRec ? JSON.stringify({ anomaly_score: lastRec.score, threshold: lastRec.thr, is_anomaly: lastRec.ai === 'ANOMALY', elapsed_ms: lastRec.ms }, null, 2) : '(검사 시작 후 표시)';
   const row = x => {
     const r = x.rec;
@@ -1449,7 +1449,7 @@ function viewInspect() {
       <div class="qres">${state}</div><div class="qact">${act}</div></div>`;
   };
   return `${pageHead('PCB 외관 검사', '')}
-    ${off ? `<div class="banner-off">${ic('lock', 'lg')}<span>PatchCore API 서버 오프라인 — 검사를 시작할 수 없습니다. 상단의 상태 배지를 눌러 연결을 확인하세요.</span></div>` : ''}
+    ${off ? `<div class="banner-off">${ic('lock', 'lg')}<span>외관 엔진 서버 오프라인 — 검사를 시작할 수 없습니다. 상단의 상태 배지를 눌러 연결을 확인하세요.</span></div>` : ''}
     <div class="row mb14">
       <span class="ptype-lbl" title="검사할 제품(기판)의 이름입니다">${ic('chip')}PCB 종류</span>
       <select class="inp" style="width:auto" aria-label="PCB 종류" ${U.running ? 'disabled' : ''} onchange="U.pcb=this.value;render()">${S.pcbs.filter(p => p.status === '검사 가능').map(p => `<option ${p.id === U.pcb ? 'selected' : ''}>${esc(p.id)}</option>`).join('')}</select>
@@ -1464,10 +1464,10 @@ function viewInspect() {
     <div class="card"><div class="card-title">검사 목록 · 결과<span class="sp"></span>${done.length && !U.running ? `<button class="btn sm outline" onclick="queueClearDone()">완료 항목 치우기</button>` : ''}</div>
       ${total ? `<div class="qsum"><div class="bar-track"><div class="bar-fill ok" style="width:${pct}%"></div></div><b>${done.length} / ${total}</b><span class="pill green">정상 ${done.length - anom.length}</span><span class="pill orange">이상 의심 ${anom.length}</span>${anom.length && !U.running ? `<button class="btn sm primary" onclick="openReview(${anom[0].rec.n})">이상 의심 건 판정하기</button>` : ''}</div>
         <div class="qlist">${q.map(row).join('')}</div>` : `<div class="empty">${ic('upload')}검사할 이미지가 없습니다.<br>위 영역에 사진을 끌어다 놓거나 파일을 선택하세요.</div>`}</div>
-    <button class="btn primary block mt14" onclick="runBatch()" ${U.running || off || !waiting ? 'disabled' : ''}>${U.running ? '<span class="spin"></span>PatchCore API 호출 중…' : off ? 'API 오프라인 — 검사 불가' : waiting ? `검사 시작 (${waiting}장)` : total ? '모든 이미지를 검사했습니다' : '검사할 이미지를 추가하세요'}</button>
-    <details class="mt14"><summary class="small muted" style="cursor:pointer">시연 안내 · 샘플 이미지 출처</summary><p class="note">여러 장을 올리면 순서대로 한 장씩 PatchCore API에 보내 한 번에 검사합니다. 이상 의심 건은 검사 관리의 검토 대기로 들어가고, 정상은 자동 확정됩니다. 이상 의심 건은 이미지에 빨간 박스로 의심 영역이 표시됩니다 (샘플 이미지는 데이터셋 정답 위치, 그 외 파일은 시연용 위치 · 실제 영역 좌표는 API 연동 시 제공, Heatmap은 확장 단계). 샘플 이미지 출처: PCB-DSLR(TU Wien, CC BY 4.0) · Roboflow pcb_component_detection_2(CC BY 4.0) · PKU-Market-PCB(베이징대, 합성 불량·라이선스 확인 필요).</p></details>
-    ${isAdmin() ? `<div class="card mt14"><details><summary>외부 PatchCore API 호출 계약(안) 보기 <span class="pill role-admin">관리자 전용</span></summary>
-      <div class="note" style="margin:8px 0 8px">자체 모델 구현 없이 공개 Industrial PatchCore API를 호출만 합니다. 이미지마다 한 번씩 호출합니다. 아래는 어댑터가 사용할 요청·응답 계약(안)입니다.</div>
+    <button class="btn primary block mt14" onclick="runBatch()" ${U.running || off || !waiting ? 'disabled' : ''}>${U.running ? '<span class="spin"></span>외관 엔진 API 호출 중…' : off ? 'API 오프라인 — 검사 불가' : waiting ? `검사 시작 (${waiting}장)` : total ? '모든 이미지를 검사했습니다' : '검사할 이미지를 추가하세요'}</button>
+    <details class="mt14"><summary class="small muted" style="cursor:pointer">시연 안내 · 샘플 이미지 출처</summary><p class="note">여러 장을 올리면 순서대로 한 장씩 외관 엔진 API에 보내 한 번에 검사합니다. 이상 의심 건은 검사 관리의 검토 대기로 들어가고, 정상은 자동 확정됩니다. 이상 의심 건은 이미지에 빨간 박스로 의심 영역이 표시됩니다 (샘플 이미지는 데이터셋 정답 위치, 그 외 파일은 시연용 위치 · 실제 영역 좌표는 API 연동 시 제공, Heatmap은 확장 단계). 샘플 이미지 출처: PCB-DSLR(TU Wien, CC BY 4.0) · Roboflow pcb_component_detection_2(CC BY 4.0) · PKU-Market-PCB(베이징대, 합성 불량·라이선스 확인 필요).</p></details>
+    ${isAdmin() ? `<div class="card mt14"><details><summary>외관 엔진 API 호출 계약(안) 보기 <span class="pill role-admin">관리자 전용</span></summary>
+      <div class="note" style="margin:8px 0 8px">자체 모델 구현 없이 팀 외관 검사 엔진(DINOv2-Reg 이상탐지 + YOLO26 결함 검출) API를 호출만 합니다. 이미지마다 한 번씩 호출합니다. 아래는 어댑터가 사용할 요청·응답 계약(안)입니다.</div>
       <div class="grid2"><div><div class="small muted">요청</div><div class="code">${esc(req)}</div></div><div><div class="small muted">응답</div><div class="code">${esc(res)}</div></div></div></details></div>` : ''}`;
 }
 
@@ -1794,7 +1794,7 @@ function bankDelete(id, fid) {
 /**
  * 데이터 관리 화면의 'PCB 종류별 데이터뱅크' 카드를 생성한다.
  * 종류별 요약 표 + 선택한 종류의 업로드 영역(관리자) · 파일 목록. 실서비스에서는 서버 저장소와 pcb_banks 테이블을 사용하고,
- * 학습 연결(Custom PatchCore)은 후속 확장이다.
+ * 학습 연결(자체 학습 모델)은 후속 확장이다.
  * @param {boolean} adm 관리자 여부
  * @returns {string} HTML
  */
@@ -1802,12 +1802,12 @@ function bankCardHtml(adm) {
   if (!S.pcbs.some(p => p.id === U.bankPcb)) U.bankPcb = S.pcbs[0].id;
   const cur = U.bankPcb, files = S.banks[cur] || [], imgs = files.filter(f => f.kind === 'image').length, banks = files.length - imgs;
   const sum = S.pcbs.map(p => { const a = S.banks[p.id] || [], im = a.filter(f => f.kind === 'image').length;
-    return `<tr tabindex="0" class="click ${p.id === cur ? 'sel' : ''}" aria-describedby="hintSelect" data-pcb="${esc(p.id)}" onclick="setBankPcb(this.dataset.pcb)"><td class="c-main">${pcbTag(p.id)}</td><td class="c-full">공개 Memory Bank ${S.model.active} <span class="muted small">(Industrial PatchCore)</span></td><td data-l="정상 이미지">${im}장</td><td data-l="뱅크 파일">${a.length - im}개</td><td class="c-tag">${a.length ? '<span class="pill orange">자체 데이터 있음 · 학습 연결 예정</span>' : '<span class="pill green">공개 뱅크 사용 중</span>'}</td></tr>`; }).join('');
+    return `<tr tabindex="0" class="click ${p.id === cur ? 'sel' : ''}" aria-describedby="hintSelect" data-pcb="${esc(p.id)}" onclick="setBankPcb(this.dataset.pcb)"><td class="c-main">${pcbTag(p.id)}</td><td class="c-full">공개 Memory Bank ${S.model.active} <span class="muted small">(DINOv2-Reg + YOLO26)</span></td><td data-l="정상 이미지">${im}장</td><td data-l="뱅크 파일">${a.length - im}개</td><td class="c-tag">${a.length ? '<span class="pill orange">자체 데이터 있음 · 학습 연결 예정</span>' : '<span class="pill green">공개 뱅크 사용 중</span>'}</td></tr>`; }).join('');
   const kindPill = f => f.kind === 'image' ? '<span class="pill green">정상 이미지</span>' : '<span class="pill">Memory Bank 파일</span>';
   const upload = adm ? `<div class="drop dz" role="button" tabindex="0" onclick="document.getElementById('bankInput').click()" onkeydown="if(event.key==='Enter')document.getElementById('bankInput').click()" ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event,'bank')">${ic('upload', 'lg')}<div class="mt6"><b>${esc(cur)} 데이터뱅크 파일을 끌어다 놓거나 클릭해서 선택</b></div><div class="small dz-note">정상 PCB 사진(PNG · JPG …) 또는 Memory Bank 파일(.zip · .npy · .pt · .pth · .ckpt · .faiss · .pkl · .bin · .json) · 여러 개 동시 선택 가능</div></div>`
     : `<div class="mode-note">${ic('lock', 'lg')}<span><b>조회 전용</b> — 데이터뱅크 업로드·삭제는 관리자만 할 수 있습니다.</span></div>`;
   return `<div class="card"><div class="card-title">${ic('db', 'lg')}PCB 종류별 데이터뱅크<span class="pill">시연</span></div>
-      <div class="muted small mb10">PCB 종류마다 <b>정상 기준 이미지</b>나 <b>Memory Bank 파일</b>을 모아 두는 곳입니다. 지금의 검사는 외부 PatchCore API의 공개 Memory Bank를 사용하며, 여기에 올린 자체 데이터는 이후 자체 모델(Custom PatchCore) 학습·기준 데이터로 연결할 예정입니다.</div>
+      <div class="muted small mb10">PCB 종류마다 <b>정상 기준 이미지</b>나 <b>Memory Bank 파일</b>을 모아 두는 곳입니다. 지금의 검사는 팀 외관 검사 엔진의 정상 기준을 사용하며, 여기에 올린 자체 데이터는 이후 PCB별 정상 기준 · 자체 학습 데이터로 연결할 예정입니다.</div>
       <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>PCB 종류</th><th>현재 적용 기준</th><th>정상 이미지</th><th>뱅크 파일</th><th>상태</th></tr></thead><tbody>${sum}</tbody></table></div>
       <div class="divider"></div>
       <div class="row mb10"><b>${pcbTag(cur)} 데이터뱅크</b><span class="muted small">정상 이미지 ${imgs}장 · 뱅크 파일 ${banks}개</span><span class="sp"></span>
@@ -1830,7 +1830,7 @@ U.queue.push(newQueueItem({ ...sampleItem(SAMPLE_NORM[0]), name: '샘플 촬영 
 function openReview(n) { closeModal(); U.rvSel = n; U.rvMemo = ''; U.evMode = 'orig'; U.rvFilter = 'all'; U.rvQ = ''; go('review'); }
 
 /**
- * 이상 의심 영역 박스를 만든다(모든 역할 공통). 위치는 시연용 시뮬레이션이며, 실서비스에서는 PatchCore 응답의 영역 좌표를 쓴다.
+ * 이상 의심 영역 박스를 만든다(모든 역할 공통). 위치는 시연용 시뮬레이션이며, 실서비스에서는 외관 엔진 응답(YOLO26 박스)의 영역 좌표를 쓴다.
  * 이미지 박스(position:relative) 안에 넣어 쓰며, 정상 판정이면 빈 문자열이다.
  * @param {object} r 검사 레코드
  * @param {boolean} [small] true면 라벨 없이 얇은 박스(썸네일용)
@@ -1968,7 +1968,7 @@ function viewReview() {
       <div class="rv-bar">
         <span class="rv-bar-id">${cur.id}</span>
         ${pcbTag(cur.pcb)}
-        <span class="small muted">Industrial PatchCore ${cur.ver}</span>
+        <span class="small muted">DINOv2-Reg + YOLO26 ${cur.ver}</span>
         <span class="rv-bar-sp"></span>
         <span class="db-st ${anom ? 'bad' : 'ok'}"><i></i>AI 판정: ${anom ? '이상 의심' : '정상'}</span>
         ${finalBadge(cur)}
@@ -2022,7 +2022,7 @@ function viewReview() {
           <div class="rv-undo-row">${f === 'PENDING'
             ? `<button class="btn sm outline" onclick="undoReview()" ${canUndo() ? '' : 'disabled'} title="직전 판정 되돌리기 (Ctrl+Z)">직전 판정 되돌리기</button>`
             : `<button class="btn sm outline" onclick="revertReview(${cur.n})" title="이 건의 확정을 풀어 검토 대기로 되돌립니다">검토 대기로 되돌리기</button>`}</div>
-          <div class="note">${f === 'PENDING' ? '' : '이미 확정된 건입니다. 다시 누르면 최종 판정을 변경하며, AI 최초 판정은 그대로 보존됩니다. '}확정 판정과 사유는 피드백 데이터로 누적되어 추후 자체 모델(Custom PatchCore) 학습에 활용됩니다.</div>
+          <div class="note">${f === 'PENDING' ? '' : '이미 확정된 건입니다. 다시 누르면 최종 판정을 변경하며, AI 최초 판정은 그대로 보존됩니다. '}확정 판정과 사유는 피드백 데이터로 누적되어 추후 자체 모델 학습에 활용됩니다.</div>
         </div>
       </div>
       ${evidence}`;
@@ -2124,7 +2124,7 @@ function openDetail(n) {
   const r = S.inspections.find(x => x.n === n); if (!r) return;
   openModal(`<div class="row between"><b style="font-size:18px">${r.id}</b><button class="icon-btn" onclick="closeModal()" aria-label="닫기">${ic('x')}</button></div>
     <div class="photo zoomable" role="button" tabindex="0" style="margin:12px 0" title="클릭하면 크게 볼 수 있습니다" onclick="openViewer(${r.n})"><img src="${r.img}" alt="${r.id}">${markerHtml(r)}<span class="zoom-hint">${ic('zoom')}확대</span></div>
-    <dl class="kv"><dt>PCB 종류 / 모델</dt><dd>${pcbTag(r.pcb)} · Industrial PatchCore ${r.ver}</dd><dt>이미지 출처</dt><dd>${esc(srcOf(r).full)}</dd><dt>검사 시각</dt><dd>${mdhm(r.at)} · 처리 ${r.ms}ms</dd>${r.dim ? `<dt>이미지 크기</dt><dd>${esc(r.dim)} px</dd>` : ''}
+    <dl class="kv"><dt>PCB 종류 / 모델</dt><dd>${pcbTag(r.pcb)} · DINOv2-Reg + YOLO26 ${r.ver}</dd><dt>이미지 출처</dt><dd>${esc(srcOf(r).full)}</dd><dt>검사 시각</dt><dd>${mdhm(r.at)} · 처리 ${r.ms}ms</dd>${r.dim ? `<dt>이미지 크기</dt><dd>${esc(r.dim)} px</dd>` : ''}
       <dt>AI 점수</dt><dd>${r.score.toFixed(2)} (당시 임계값 ${r.thr.toFixed(2)})</dd><dt>AI 판정</dt><dd>${aiBadge(r.ai)}</dd><dt>최종 판정</dt><dd>${finalBadge(r)}</dd><dt>판정 사유</dt><dd>${esc(r.memo) || '<span class="muted">—</span>'}</dd></dl>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn outline" onclick="downloadImage(${r.n})">${ic('download')}이미지 다운로드</button><button class="btn primary" onclick="openReview(${r.n})">검사 관리에서 열기</button></div>`);
 }
@@ -2417,8 +2417,8 @@ function viewData() {
 function openPcbForm() {
   openModal(`<div class="row between"><b style="font-size:18px">PCB 등록</b><button class="icon-btn" onclick="closeModal()" aria-label="닫기">${ic('x')}</button></div>
     <div class="field mt12"><label>PCB 이름</label><input class="inp" id="pcbName" placeholder="예: PCB2"></div>
-    <div class="field"><label>연결 모델</label><select class="inp" id="pcbModel"><option>Industrial PatchCore</option></select></div>
-    <div class="note">Custom PatchCore는 추후 지원 예정입니다.</div>
+    <div class="field"><label>연결 모델</label><select class="inp" id="pcbModel"><option>DINOv2-Reg + YOLO26</option></select></div>
+    <div class="note">자체 학습 모델는 추후 지원 예정입니다.</div>
     <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">취소</button><button class="btn primary" onclick="addPcb()">등록</button></div>`);
 }
 
@@ -2455,12 +2455,12 @@ function viewModels() {
     <div class="card"><div class="card-title">등록된 PCB 종류 <span class="small muted" style="font-weight:400">— 검사할 제품(기판) 이름이며 정상 기준 사진이 아닙니다. 종류별 데이터뱅크는 데이터 관리에서 올립니다.</span></div>
       <div class="pcb-grid">${S.pcbs.map(p => `<div class="pcb-card"><div class="photo"><img src="${SAMPLE_IMG}" alt=""></div><div class="row between"><b style="font-size:16px">${esc(p.id)}</b><span class="pill green">${p.status}</span></div><div class="muted small">연결 모델: ${p.model}</div><div class="small muted">자체 데이터뱅크 ${(S.banks[p.id] || []).length}건</div></div>`).join('')}${adm ? `<button class="pcb-card add" onclick="openPcbForm()">${ic('plus', 'lg')}PCB 등록</button>` : ''}</div></div>
     <div class="card"><div class="card-title">등록된 추론 모델</div>
-      <div class="card" style="box-shadow:none"><div class="card-title mb6">${ic('db', 'lg')}Industrial PatchCore<span class="sp"></span><span class="pill green">활성화</span></div>
-        <div class="muted">${S.model.active} · 공개 Memory Bank</div><div class="muted">특징 추출기: ResNet18 | 입력: 256 × 256</div>
+      <div class="card" style="box-shadow:none"><div class="card-title mb6">${ic('db', 'lg')}DINOv2-Reg + YOLO26<span class="sp"></span><span class="pill green">활성화</span></div>
+        <div class="muted">${S.model.active} · 의심 시 ROI 정밀 검사</div><div class="muted">이상탐지: DINOv2-Reg ViT-B/14 | 결함 검출: YOLO26(7종)</div>
         <div class="divider"></div>
         <div class="row between"><div><b>기본 임계값</b><div class="small muted">이상 점수가 이 값 이상이면 AI 이상 의심 (이후 검사부터 적용)</div></div>
           <div class="row"><input class="inp" id="thrInput" type="number" min="0.3" max="0.9" step="0.05" value="${S.model.threshold.toFixed(2)}" style="width:90px" ${adm ? '' : 'disabled'}>${adm ? '<button class="btn sm primary" onclick="applyThreshold()">적용</button>' : ''}</div></div></div>
-      <div class="card" style="box-shadow:none;opacity:.8"><div class="card-title mb6">${ic('db', 'lg')}Custom PatchCore<span class="sp"></span><span class="pill">추후 지원</span></div><div class="muted">자체 PCB 데이터 기반 모델</div></div></div>
+      <div class="card" style="box-shadow:none;opacity:.8"><div class="card-title mb6">${ic('db', 'lg')}자체 학습 모델<span class="sp"></span><span class="pill">추후 지원</span></div><div class="muted">자체 PCB 데이터 기반 모델</div></div></div>
     <div class="card"><div class="card-title">모델 버전 관리</div>
       ${S.model.versions.map(x => `<div class="ver-row"><div style="flex:1"><b>${x.v}</b> <span class="muted small">${x.date}</span><div class="small muted">${x.note}</div></div>${x.v === S.model.active ? '<span class="pill green">활성화</span>' : (adm ? `<button class="btn sm outline" onclick="activateVersion('${x.v}')">이 버전으로 전환</button>` : '<span class="pill">대기</span>')}</div>`).join('')}
       ${adm ? '' : '<div class="note">버전 전환 · 임계값 변경 · PCB 등록은 관리자 권한이 필요합니다.</div>'}</div>
@@ -2524,7 +2524,7 @@ function viewSettings() {
     <div class="card"><div class="card-title">${ic('lock', 'lg')}사용자 관리<span class="sp"></span>${adm ? `<button class="btn sm primary" onclick="openUserForm()">${ic('plus')}사용자 추가</button>` : '<span class="pill">조회 전용</span>'}</div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>이름</th><th>소속</th><th>역할</th><th>상태</th>${adm ? '<th>관리</th>' : ''}</tr></thead><tbody>
       ${S.users.map((u, i) => `<tr><td><b>${esc(u.name)}</b>${u.name === S.user.name ? ' <span class="pill">나</span>' : ''}</td><td>${esc(u.company)}</td><td>${u.role}</td><td><span class="pill ${u.status === '활성' ? 'green' : ''}">${u.status}</span></td>${adm ? `<td><button class="btn sm outline" ${u.name === S.user.name ? 'disabled title="본인 계정은 비활성화할 수 없습니다"' : ''} onclick="toggleUser(${i})">${u.status === '활성' ? '비활성화' : '활성화'}</button></td>` : ''}</tr>`).join('')}</tbody></table></div></div>
-    <div class="card"><div class="card-title">참고</div><div class="muted">담당자 피드백에 따라 <b>추론 서버 설정</b>은 MVP 범위에서 제외했습니다. PatchCore API 엔드포인트와 인증키는 서버 환경변수로 고정 관리합니다.</div></div>`;
+    <div class="card"><div class="card-title">참고</div><div class="muted">담당자 피드백에 따라 <b>추론 서버 설정</b>은 MVP 범위에서 제외했습니다. 외관 엔진 API 엔드포인트와 인증키는 서버 환경변수로 고정 관리합니다.</div></div>`;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
