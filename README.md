@@ -11,7 +11,7 @@
 
 ![과제](https://img.shields.io/badge/과제_2-외관불량_판정·데이터_정형화-0f172a?style=flat-square)
 ![Vision](https://img.shields.io/badge/Vision-PatchCore_이상탐지-2563eb?style=flat-square)
-![Backend](https://img.shields.io/badge/Backend-FastAPI_·_PostgreSQL_·_MinIO-0d9488?style=flat-square)
+![Backend](https://img.shields.io/badge/Backend-FastAPI_·_PostgreSQL_·_S3_호환_저장소-0d9488?style=flat-square)
 ![Status](https://img.shields.io/badge/단계-웹_시안_완료_·_서버_구현_전-d97706?style=flat-square)
 
 <table>
@@ -46,7 +46,7 @@
 | **문제** | 중소 제조기업은 고가 검사장비와 전용 AI 도입이 어렵고, 불량 학습 데이터도 부족합니다. |
 | **해법** | 정상 PCB 사진만으로 동작하는 `PatchCore` 이상탐지를 외부 엔진 API로 호출하고, 판정은 사람이 확인합니다. |
 | **지금 있는 것** | 클릭해 볼 수 있는 **웹 시안 2종**(`demo.html` · 리디자인 `demo2.html`, 8메뉴 · 샘플 이미지 54장), **설계서 2종**(화면·기능 v2.4 / 백엔드 v1.6), 세 브라우저 **화면 검사**(`npm test`)입니다. 실제 서버는 아직 구현 전입니다. |
-| **다음 단계** | 엔진 응답 검증 → FastAPI 서버 · MinIO · 검사 대기열 구현 → 웹 연동 · GB10 배포 |
+| **다음 단계** | 엔진 응답 검증 · 저장소 선정(MinIO 대체) → FastAPI 서버 · 저장소 · 검사 대기열 구현 → 웹 연동 · GB10 배포 |
 
 ## 목차
 
@@ -269,7 +269,7 @@ flowchart LR
   W["웹 콘솔<br/>(React · Vite)"] -->|HTTP| N["Nginx"]
   N --> A["FastAPI 서버"]
   A --> PG[("PostgreSQL<br/>검사 · 사용자 · 세션")]
-  A --> MO[("MinIO<br/>원본 · Heatmap · Anomaly Map")]
+  A --> MO[("S3 호환 저장소<br/>원본 · Heatmap · Anomaly Map")]
   A --> Q["검사 대기열<br/>(동시 1건)"]
   Q --> AD["InferenceAdapter"]
   AD -->|REST| E["PatchCore 엔진<br/>(GB10, 내부망)"]
@@ -296,7 +296,7 @@ stateDiagram-v2
 
 | 항목 | 결정 |
 |---|---|
-| **저장소** | **MinIO** — bucket `pcb-inspections`, 이미지 ID 기반 Object Key, DB에는 Key만 저장 |
+| **저장소** | **S3 호환 저장소**(설계서 v1.6은 MinIO, 대체 제품 선정 중) — bucket `pcb-inspections`, 이미지 ID 기반 Object Key, DB에는 Key만 저장 |
 | **검사 실행** | 접수하면 대기열에 쌓여 **1건씩 순서대로** 실행(동시 AI 검사 1건). 기획안의 "대기열 없음"에서 바꾼 유일한 점 |
 | **판정 · 역할** | `PASS`/`FAIL`, `USER`/`ADMIN`. AI 최초 판정은 불변이고 사용자 검토는 별도 보존 |
 | **인증** | argon2id 해시 · DB 세션 쿠키 2시간 · 비밀번호 변경 시 세션 폐기 · CSRF(Origin) 검사 |
@@ -316,8 +316,8 @@ stateDiagram-v2
 > **아직 확인하지 않은 것** — 엔진 응답 스키마와 Anomaly Map 확보 방법(엔진 필요), GB10(ARM64)에서 실제로 도는지(장비 필요).
 >
 > **조사로 확인한 것 (2026-12-01, 출처는 CASE-004 57절)**
-> - **MinIO** — 커뮤니티판은 AGPLv3이고 2025-10부터 소스로만 배포, GitHub 저장소는 2026-04-25에 보관(archived) 처리되어 더 이상 유지보수되지 않습니다. 서버 구현 전에 저장소 선택을 다시 정해야 합니다.
-> - **PKU-Market-PCB** — 원 배포처에 라이선스 표기가 없습니다. 이 데이터셋에서 가져온 데모 이미지 30장(공개 데모 사이트 포함)을 계속 쓸지 결정이 필요합니다.
+> - **MinIO** — 커뮤니티판은 AGPLv3이고 2025-10부터 소스로만 배포, GitHub 저장소는 2026-04-25에 보관(archived) 처리되어 더 이상 유지보수되지 않습니다. **결정(12-01): MinIO 대신 다른 S3 호환 저장소를 씁니다.** 후보는 SeaweedFS(Apache-2.0, 단일 서버 · ARM64 배포본, 최신 4.56 · 2026-11-30)와 RustFS(Apache-2.0, 1.0이 2026-09로 아직 짧음). 팀 잠재적 결함 설계서 v1.4도 MinIO를 제품 이름으로 적고 있어 팀 합의가 필요합니다.
+> - **PKU-Market-PCB** — 원 배포처에 라이선스 표기가 없습니다. **결정(12-01): 데모 웹(시안 화면)에서만 쓰고, 학습 · 기준 데이터 · 실서비스에는 쓰지 않습니다.**
 > - **GB10** — NVIDIA는 NGC PyTorch 컨테이너 사용을 안내하며, 일반 PyTorch 설치본은 GB10(sm_121)을 지원하지 않는다는 사용자 보고가 있습니다. 장비가 오면 컨테이너로 PatchCore 추론을 먼저 시험합니다.
 
 ---
@@ -328,7 +328,7 @@ stateDiagram-v2
 |---|---|
 | **Frontend** | 시안: 단일 HTML(`demo.html` · `demo2.html`). 서버 연동 단계: `React` · `TypeScript` · `Vite` (하위 기획안 기준) · `Pretendard` |
 | **Backend** | `Python 3.11` · `FastAPI` · `SQLAlchemy 2` · `Alembic` · `Pydantic v2` · `httpx` · `argon2-cffi` |
-| **Data** | `PostgreSQL`(검사 · 사용자 · 세션) · `MinIO`(검사 원본 · 결과 파일) |
+| **Data** | `PostgreSQL`(검사 · 사용자 · 세션) · S3 호환 저장소(검사 원본 · 결과 파일, MinIO 대체 선정 중) |
 | **Vision AI** | 외부 `Industrial Defect Inspection` 엔진(`PatchCore`)을 `InferenceAdapter` 한 곳에서만 REST 호출 (모델 직접 구현 없음, 개발 중에는 `MockAdapter`) |
 | **Infra** | `NVIDIA DGX Spark`(GB10, ARM64) 한 대 · `Docker Compose` · `Nginx` · `Git / GitHub` |
 | **확장 (후속)** | Heatmap·Mask·Overlay 실데이터, 자체 Memory Bank, 사용자 검토 기반 학습 루프, `Upstage Solar API` · `Anthropic Claude API (MCP)` 등 능동 진단 |
@@ -351,7 +351,7 @@ stateDiagram-v2
 | 11/24 ~ 30 | 시안 검수 · 점검 | `demo2.html` 디자인 검수 23건 + 후속, 66개 규칙 디자인 점검, NVDA 낭독 점검, 화면 검사 `npm test` | 완료 |
 | 11/30 ~ 12/01 | **최종점검** | MVP 종합평가 · 필수 산출물 3종 제출 (우수 5팀 선발) | 완료 |
 | 12/02 ~ 04 | **SoftWave 2026** | 우수팀 기업 현장적용 · 코엑스 A홀 전시 | 목표 |
-| 미정 | 서버 구현 · 연동 | 엔진 응답 검증 → FastAPI + MinIO + 검사 대기열 + `PatchCore` 엔진 연동 (구현 전) | 예정 |
+| 미정 | 서버 구현 · 연동 | 엔진 응답 검증 → FastAPI + S3 호환 저장소 + 검사 대기열 + `PatchCore` 엔진 연동 (구현 전) | 예정 |
 
 ---
 

@@ -9,6 +9,8 @@
 | [`PCB_상위기획안_v1.1.md`](PCB_상위기획안_v1.1.md) | 52 KB | `7eadbfe`(11-18) | [`../04_PCB_상위기획안_v1.0(11월15일).md`](<../04_PCB_상위기획안_v1.0(11월15일).md>) — **구판** |
 | [`PCB_MVP_Detailed_Plan_v1.0.md`](PCB_MVP_Detailed_Plan_v1.0.md) | 102 KB | `523b2d0`(11-21) | [`../PCB_MVP_Detailed_Plan_v1.0.html`](../PCB_MVP_Detailed_Plan_v1.0.html) — 같은 내용 |
 | [`PCB_Potential_Defect_Low_Level_Design_v1.2.md`](PCB_Potential_Defect_Low_Level_Design_v1.2.md) | 26 KB | `9851399`(11-23) | 없음 — **신규** |
+| [`PCB_Potential_Defect_Low_Level_Design_v1.3.md`](PCB_Potential_Defect_Low_Level_Design_v1.3.md) | 39 KB | `35939a8`(11-28) | 없음 — 12-01 추가 (아래 [7장](#7-잠재적-결함-하위-설계서-v13--v14-12-01-추가)) |
+| [`PCB_Potential_Defect_Low_Level_Design_v1.4.md`](PCB_Potential_Defect_Low_Level_Design_v1.4.md) | 74 KB | `782d0d0`(11-28) | 없음 — 12-01 추가, **현재 최신** |
 
 ---
 
@@ -83,3 +85,28 @@ html 텍스트(1,156줄)와 md(1,135줄)를 순서대로 비교한 결과 본문
 3. ~~우리 문서를 상위 기획안 v1.1 기준으로 맞출지 결정~~ → **2026-11-26 반영:** 화면·기능 설계서 v2.3(F01~F16 대응표 · 원칙 · 잠재적 결함 확장 요약 · PostgreSQL 정정), 백엔드 설계서 v1.3(기준 문서 · 제외 범위 · 통합 자리). 구판 `04_PCB_상위기획안_v1.0`은 기록으로 유지.
 4. ~~잠재적 결함 모듈의 "확장 자리"를 백엔드 설계서에 적을지 결정~~ → **반영:** 백엔드 설계서 v1.3 "잠재적 결함 모듈 통합 자리".
 5. **대시보드·통계 백엔드(2026-11-26, 백엔드 설계서 v1.4):** 5절 7번(팀 문서의 통계 View·`DashboardService` 구조)과 응답 형식 불일치를 해소. `GET /api/dashboard` 하나로 통합(API 23 → 22), 시간대별·불량 유형·TOP 5는 서버 근거가 없어 제외.
+
+---
+
+## 7. 잠재적 결함 하위 설계서 v1.3 · v1.4 (12-01 추가)
+
+> 2026-12-01 팀 저장소 `main`을 다시 확인: 11-23 이후 커밋은 `35939a8`(v1.3 추가) · `782d0d0`(v1.4 추가) 2개뿐. 상위 기획안 v1.1 · MVP 하위 기획안 v1.0 · v1.2는 바뀌지 않음(파일 해시 동일). v1.3 · v1.4를 바이트 그대로 받아 이 폴더에 둠.
+
+### 한눈에 보기
+
+1. **v1.3(검토용)** — 회로 복원 목적을 "정상 연결 관계 확보"로, 측정 위치를 검사 때 고르는 방식으로(`measurement_suggestion` → `measurement_selection`), API 11개.
+2. **v1.4("설계 합의 반영본", 2026-11-28 ARCH-01~21)** — 범위가 외관 검사(PatchCore + YOLO, 정밀 검사 DINOv2) · 개별 PCB 제품 ID · 종합 판정 · PDF 보고서까지 넓어짐. 사용자 출력은 **PDF/CSV만**(JSON은 내보내기 형식 아님). `circuit_correction` → `circuit_validation`("Claude 임의 변경 금지"). `potential_defect_jobs` 테이블은 **구현하지 않음**(591행), 신규 Worker · 큐 · Polling · Callback 제외(ARCH-19), 프런트는 기존 React/TS/Vite(ARCH-16), GPU 작업은 하나씩(ARCH-18). 역할은 기존 관리자/일반 사용자 재사용. API 12개(`simulate` · `/jobs` 없음).
+3. **저장소** — v1.4도 PostgreSQL + **MinIO**를 제품 이름으로 적음(575 · 645 · 712 · 740 · 743 · 773행). 저장 대상은 원본 · 전처리 · Heatmap · 마스크 · 설계도 · Netlist · 보고서와 가중치 · Memory Bank 백업까지. 덮어쓰지 않고 변경 버전을 남기고, 시험용 버킷을 분리.
+4. **구할 수 없는 기준 문서** — v1.4가 기준으로 든 `PCB 검사 시스템 지도.html`과 2026-11-28 ARCH 합의록은 팀 저장소에 없음. v1.4 스스로 "저장소 실행·소스 직접 검증은 수행하지 않았다"(752행).
+
+### 우리 문서와 어긋나는 곳
+
+| 구분 | 우리 문서 | v1.4 |
+|---|---|---|
+| 고칠 것 | 화면·기능 설계서 v2.4 잠재적 결함 요약(600 ~ 611행): 모듈 `circuit_correction` · `measurement_suggestion`, 출력 `netlist.json` · Markdown 보고서, 신규 테이블에 `_jobs`, API 8개, 기준 문서 v1.2 | 모듈 이름 변경, 출력 PDF/CSV만, `_jobs` 없음 · 개별 제품 테이블 추가, API 12개, 기준 v1.4 |
+| 고칠 것 | 백엔드 설계서 v1.6(7 · 52 ~ 54행): 기준 v1.2, 통합 시 `potential_defect_jobs`로 작업 추적 | `potential_defect_jobs` 구현 안 함 |
+| 고칠 것 | 화면·기능 설계서의 프런트 표기 "Next.js"(76 · 107 · 140 · 416 · 424행) — 백엔드 설계서(110행 "React+Vite")와도 다름 | React/TS/Vite |
+| 참고 | 백엔드 설계서: 정밀 검사 제외(25행), 검사 대기열 · `GET /api/queue` 폴링(11 · 210 · 525행), `inspections`에 제품 ID 없음(324행) | 정밀 검사(DINOv2)를 MVP에 포함, 신규 큐 · 폴링 제외, 개별 제품 ID — 잠재적 결함 프로젝트 기준이라 웹 MVP 범위와 같은지 팀 확인 필요 |
+| 참고 | 백엔드 `pcb_models` 다대다(326행) | YOLO 여러 개 연결(ARCH-06)과 일치 |
+
+우리 설계서 두 개는 아직 고치지 않았습니다(12-01 기준). 분석은 절 단위 비교이며 줄 단위 diff는 하지 않았습니다.
