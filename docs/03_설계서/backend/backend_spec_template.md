@@ -2,9 +2,9 @@
 # CircuitEye — 백엔드 상세 설계 기획서
 
 * **서비스명:** **CircuitEye (써킷아이)** — PCB 외관검사 웹 MVP의 서버(백엔드)
-* **버전:** **1.7** · 2026-12-01 (**v1.7: 저장소를 MinIO에서 SeaweedFS(S3 API)로 바꾸고, 팀 잠재적 결함 하위 설계서 v1.4 · 통합 품질검사 MVP 기획서 v1.5 기준으로 잠재적 결함 통합 자리를 다시 씀** — `potential_defect_jobs` 삭제, 개별 제품 ID · 종합 판정 3분리 · API 12개 · 새 Worker/큐/Polling 없음 · PDF/CSV만 출력, 환경변수 `MINIO_*` → `S3_*`, 팀과 다른 점을 "구현 전에 합의할 항목"에 추가) · 1.6 · 2026-11-30 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 MinIO(v1.7에서 SeaweedFS로 변경), 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가. **v1.4: 대시보드·통계를 팀 하위 기획안 9.9절 기준으로 변경** — `GET /api/dashboard` 하나로 통합(API 23 → 22), 응답을 `inspection_counts` · `ai_counts` · `review_counts` · `daily` · `model_performance`로 바꾸고, 시간대별·불량 유형·TOP 5처럼 서버에 근거 데이터가 없는 항목은 제외, 조회용 View 4개와 `DashboardService` 구조를 추가. **v1.5: 시안의 '검토 대기로 되돌리기'와 '통계 분석 주기 알림'을 서버 설계에 반영** — `PUT /api/reviews/{id}`에 `final_judgment: null`(검토 대기로 되돌리기)과 `REVIEW_NOT_CONFIRMED` 오류를 추가하고, 통계 알림용 `GET·PUT /api/stats-reminder` · `POST /api/stats-reminder/seen`(API 22 → 23), `BE-18`, `app_settings` 테이블, `users.stats_seen_at`을 추가, '뺀 시안 기능' 표에서 두 기능을 삭제. **v1.6 · 2026-11-30: 시안(demo2)의 '사용자 삭제'를 반영** — API #11에 `DELETE /api/users/{id}`(소프트 삭제: `users.deleted_at`, 기록 보존, 세션 폐기, 본인·마지막 관리자 거부)와 삭제 취소(`PATCH {restore}`)를 추가하고 오류 `CANNOT_DELETE_SELF` · `LAST_ADMIN`을 신설. API 개수는 23 그대로)
+* **버전:** **1.8** · 2026-12-01 (**v1.8: MVP 범위와 외관 엔진을 팀 통합 기획서 v1.5에 맞춤** — 외관 검사 엔진은 팀 엔진(`DINOv2-Reg ViT-B/14` 이상탐지 + `YOLO26` 결함 7종 · DINOv2 ROI 정밀 검사), 잠재 결함 검사 · 종합 판정 · 개별 제품 ID를 MVP 범위로 옮기고 연동 자리를 MVP 기준으로 고침. 상세 테이블 · API 정의는 팀 코드 스키마 확인 뒤 추가) · 1.7 · 2026-12-01 (**v1.7: 저장소를 MinIO에서 SeaweedFS(S3 API)로 바꾸고, 팀 잠재적 결함 하위 설계서 v1.4 · 통합 품질검사 MVP 기획서 v1.5 기준으로 잠재적 결함 통합 자리를 다시 씀** — `potential_defect_jobs` 삭제, 개별 제품 ID · 종합 판정 3분리 · API 12개 · 새 Worker/큐/Polling 없음 · PDF/CSV만 출력, 환경변수 `MINIO_*` → `S3_*`, 팀과 다른 점을 "구현 전에 합의할 항목"에 추가) · 1.6 · 2026-11-30 (웹 MVP 시안 설계서의 서버를 설계. 상세 설계는 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`을 따르고, 저장소는 MinIO(v1.7에서 SeaweedFS로 변경), 검사는 **대기열 1건씩 처리**로 정함. v1.3: 상위 기획안 v1.1 · 잠재적 결함 하위 설계서 v1.2를 기준 문서에 추가. **v1.4: 대시보드·통계를 팀 하위 기획안 9.9절 기준으로 변경** — `GET /api/dashboard` 하나로 통합(API 23 → 22), 응답을 `inspection_counts` · `ai_counts` · `review_counts` · `daily` · `model_performance`로 바꾸고, 시간대별·불량 유형·TOP 5처럼 서버에 근거 데이터가 없는 항목은 제외, 조회용 View 4개와 `DashboardService` 구조를 추가. **v1.5: 시안의 '검토 대기로 되돌리기'와 '통계 분석 주기 알림'을 서버 설계에 반영** — `PUT /api/reviews/{id}`에 `final_judgment: null`(검토 대기로 되돌리기)과 `REVIEW_NOT_CONFIRMED` 오류를 추가하고, 통계 알림용 `GET·PUT /api/stats-reminder` · `POST /api/stats-reminder/seen`(API 22 → 23), `BE-18`, `app_settings` 테이블, `users.stats_seen_at`을 추가, '뺀 시안 기능' 표에서 두 기능을 삭제. **v1.6 · 2026-11-30: 시안(demo2)의 '사용자 삭제'를 반영** — API #11에 `DELETE /api/users/{id}`(소프트 삭제: `users.deleted_at`, 기록 보존, 세션 폐기, 본인·마지막 관리자 거부)와 삭제 취소(`PATCH {restore}`)를 추가하고 오류 `CANNOT_DELETE_SELF` · `LAST_ADMIN`을 신설. API 개수는 23 그대로)
 * **구성 범위:** 서버 기능 `BE-01` ~ `BE-{{N:funcs}}` · REST API {{N:apis}}(시안 설계서 13개 중 대시보드·통계 2개를 하나로 합친 12 + 신규 11) · DB 테이블 {{N:tables}}(기존 5 + 신규 4) · 보안 규칙 {{N:security}}
-* **기준 문서:** 팀 기획 문서(GitHub `khakisketch/PCB` `main` `8031f2c`, 보관본 `docs/02_기획/팀_기획문서/`) — 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`, 상위 기획안 `PCB_상위기획안_v1.1`, 잠재적 결함 하위 설계서 `PCB_Potential_Defect_Low_Level_Design_v1.4`(11-28 ARCH-01~21 합의 반영), 통합 품질검사 MVP 기획서 `PCB_Integrated_Inspection_MVP_Plan_v1.5`(12-01, 팀 코드와 대조한 검토본). 그 밖에 `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.5), 웹 MVP 시안 `demo.html`. 팀 문서끼리 다르면 웹 MVP의 범위 · DB · API는 하위 기획안, 잠재적 결함 · 종합 판정은 통합 기획서 v1.5(v1.5가 바꾼 v1.4 결정 포함)와 하위 설계서 v1.4, 개념 · 원칙 · 확장 방향은 상위 기획안을 따릅니다.
+* **기준 문서:** 팀 기획 문서(GitHub `khakisketch/PCB` `main` `8031f2c`, 보관본 `docs/02_기획/팀_기획문서/`) — 하위 기획안 `PCB_MVP_Detailed_Plan_v1.0`, 상위 기획안 `PCB_상위기획안_v1.1`, 잠재적 결함 하위 설계서 `PCB_Potential_Defect_Low_Level_Design_v1.4`(11-28 ARCH-01~21 합의 반영), 통합 품질검사 MVP 기획서 `PCB_Integrated_Inspection_MVP_Plan_v1.5`(12-01, 팀 코드와 대조한 검토본). 그 밖에 `PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서`(v2.5), 웹 MVP 시안 `demo.html`. MVP 범위와 외관 엔진은 통합 기획서 v1.5(12-01 팀 결정), 그 밖에 팀 문서끼리 다르면 외관 검사의 DB · API는 하위 기획안, 잠재적 결함 · 종합 판정은 통합 기획서 v1.5(v1.5가 바꾼 v1.4 결정 포함)와 하위 설계서 v1.4, 개념 · 원칙 · 확장 방향은 상위 기획안을 따릅니다.
 * **수행 팀:** **KHAKISKETCH (카키스케치 — 송재찬 · 정희태 · 연승현)**
 * **자료 구분:** 설계 문서입니다. 아래의 **기간 · 성능 수치는 설계 목표(제안값)** 이며 측정 결과가 아닙니다. 참조 코드는 서버 환경에서 테스트하기 전의 참조 구현입니다.
 * **시연 환경:** **PostgreSQL**과 **SeaweedFS**(S3 API 객체 저장소)를 사용하고, 검사는 **대기열에서 1건씩** 처리합니다(동시 AI 검사 1건).
@@ -20,9 +20,10 @@
 
 | 구분 | 이 문서가 정의하는 범위 |
 |---|---|
-| **서버 기능** | 인증·권한, 검사 접수·대기열(1건씩)·취소·재검사, SeaweedFS 객체 저장, 외부 PatchCore 엔진 어댑터, 검토 확정, 이력·통계, PCB·모델·연결 관리, 감사, 헬스체크 |
-| **운영 환경** | GB10 서버 한 대의 Docker Compose(FastAPI · PostgreSQL · SeaweedFS · Nginx · 엔진). 개발 PC는 같은 구성을 Docker로 실행 |
-| **제외** | 자체 PatchCore 학습·추론, 정밀 검사, **잠재적 결함 검사**(상위 기획안 v1.1의 수동 전기검사 F08 · F09와 Claude·PRISM 연계 E01~E08 — 하위 기획안 기준 추후 확장, 아래 [통합 자리](#잠재적-결함-모듈-통합-자리-확장--이번-범위-아님) 참조), LLM(Claude) 연동, 기업 품번 관리, Redis·별도 Worker, 모바일 전용 앱 |
+| **서버 기능** | 인증·권한, 검사 접수·대기열(1건씩)·취소·재검사, SeaweedFS 객체 저장, 외관 검사 엔진 어댑터(DINOv2-Reg + YOLO26 · ROI 정밀 검사), 잠재 결함 엔진 연동 · 종합 판정(아래 연동 자리), 검토 확정, 이력·통계, PCB·모델·연결 관리, 감사, 헬스체크 |
+| **운영 환경** | GB10 서버 한 대의 Docker Compose(FastAPI · PostgreSQL · SeaweedFS · Nginx · 외관 검사 엔진 · 잠재 결함 엔진). 개발 PC는 같은 구성을 Docker로 실행 |
+| **MVP에 포함되나 상세는 다음 판** | **잠재적 결함 검사**(상위 기획안 v1.1 F08 · F09 · E01~E08)와 **종합 판정 · 개별 제품 ID · PDF/CSV 보고서** — 통합 기획서 v1.5에 따라 MVP 범위. 지금은 [연동 자리](#잠재적-결함--종합-판정-연동-자리-mvp--팀-v15)만 정하고, 테이블 · API 상세는 팀 코드 스키마를 확인한 뒤 추가. Claude 호출은 잠재 결함 엔진과 메인 서버의 종합 추천에서만 |
+| **제외** | 외관 모델 자체 학습(팀 엔진 사용), 기업 품번 관리, Redis·별도 Worker, 모바일 전용 앱, 품질데이터(CSV/엑셀) 업로드(v1.5: 요구 확인 후) |
 | **시안과의 관계** | 시안의 화면·문구·상태 규칙은 그대로 두고, 서버가 같은 규칙을 강제합니다(시안의 클라이언트 측 규칙은 서버 규칙의 사본일 뿐) |
 
 > **핵심 한 문장:** 검사 이미지와 결과 파일은 **SeaweedFS**에 두고 DB에는 Object Key만 기록하며, 사진을 접수하면 **대기열에서 1건씩** 검사합니다.
@@ -41,9 +42,9 @@
 | 이력 CSV 내보내기 | SC-04 · FN-13 | 기획안에 없음 |
 | Linux/Windows 겸용 경로 규칙 | — | 서버 폴더 탐색을 뺐으므로 불필요 |
 
-### 잠재적 결함 모듈 통합 자리 (확장 · 이번 범위 아님)
+### 잠재적 결함 · 종합 판정 연동 자리 (MVP · 팀 v1.5)
 
-팀의 잠재적 결함 하위 설계서 v1.4(2026-11-28 ARCH-01~21 합의 반영)와 통합 품질검사 MVP 기획서 v1.5(2026-12-01, 팀 코드와 대조)는 외관 검사 · 잠재적 결함(DC 전압 실측과 ngspice 정상값 비교) · 종합 판정을 한 플랫폼에서 다룹니다. 잠재적 결함 엔진은 메인 서버와 REST로 분리된 별도 서비스이고(ARCH-17, v1.5 기준 포트 8100), 웹은 메인 FastAPI만 부릅니다. 이번 범위에서 만들 것은 없고, 나중에 붙일 때 이 설계와 충돌하지 않도록 맞물리는 지점만 정해 둡니다.
+팀의 잠재적 결함 하위 설계서 v1.4(2026-11-28 ARCH-01~21 합의 반영)와 통합 품질검사 MVP 기획서 v1.5(2026-12-01, 팀 코드와 대조)는 외관 검사 · 잠재적 결함(DC 전압 실측과 ngspice 정상값 비교) · 종합 판정을 한 플랫폼에서 다룹니다. 잠재적 결함 엔진은 메인 서버와 REST로 분리된 별도 서비스이고(ARCH-17, v1.5 기준 포트 8100), 웹은 메인 FastAPI만 부릅니다. 12-01 팀 결정으로 MVP 범위입니다. 아래는 이 설계와 맞물리는 지점이며, 테이블 · API의 상세 정의(DDL · 요청/응답)는 팀 코드의 실제 스키마를 확인한 뒤 이 문서에 추가합니다.
 
 | 통합 지점 | 이 설계에서의 자리 |
 |---|---|
@@ -86,7 +87,7 @@
 |---|---|
 | **검사 대기열(큐)** | 검사 상태(`WAITING`·`ING`…)를 DB에 저장한 순서 대기 목록. 서버가 1건씩 꺼내 실행한다 |
 | **SeaweedFS · Object Key** | S3 API를 제공하는 오픈소스 객체 저장소와 그 안의 파일 주소(예: `originals/2026/11/21/201.jpg`). DB에는 이 주소만 적는다 |
-| **InferenceAdapter** | 외부 PatchCore 엔진 호출·응답 정규화·헬스체크를 맡는 교체 가능한 어댑터 |
+| **InferenceAdapter** | 외관 검사 엔진(DINOv2-Reg + YOLO26) 호출·응답 정규화·헬스체크를 맡는 교체 가능한 어댑터 |
 | **AI 판정 / 사용자 판정** | AI 판정(`ai_judgment`)은 엔진 결과, 사용자 판정(`final_judgment`)은 사람이 검토한 결과. 둘 다 `PASS`/`FAIL`이며 각각 보존한다 |
 | **`FAIL`과 `FAILED`** | `FAIL`은 검사 **판정**(이상 의심), `FAILED`는 검사 **실행 자체의 실패** |
 | **전처리 이미지** | 엔진 입력 형태로 바뀐 사진. 관리자가 확인하는 용도이며 서버 로컬 폴더에 둔다(DB 컬럼 없음) |
@@ -118,7 +119,7 @@
    [인증·RBAC]       [검사 접수]      [검사 대기열]       [검토·이력·통계]
         |                  |          (1건씩 순차 실행)           |
         |                  v                 v                   |
-        |          [ObjectStorage]   [InferenceAdapter] --HTTP--> [PatchCore 엔진 REST]
+        |          [ObjectStorage]   [InferenceAdapter] --HTTP--> [외관 검사 엔진 REST :7870]
         v                  |                                     (GB10, 내부망)
    [PostgreSQL]      [SeaweedFS: 검사 원본·결과 (내부망 전용)]   [전처리 이미지 폴더(로컬)]
 ```
@@ -152,7 +153,7 @@ server/
 │  │  ├─ queue.py             # 검사 대기열 · InspectionTaskManager(1건씩)
 │  │  ├─ object_storage.py    # SeaweedFS 업로드·다운로드(ObjectStorage 인터페이스)
 │  │  ├─ dashboard.py         # DashboardService · View 집계 + 비율 계산(일치율·오경보율·검출률)
-│  │  ├─ inference_adapter.py # PatchCoreAdapter + MockAdapter
+│  │  ├─ inference_adapter.py # AppearanceEngineAdapter + MockAdapter
 │  │  └─ audit.py
 │  ├─ models.py · schemas.py · db.py
 │  └─ migrations/             # Alembic
@@ -170,7 +171,8 @@ server/
 | `backend` | FastAPI | 내부 8000 |
 | `postgres` | PostgreSQL | 내부 5432, 볼륨 분리 |
 | `seaweedfs` | 객체 저장소(`weed server -s3` — master · volume · filer · S3를 한 컨테이너로) | 내부 8333(S3), 관리 화면(9333 등)은 관리자용 내부 접근만, ARM64 이미지 사용 |
-| `engine` | PatchCore 엔진 REST | 내부망 전용, Swagger는 관리자 접근만 |
+| `engine` | 외관 검사 엔진 REST(DINOv2-Reg + YOLO26 · ROI 정밀) | 내부 7870, 내부망 전용, Swagger는 관리자 접근만 |
+| `pd-engine` | 잠재 결함 엔진 REST(PRISM · 배선 모델 · ngspice · Claude) | 내부 8100(PRISM 8010), API 토큰, 내부망 전용. 컨테이너 구성은 팀 Compose 확인 후 확정 |
 
 운영과 테스트는 Compose 프로젝트 이름과 볼륨을 분리해 테스트가 운영 DB·SeaweedFS·GPU에 영향을 주지 않게 합니다. GB10은 ARM64이므로 엔진·라이브러리 호환을 0단계에서 확인합니다(R-11).
 
@@ -462,7 +464,7 @@ class InferenceAdapter(Protocol):
     async def predict(self, image: bytes, model_key: str) -> InferenceResult: ...   # image_anomaly_score · ai_judgment · threshold · heatmap · anomaly_map · preprocessed_image
     async def health(self) -> tuple[bool, int]: ...                                 # (online, latency_ms)
 
-class PatchCoreAdapter:   # INFERENCE_MODE=external — httpx · 타임아웃 60초 · 5xx 2회 재시도 · 실패 시 InferenceError(판정 만들지 않음)
+class AppearanceEngineAdapter:   # INFERENCE_MODE=external — httpx · 타임아웃 60초 · 5xx 2회 재시도 · 실패 시 InferenceError(판정 만들지 않음)
 class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안과 동일), 개발·시연·장애 시 즉시 전환
 ```
 
@@ -552,7 +554,7 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 ### 구현 전에 합의할 항목
 
 1. **저장소 용량:** SeaweedFS 데이터 볼륨의 위치·예상 이미지 수·용량, 백업 주기.
-2. **외부 API 계약:** `/predict/anomaly` 응답 스키마, Anomaly Map 확보(엔진 수정 여부), 10MB 한도 확인, 엔진 동시 처리 한계(현재 1건).
+2. **외관 엔진 계약:** 팀 외관 검사 엔진(7870)의 엔드포인트 · 응답 스키마(이상 점수 · YOLO 결함 박스 · 유형 · ROI 정밀 결과), Anomaly Map 확보(엔진 수정 여부), 10MB 한도 확인, 엔진 동시 처리 한계(현재 1건).
 3. **서버 사양:** GB10(ARM64)에서 엔진·Pillow·GPU 라이브러리 호환 확인.
 4. **인증 방식:** 혼합안(argon2id · DB 세션 2시간 · 변경 시 세션 폐기)으로 확정, SSO는 후속.
 5. **공개 데이터셋(PKU 등) 라이선스:** 시안 문서의 미확인 조치를 유지하는지.
@@ -560,8 +562,8 @@ class MockAdapter:        # INFERENCE_MODE=mock — 시드 점수 순환(시안�
 7. **저장소 제품:** **SeaweedFS로 결정(12-01).** MinIO 커뮤니티판은 AGPLv3 · 소스 전용 배포이고 GitHub 저장소가 2026-04-25 보관 처리되어 제외했습니다. 팀 v1.4 · v1.5는 아직 MinIO로 적고 있어 팀 문서에도 반영이 필요합니다. 도입 때 버전을 고정하고 ARM64 이미지를 확인합니다(R-08).
 8. **대기열 정책:** 취소 권한(본인·ADMIN), 대기 건수 상한(`QUEUE_MAX_WAITING`). 기획안의 "대기열 없음"에서 바꾼 점을 팀이 확인.
 9. **뺀 시안 기능의 처리:** 폴더 파일 관리자·데이터뱅크·보관 정리·임계값 변경·CSV 내보내기를 후속으로 둘지, 시안에서도 숨길지.
-10. **MVP 범위:** 팀 통합 기획서 v1.5는 제목부터 "외관 · 잠재 결함 통합 품질검사 MVP"이고, v1.4 12장도 정밀 검사(DINOv2 ROI) · 전기 검사 · 종합 판정 · 개별 제품 ID를 MVP에 넣습니다. 이 설계는 하위 기획안 v1.0을 따라 외관 검사만 다루므로(정밀 검사 · 잠재적 결함 제외) 팀이 범위를 확정해야 합니다.
-11. **외관 엔진:** 이 설계는 외부 PatchCore 엔진(`/predict/anomaly`)을 전제로 합니다. v1.4는 일반 검사 PatchCore + YOLO, v1.5(팀 코드 기준)는 DINOv2-Reg ViT-B/14 + YOLO26(포트 7870)이라고 적습니다. 엔진은 `InferenceAdapter` 뒤에 있으므로 0단계 응답 검증 때 실제 엔진에 맞춥니다.
+10. **MVP 범위(결정 12-01):** 통합 기획서 v1.5를 따라 외관 · 정밀 검사 · 잠재 결함 · 종합 판정 · 개별 제품 ID를 MVP에 넣습니다. 이 문서의 기능 · API · 테이블 표는 아직 외관 검사까지이므로, 나머지 상세는 팀 코드 스키마를 받은 뒤 추가합니다.
+11. **외관 엔진(결정 12-01):** v1.5를 따라 DINOv2-Reg ViT-B/14 + YOLO26(포트 7870), 의심 시 DINOv2 ROI 정밀 검사. `InferenceAdapter`의 응답 정규화(결함 유형 · 박스 포함)는 0단계에서 실제 응답을 보고 맞춥니다.
 12. **대기열과 ARCH-19:** v1.4는 새 Worker · 큐 · Polling을 두지 않는다고 정했습니다. 이 설계의 검사 대기열(사용자 결정, 프로세스 안 작업 관리자 + DB 상태, 별도 Worker 없음)이 이 원칙에 맞는지 팀이 확인해야 합니다.
 13. **받지 못한 기준 자료:** v1.4가 기준으로 든 `PCB 검사 시스템 지도.html`과 2026-11-28 ARCH 합의록, v1.5가 든 구현 현황 보고서와 팀 코드 저장소는 팀 저장소에 없어 확인하지 못했습니다.
 

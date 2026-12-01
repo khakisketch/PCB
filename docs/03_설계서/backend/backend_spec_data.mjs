@@ -10,7 +10,7 @@ export const FUNCS = [
   ["BE-02","권한 검증(RBAC)","모든 쓰기·관리자 API에서 역할(ADMIN/USER) 서버 검증","FastAPI 의존성 require_role(), UI 숨김에 의존하지 않음","전체","전 화면","P0"],
   ["BE-03","검사 접수(큐 등록)","업로드한 이미지를 SeaweedFS에 원본으로 저장하고 검사를 `WAITING`으로 대기열에 등록","이미지 10MB·형식·매직 바이트 검사 후 SeaweedFS `originals/`에 저장, PCB↔모델 연결·모델 상태(ACTIVE) 확인, 한 검사에 사진 1장, 접수하면 대기열에서 순서대로 자동 실행, 재검사는 `previous_inspection_id`로 이전 검사와 연결","전체","SC-02 · FN-05~07","P0"],
   ["BE-04","검사 대기열(큐)","대기 중인 검사를 **1건씩 순서대로** 실행(동시 AI 검사 1건), 대기 순번·진행률 조회","DB의 검사 상태가 곧 대기열(`WAITING`→`ING`→`COMPLETED`/`FAILED`/`CANCELLED`), 등록 순서(FIFO)로 한 건씩 엔진 호출(`MAX_CONCURRENT_INSPECTIONS`=1), 별도 Redis·Worker 없이 FastAPI 내부 작업 관리자 사용, 엔진 호출이 끝나기 전에는 슬롯을 놓지 않음, 서버 재시작 시 남은 `ING`는 `FAILED`로 조정(재검사로 다시 등록)하고 `WAITING`은 이어서 처리, 취소된 검사에 늦게 도착한 결과는 반영하지 않음","전체","SC-02 · FN-22","P0"],
-  ["BE-05","InferenceAdapter","외부 PatchCore 엔진 REST(`/health` · `POST /predict/anomaly`) 호출, 응답을 공통 형식(image_anomaly_score · ai_judgment · threshold · heatmap · anomaly_map · preprocessed_image)으로 정규화, 헬스체크","타임아웃 60초 · 5xx 2회 재시도 · 헬스체크 10초 · MockAdapter 전환(환경변수), 엔진 응답 스키마는 개발 0단계에서 먼저 검증","내부","FN-05 · FN-19","P0"],
+  ["BE-05","InferenceAdapter","팀 외관 검사 엔진 REST(DINOv2-Reg 이상탐지 + YOLO26 결함 7종, 의심 시 DINOv2 ROI 정밀 검사) 호출, 응답을 공통 형식(image_anomaly_score · ai_judgment · threshold · heatmap · anomaly_map · 결함 박스·유형 · preprocessed_image)으로 정규화, 헬스체크","타임아웃 60초 · 5xx 2회 재시도 · 헬스체크 10초 · MockAdapter 전환(환경변수), 엔진 응답 스키마는 개발 0단계에서 먼저 검증","내부","FN-05 · FN-19","P0"],
   ["BE-06","판정 규칙","엔진이 돌려준 점수·판정·임계값을 그대로 기록하고 불변 보존","image_anomaly_score · ai_judgment · threshold_used · model_version_id 수정 금지(DB 트리거로도 차단), 서버가 임계값을 바꾸거나 점수로 판정을 다시 계산하지 않음(임계값 조정은 추후), 필수 결과 파일이 저장되지 않으면 `COMPLETED`로 처리하지 않음, 점수를 확률이나 0~1 값으로 가정하지 않음","내부","FN-06","P0"],
   ["BE-07","검토 확정","사용자 최종 판정·사유 저장","재판정 가능, **확정한 판정을 검토 대기로 되돌릴 수 있음**(`final_judgment`를 NULL로 보내면 `final_judgment` · `reviewed_by` · `reviewed_at`을 비우고 사유(`inspector_note`)는 남김, 완료(`COMPLETED`)한 검사만, AI 정상 자동 확정 건도 가능, 이미 대기인 건은 409 `REVIEW_NOT_CONFIRMED`, 감사 로그에 이전 판정 기록), ai_judgment 불변, 낙관적 잠금(updated_at 비교)으로 동시 수정 충돌 방지","전체","SC-03 · FN-08~09","P0"],
   ["BE-08","이력 조회","기간·PCB·모델·상태·결과·검색어 필터, `limit`/`offset` 목록","인덱스 사용, 최신 생성 순 기본 50건, 전체 건수는 `X-Total-Count` 헤더","전체","SC-04 · FN-11~13","P0"],
@@ -39,7 +39,7 @@ export const APIS = [
   ["9","GET·POST /api/pcbs","PCB 목록·등록","POST {name(≤30자), model_id}","200 / 201","403 · 409 PCB_DUPLICATE · 422","조회 전체/등록 ADMIN","SC-05","기존"],
   ["10","GET /api/models · PATCH /api/models/{id}/status","모델 조회 · 상태 변경(ACTIVE · DEVELOPING · INACTIVE)","PATCH {status}","200","403 · 404 · 409 ADAPTER_NOT_MAPPED","조회 전체/전환 ADMIN","SC-05","기존(항목 변경)"],
   ["11","GET·POST·PATCH·DELETE /api/users","사용자 조회·추가·활성 전환·비밀번호 변경·재설정(그 계정의 세션 즉시 폐기)·삭제·삭제 취소. 삭제는 소프트 삭제(`deleted_at` 기록): 목록·로그인에서 빠지고 그 계정의 세션을 즉시 폐기하지만, 그 계정이 만든 검사·판정·감사 기록과 표시 이름은 남음. 삭제된 계정의 이름은 다시 쓸 수 없음(409). 본인 계정과 마지막 활성 관리자는 삭제 불가","POST {name, company, role(USER·ADMIN), password} · PATCH {is_active?, password?, restore?(삭제 취소)} · DELETE /api/users/{id}(본문 없음)","200 / 201 / 204(DELETE)","403 · 404 · 409 · 409 CANNOT_DELETE_SELF · 409 LAST_ADMIN · 422","조회 전체/변경·삭제 ADMIN(본인 비밀번호 변경은 본인)","SC-06","기존(v1.6 삭제·삭제 취소 추가)"],
-  ["12","GET /api/health/inference","외부 PatchCore API 헬스체크","—","200 {online, latency_ms, checked_at}","—(실패도 200 online=false)","전체","헤더 · M-04","기존"],
+  ["12","GET /api/health/inference","외관 검사 엔진 헬스체크","—","200 {online, latency_ms, checked_at}","—(실패도 200 online=false)","전체","헤더 · M-04","기존"],
   ["13","GET /api/queue","검사 대기열 현황: 진행 중 1건 · 대기 목록(순번) · 완료·실패 수","limit, offset","200 {running, waiting[{id, position}], done, failed, total}","401","전체(본인 검사 · ADMIN은 전체)","SC-02","신규"],
   ["14","GET /api/inspections/{id}/events","검사 진행 이벤트 SSE(대기 순번·ING·완료·실패·취소, 재접속하면 DB 상태로 복구)","Last-Event-ID","200 text/event-stream","404","전체","SC-02","신규(선택)"],
   ["15","POST /api/auth/login","로그인","{name, password}","200 {user} + 세션 쿠키(Set-Cookie, 2시간)","401 AUTH_FAILED","공개","로그인","신규"],
@@ -70,7 +70,7 @@ export const TABLES = [
 export const ENVS = [
   ["APP_ENV","production","development / production — 오류 상세·CORS·시드 동작 구분","예"],
   ["DATABASE_URL","postgresql+psycopg://circuiteye:***@localhost/circuiteye","SQLAlchemy 접속 문자열(PostgreSQL 전용)","예"],
-  ["INFERENCE_API_URL","https://…/predict","외부 PatchCore API 주소(어댑터 전용)","예(Mock이면 아니오)"],
+  ["INFERENCE_API_URL","https://…/predict","외관 검사 엔진 주소(어댑터 전용)","예(Mock이면 아니오)"],
   ["INFERENCE_API_KEY","***","외부 API 인증키(로그·응답에 노출 금지)","예(Mock이면 아니오)"],
   ["INFERENCE_MODE","external","external / mock — 장애·시연 시 즉시 전환","아니오"],
   ["SESSION_HOURS","2","로그인 쿠키 유효 시간(시간, 기본 2)","아니오"],
@@ -102,7 +102,7 @@ export const ERRORS = [
   ["INSPECTION_NOT_FOUND","404","없는 검사 번호","—"],
   ["REVIEW_CONFLICT","409","다른 사용자가 먼저 수정함(updated_at 불일치)","새로고침 후 재판정"],
   ["REVIEW_NOT_CONFIRMED","409","확정하지 않은(검토 대기) 건을 검토 대기로 되돌리려 함","새로고침 후 상태 확인"],
-  ["INFERENCE_UNAVAILABLE","502","외부 PatchCore API 장애·타임아웃(대기열 검사는 `FAILED`로 표시하고 판정을 만들지 않음)","재검사로 다시 등록"],
+  ["INFERENCE_UNAVAILABLE","502","외관 검사 엔진 장애·타임아웃(대기열 검사는 `FAILED`로 표시하고 판정을 만들지 않음)","재검사로 다시 등록"],
   ["PCB_MODEL_NOT_LINKED","409","PCB와 모델이 연결되지 않았거나 연결·모델이 비활성","관리자가 PCB↔모델 연결 확인"],
   ["INSPECTION_NOT_CANCELLABLE","409","이미 끝났거나 허용되지 않는 상태 전이","새로고침 후 상태 확인"],
   ["LINK_DUPLICATE","409","같은 PCB↔모델 연결이 이미 있음","기존 연결을 PATCH로 재활성화"],
@@ -138,7 +138,7 @@ export const PLAN = [
 
 /** 리스크: [ID, 리스크, 영향, 대응] */
 export const RISKS = [
-  ["R-01","외부 PatchCore API의 제한·가용성·응답 형식 미확정","검사 불가·일정 지연","연동 스파이크 0.5일 선행, MockAdapter로 개발·시연 지속, 어댑터 내부에서만 형식 변환"],
+  ["R-01","외관 검사 엔진의 제한·가용성·응답 형식 미확정","검사 불가·일정 지연","연동 스파이크 0.5일 선행, MockAdapter로 개발·시연 지속, 어댑터 내부에서만 형식 변환"],
   ["R-02","SeaweedFS 장애 또는 접근 불가","원본·결과 이미지를 못 보고 새 검사를 접수하지 못함","/readyz 점검, OBJECT_STORAGE_UNAVAILABLE 안내, 이력 목록·검토·사용자 관리는 계속 동작"],
   ["R-03","업로드 이미지가 외부 API로 전송됨(기업 실데이터)","정보 유출 우려","사용 전 동의·마스킹, 온프레미스 모델 교체 경로(어댑터), 전송 감사 기록"],
   ["R-04","검사 대기열 처리 중 서버 재시작","진행 중이던 검사 실패 처리","`WAITING`은 DB에 남아 이어서 처리, 남은 `ING`는 `FAILED`로 조정하고 재검사로 다시 등록(기획안 방식)"],
