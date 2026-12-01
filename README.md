@@ -72,6 +72,8 @@
 > ```
 >
 > Edge는 PC에 설치된 것을 쓰고, Edge가 없으면(맥 · 리눅스) 경고 후 Playwright Chromium으로 대신 검사합니다(`npx playwright install chromium` 필요).
+>
+> **한글 로그가 `?듦낵 臾몄젣 0`처럼 깨질 때(한국어 Windows PowerShell 5.1)** — 검사 로그는 UTF-8인데 PowerShell이 외부 프로그램 출력을 949로 읽어서 생깁니다. `> 파일` · `| Tee-Object` · `Start-Job`으로 로그를 받을 때만 나타납니다. 프로필에 `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)`를 넣거나(`notepad $PROFILE.CurrentUserAllHosts`), `Start-Job`이면 `-InitializationScript { [Console]::OutputEncoding = [Text.Encoding]::UTF8 }`를 붙이세요. 이미 깨진 로그 파일은 복구되지 않으니 다시 실행해야 합니다.
 
 | 진입 방법 | 예시 | 동작 |
 |---|---|---|
