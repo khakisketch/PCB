@@ -6,11 +6,13 @@ const OUT = require('path').join(__dirname, 'out');
   // 파일별 선택 점 테두리 범위(중심에서 px): demo2 흰 속 · 빨간 테두리 11 ~ 14, demo 흰 점 + 흰 바깥선 12 ~ 14.5
   for (const [FN, RIM] of [['demo2', [11, 14]], ['demo', [12, 14.5]]]) for (const B of ['edge', 'firefox', 'webkit']) {
     const F = require('path').join(__dirname, '..', FN + '.html');
+    // CE_BASE=https://…/pcb-demo 로 주면 배포된 사이트를 검사한다(사이트에서 demo.html은 index.html)
+    const U0 = process.env.CE_BASE ? process.env.CE_BASE.replace(/\/+$/, '') + '/' + (FN === 'demo' ? 'index.html' : FN + '.html') : pathToFileURL(F).href;
     const br = B === 'edge' ? await pw.chromium.launch({ channel: 'msedge' }).catch(e => (console.error('[주의] Edge를 열 수 없어 Playwright Chromium으로 대신 검사합니다:', e.message.split('\n')[0]), pw.chromium.launch())) : await pw[B].launch();
     const errs = [];
     // 1) 말풍선 선: 모서리가 점 중심에서 (24, 18)px → 선이 점 테두리(RIM) 안에서 끝난다
     const p = await (await br.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
-    await p.goto(pathToFileURL(F).href + '?embed=1&nosplash=1&role=admin#review'); await p.waitForTimeout(500);
+    await p.goto(U0 + '?embed=1&nosplash=1&role=admin#review'); await p.waitForTimeout(500);
     const res = await p.evaluate(async () => {
       const out = [], ns = S.inspections.filter(r => r.ai === 'ANOMALY').slice(0, 6).map(r => r.n);
       for (const n of ns) {
@@ -34,7 +36,7 @@ const OUT = require('path').join(__dirname, 'out');
     // 2) 저장소 위치 목록 (관리자)
     for (const [w, h] of [[1440, 900], [390, 844]]) {
       const q = await (await br.newContext({ viewport: { width: w, height: h } })).newPage(); q.on('pageerror', e => errs.push(e.message));
-      await q.goto(pathToFileURL(F).href + '?embed=1&nosplash=1&role=admin#settings'); await q.waitForTimeout(500); await q.evaluate(() => go('settings')); await q.waitForTimeout(300);
+      await q.goto(U0 + '?embed=1&nosplash=1&role=admin#settings'); await q.waitForTimeout(500); await q.evaluate(() => go('settings')); await q.waitForTimeout(300);
       const tag = `${FN} ${B} ${w}`, rows = () => q.$$eval('.st-row', e => e.length), err = () => q.textContent('#stErr');
       chk(await rows() === 2 && !(await q.$('select[onchange^="setServerOs"]')), tag + ' 처음 목록 2개 · 운영체제 선택 없음');
       await q.click('.st-add'); chk(await q.evaluate(() => document.activeElement.id) === 'stName', tag + ' 추가 칸 이름에 포커스');
@@ -58,7 +60,7 @@ const OUT = require('path').join(__dirname, 'out');
     }
     // 3) 검사원: 조회만
     const v = await (await br.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); v.on('pageerror', e => errs.push(e.message));
-    await v.goto(pathToFileURL(F).href + '?embed=1&nosplash=1&role=inspector#settings'); await v.waitForTimeout(500); await v.evaluate(() => go('settings')); await v.waitForTimeout(300);
+    await v.goto(U0 + '?embed=1&nosplash=1&role=inspector#settings'); await v.waitForTimeout(500); await v.evaluate(() => go('settings')); await v.waitForTimeout(300);
     const ro = await v.evaluate(() => ({ add: !!document.querySelector('.st-add'), x: document.querySelectorAll('.st-row .icon-btn').length, dis: [...document.querySelectorAll('.st-pick')].every(b => b.disabled) }));
     chk(!ro.add && !ro.x && ro.dis, `${FN} ${B} 검사원 조회 전용 ` + JSON.stringify(ro));
     chk(!errs.length, `${FN} ${B} 페이지 오류 ` + errs.join(' | '));
