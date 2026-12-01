@@ -1566,7 +1566,11 @@ function removeStorage(i) {
   toast(`"${st.name}" 저장소를 목록에서 뺐습니다`, { label: '되돌리기', fn: () => { if (S !== s0) return; const c = S.settings.storages[S.settings.storageIdx]; S.settings.storages.splice(Math.min(i, S.settings.storages.length), 0, st); S.settings.storageIdx = S.settings.storages.indexOf(c); render(); } });
 }
 
-/** 시스템 설정 › 저장소 위치 목록 HTML (사용 중 표시 · 빼기 · 맨 아래 추가 줄). */
+/**
+ * 시스템 설정 › 저장소 위치 목록 HTML (사용 중 표시 · 빼기 · 맨 아래 추가 줄).
+ * @param {boolean} adm 관리자면 true — false면 고르기 버튼을 막고 빼기 · 추가 줄을 그리지 않는다
+ * @returns {string} 목록 HTML
+ */
 function storageListHtml(adm) {
   const { storages: list, storageIdx: on } = S.settings;
   const rows = list.map((s, i) => `<div class="st-row ${i === on ? 'on' : ''}" role="listitem">
