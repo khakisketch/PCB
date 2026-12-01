@@ -10,7 +10,7 @@
 | 순서 | 문서 | 설명 |
 |:---:|---|---|
 | **00** | [00_[필독]_PCB_프로젝트_완전정복.pdf](./00_필독_가이드/00_%5B필독%5D_PCB_프로젝트_완전정복.pdf) | 진행 상황, 핵심 용어, 과업 요구사항, 구현 방법을 그림과 비유로 정리한 입문 가이드 ([MD](./00_필독_가이드/00_%5B필독%5D_PCB_프로젝트_완전정복.md)) |
-| **설계서 1** | [03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf](./03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | **v2.3** — 8메뉴(`SC-01`~`SC-08`), 24기능, `FastAPI` 21 API, 상위 기획안 v1.1 대응표 · 잠재적 결함 확장 요약, 서버 상태·권한 차이, DB DDL, 외부 PatchCore API 어댑터, 후속 확장 로드맵 ([MD](./03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
+| **설계서 1** | [03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf](./03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.pdf) | **v2.4** — 8메뉴(`SC-01`~`SC-08`), 24기능, `FastAPI` 21 API, 상위 기획안 v1.1 대응표 · 잠재적 결함 확장 요약, 서버 상태·권한 차이, DB DDL, 외부 PatchCore API 어댑터, 후속 확장 로드맵 ([MD](./03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md)) |
 | **설계서 2** | [03_설계서/CircuitEye_백엔드_상세설계기획서.pdf](./03_설계서/CircuitEye_백엔드_상세설계기획서.pdf) | **v1.6** — 서버 기능 18 · REST API 23 · DB 테이블 9 · 보안 규칙 7. MinIO 저장, 검사 대기열(1건씩), 인증(argon2id · DB 세션 2시간), 개발 일정·인수 기준 ([MD](./03_설계서/CircuitEye_백엔드_상세설계기획서.md) · [명세목록 CSV](./03_설계서/CircuitEye_백엔드_명세목록.csv)) |
 | **기획안** | [02_기획/PCB_MVP_Detailed_Plan_v1.0.html](./02_기획/PCB_MVP_Detailed_Plan_v1.0.html) | 백엔드 설계의 기준이 된 하위 기획안 v1.0 — DB 8테이블 · REST API · 검사 상태 규칙 · 테스트 27개 · GB10 배포 |
 | **제안 1** | [02_기획/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf](./02_기획/데이터_없는_상황의_실전_개발전략_및_진행추천안.pdf) | 4p — 4대 골든 시연 케이스, Mock-First 병렬 개발, 만능 CSV 매퍼 ([MD](./02_기획/데이터_없는_상황의_실전_개발전략_및_진행추천안.md)) |
@@ -74,7 +74,7 @@
 
 | 파일 | 출력 PDF |
 |---|---|
-| `dev_spec_print.html` | 상세 설계서 v2.3 — `print/build_spec_print.mjs`가 설계서 MD에서 생성 |
+| `dev_spec_print.html` | 상세 설계서 v2.4 — `print/build_spec_print.mjs`가 설계서 MD에서 생성 |
 | `analysis_print.html` | 타당성 분석보고서 (8p) |
 | `strategy_print.html` | 실전 개발전략 (4p) — 코드 박스 한글 폴백(`Malgun Gothic`) 지정 |
 | `guide_print.html` | 완전정복 가이드 |
@@ -101,7 +101,7 @@ node docs/assets/print/build_spec_print.mjs "docs/03_설계서/CircuitEye_백엔
 # 이어서 Edge 헤드리스로 backend_spec_print.html → docs/03_설계서/CircuitEye_백엔드_상세설계기획서.pdf
 ```
 
-화면·기능 설계서(v2.3)는 `node docs/assets/print/build_spec_print.mjs`만 실행하면 `03_설계서/` 의 md를 읽어 `assets/print/dev_spec_print.html`을 만듭니다. CSV는 엑셀에서 열려 있으면 쓸 수 없으니 먼저 닫으세요.
+화면·기능 설계서(v2.4)는 `node docs/assets/print/build_spec_print.mjs`만 실행하면 `03_설계서/` 의 md를 읽어 `assets/print/dev_spec_print.html`을 만듭니다. CSV는 엑셀에서 열려 있으면 쓸 수 없으니 먼저 닫으세요.
 
 ### 일러스트 · 인포그래픽
 

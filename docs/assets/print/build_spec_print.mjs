@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 // 인자(선택): <원본.md> <출력.html> <문서 제목> — 없으면 기본 설계서(화면·기능 정의서)를 변환한다.
 const SRC = process.argv[2] ? resolve(process.argv[2]) : resolve(here, '../../03_설계서/PCB_품질검사_웹MVP_화면기능정의서_및_개발상세기획서.md');
 const OUT = process.argv[3] ? resolve(process.argv[3]) : resolve(here, 'dev_spec_print.html');
-const TITLE = process.argv[4] || 'PCB 외관검사 웹 MVP — 화면·기능 정의서 및 개발 상세 기획서 v2.3';
+const TITLE = process.argv[4] || 'PCB 외관검사 웹 MVP — 화면·기능 정의서 및 개발 상세 기획서 v2.4';
 
 /** HTML 이스케이프 */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

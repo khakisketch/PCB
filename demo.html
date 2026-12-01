@@ -358,6 +358,21 @@ details[open] > *:not(summary) { animation: fadein .35s ease; }
 .bk-ico { width: 44px; height: 34px; border-radius: var(--r-md); background: var(--bg-muted); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; color: var(--text-3); }
 .bk-ico img { width: 100%; height: 100%; object-fit: cover; }
 .bk-list { max-height: 320px; overflow-y: auto; }
+/* 시스템 설정 › 저장소 위치 목록 (사용 중 = 왼쪽 초록 띠) */
+.st-list { display: flex; flex-direction: column; gap: 8px; }
+.st-row { display: flex; align-items: center; gap: 8px; padding-right: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-md); transition: border-color .15s; }
+.st-row:hover { border-color: var(--border-strong); }
+.st-row.on { border-color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); }
+.st-pick { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; background: none; border: 0; border-radius: inherit; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.st-pick:disabled { cursor: default; }
+.st-pick b { font-size: 14px; }
+.st-path { font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+.pill.st-on { background: var(--primary); color: var(--primary-fg); }
+.st-add { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; background: none; border: 1px dashed var(--border-strong); border-radius: var(--r-md); color: var(--text-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s; }
+.st-add:hover { border-color: var(--primary); color: var(--primary); }
+.st-form { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--primary); border-radius: var(--r-md); }
+.st-err { color: var(--bad); font-size: 12px; }
+.st-err:empty { display: none; }
 /* 서버 저장소 파일 관리자(팝업) */
 .modal-card.fmc { max-width: 980px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: min(86vh, 700px); }
 .fm-head { padding: 16px 16px 8px; border-bottom: 1px solid var(--border); }
@@ -577,19 +592,20 @@ html[data-theme="dark"] .nav-item .cnt { background: #f6c27a; color: #2a1c00; }
 .db-dot.c2 { background: #f5c242; }
 .db-dot.sel { width: 24px; height: 24px; margin: -12px 0 0 -12px; outline: 2.5px solid #fff; }
 .db-dot:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+/* 말풍선 모서리를 선택 점 중심에서 (24px, 18px) 떨어뜨리고, 선(30px 중 16px)이 점 가장자리(반지름 12 ~ 14.5px)에서 끝나게 한다 */
 .db-call {
-  position: absolute; z-index: 4; transform: translate(-110%, -155%);
+  position: absolute; z-index: 4; transform: translate(calc(-100% - 24px), calc(-100% - 18px));
   background: var(--bg-card); color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--border));
   font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: var(--r-md); white-space: nowrap;
   box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .38); pointer-events: none;
 }
-.db-call::after { content: ''; position: absolute; left: 100%; top: 100%; width: 20px; height: 1.5px; background: var(--bad); transform-origin: 0 0; transform: rotate(38deg); }
-.db-call.flip-x { transform: translate(14%, -155%); }
-.db-call.flip-x::after { left: auto; right: 100%; transform-origin: 100% 0; transform: rotate(-38deg); }
-.db-call.flip-y { transform: translate(-110%, 55%); }
-.db-call.flip-y::after { top: auto; bottom: 100%; transform-origin: 0 100%; transform: rotate(-38deg); }
-.db-call.flip-x.flip-y { transform: translate(14%, 55%); }
-.db-call.flip-x.flip-y::after { left: auto; right: 100%; top: auto; bottom: 100%; transform-origin: 100% 100%; transform: rotate(38deg); }
+.db-call::after { content: ''; position: absolute; left: calc(100% + 1px); top: calc(100% + 1px); width: 16px; height: 2px; margin-top: -1px; background: var(--bad); transform-origin: 0 50%; transform: rotate(36.87deg); }
+.db-call.flip-x { transform: translate(24px, calc(-100% - 18px)); }
+.db-call.flip-x::after { left: auto; right: calc(100% + 1px); transform-origin: 100% 50%; transform: rotate(-36.87deg); }
+.db-call.flip-y { transform: translate(calc(-100% - 24px), 18px); }
+.db-call.flip-y::after { top: auto; bottom: calc(100% + 1px); margin: 0 0 -1px; transform: rotate(-36.87deg); }
+.db-call.flip-x.flip-y { transform: translate(24px, 18px); }
+.db-call.flip-x.flip-y::after { transform-origin: 100% 50%; transform: rotate(36.87deg); }
 .mk-off .db-dot, .mk-off .db-call { display: none; }
 .db-list {
   position: absolute; top: 14px; right: 14px; width: 224px; max-height: 220px; overflow-y: auto;
@@ -906,7 +922,9 @@ function createInitialState(keep = {}) {
       { name: '박현장', role: '검사원', company: '디엘정보기술', status: '활성' }
     ],
     api: keep.api || { online: true, ms: 142, checkedAt: Date.now() },   // 외부 PatchCore API 연결 상태 (시연용)
-    settings: { camera: '기본 카메라 (USB 현미경)', resolution: '1920 × 1080', retention: '90일', serverOs: 'Linux', storagePath: '/srv/circuiteye/storage', dbKind: 'PostgreSQL' },
+    settings: { camera: '기본 카메라 (USB 현미경)', resolution: '1920 × 1080', retention: '90일', serverOs: 'Linux', storagePath: '/srv/circuiteye/storage', dbKind: 'PostgreSQL',
+      // 등록한 저장소 위치. storagePath · serverOs는 storageIdx가 가리키는 저장소에서 정해진다(useStorage)
+      storages: [{ name: '기본 저장소', path: '/srv/circuiteye/storage' }, { name: '보관용 NAS', path: '/mnt/nas/circuiteye' }], storageIdx: 0 },
     result: null,       // PCB 검사 화면의 최근 API 응답
     demoSeq: 0          // 시연용 점수 순환 인덱스
   };
@@ -1469,10 +1487,10 @@ function openQueueImg(uid) {
      DB에도 이 상대 경로만 저장하면 서버 OS가 바뀌어도(Linux ↔ Windows) 데이터를 그대로 쓸 수 있다.
    - 실서비스에서는 GET /api/storage/list?path= (목록) 와 POST /api/inspections (선택한 경로로 검사) 로 연동한다.
    ═══════════════════════════════════════════════════════════════════════════ */
-/** OS별 저장소 기본 경로 */
+/** OS별 저장소 경로 예시(추가 칸 안내 문구) */
 const FS_DEFAULT = { Linux: '/srv/circuiteye/storage', Windows: 'D:\\circuiteye\\storage' };
-/** @param {'Linux'|'Windows'} os @returns {string} 해당 OS의 기본 저장소 경로 */
-function defaultStoragePath(os) { return FS_DEFAULT[os] || FS_DEFAULT.Linux; }
+/** 경로 표기로 서버 OS를 판별한다: D:\… · \\서버\공유 → Windows, 그 밖 → Linux. @param {string} p @returns {'Linux'|'Windows'} */
+const osOfPath = p => /^[A-Za-z]:|^[\\/]{2}/.test(String(p).trim()) ? 'Windows' : 'Linux';
 
 /**
  * 저장소 경로가 서버 OS 규칙에 맞는지 검사한다.
@@ -1503,21 +1521,65 @@ function normStoragePath(os, p) {
   p = p.replace(/\/+/g, '/'); return p.length > 1 ? p.replace(/\/$/, '') : p;
 }
 
-/** 시스템 설정: 저장소 경로를 저장한다 (관리자). 형식이 틀리면 거부하고 되돌린다. */
-function setStoragePath(v) {
-  if (!isAdmin()) return;
-  const os = S.settings.serverOs, c = checkStoragePath(os, v);
-  if (!c.ok) { toast(c.msg); return render(); }
-  S.settings.storagePath = normStoragePath(os, v); toast('저장소 경로를 저장했습니다'); render();
+/**
+ * 시스템 설정: 등록한 저장소 위치 중 하나를 사용 저장소로 정한다 (관리자).
+ * 파일 관리자 · 경로 표시가 읽는 storagePath · serverOs를 이 저장소 값으로 맞춘다.
+ * @param {number} i S.settings.storages 순번
+ */
+function useStorage(i) {
+  const st = S.settings.storages[i]; if (!st || !isAdmin() || i === S.settings.storageIdx) return;
+  S.settings.storageIdx = i; S.settings.storagePath = st.path; S.settings.serverOs = osOfPath(st.path);
+  U.fmLast = ''; toast(`"${st.name}" 저장소를 사용합니다 (${S.settings.serverOs} · ${st.path})`); render();
 }
 
-/** 시스템 설정: 서버 운영체제를 바꾼다. 현재 경로가 새 OS 규칙에 맞지 않으면 그 OS의 기본 경로로 바꾼다. */
-function setServerOs(v) {
-  if (!isAdmin() || !FS_DEFAULT[v]) return;
-  S.settings.serverOs = v;
-  const keep = checkStoragePath(v, S.settings.storagePath).ok;
-  if (!keep) S.settings.storagePath = defaultStoragePath(v);
-  U.fmLast = ''; toast(`서버 OS를 ${v}(으)로 설정했습니다` + (keep ? '' : ` · 저장소 경로를 기본값(${S.settings.storagePath})으로 바꿨습니다`)); render();
+/** 시스템 설정: 저장소 위치 추가 칸을 열고 닫는다. @param {boolean} on */
+function stAddOpen(on) {
+  U.stAdd = on; U.stErr = ''; render();
+  if (on) { const e = document.getElementById('stName'); if (e) e.focus(); }
+}
+
+/**
+ * 시스템 설정: 저장소 위치를 이름과 함께 등록한다 (관리자). 이름 · 경로가 비었거나, 형식이 틀리거나, 이미 있으면 거부한다.
+ * @param {string} name 저장소 이름
+ * @param {string} path 저장소 경로 (Linux · Windows 표기)
+ */
+function addStorage(name, path) {
+  if (!isAdmin()) return;
+  const list = S.settings.storages, nm = String(name || '').trim(), os = osOfPath(path);
+  const err = msg => { U.stErr = msg; const e = document.getElementById('stErr'); if (e) e.textContent = msg; };
+  if (!nm) return err('저장소 이름을 입력하세요');
+  if (nm.length > 30) return err('이름은 30자 이내로 입력하세요');
+  if (list.some(s => s.name.toLowerCase() === nm.toLowerCase())) return err('같은 이름의 저장소가 이미 있습니다');
+  const c = checkStoragePath(os, path); if (!c.ok) return err(c.msg);
+  const p = normStoragePath(os, path), same = (a, b) => osOfPath(a) === 'Windows' ? a.toLowerCase() === b.toLowerCase() : a === b;
+  const dup = list.find(s => same(s.path, p)); if (dup) return err(`이미 "${dup.name}"(으)로 등록된 경로입니다`);
+  list.push({ name: nm, path: p }); U.stAdd = false; U.stErr = '';
+  toast(`"${nm}" 저장소를 추가했습니다 (${os} · ${p})`); render();
+}
+
+/** 시스템 설정: 저장소 위치를 목록에서 뺀다 (관리자). 사용 중인 저장소는 뺄 수 없다. @param {number} i 순번 */
+function removeStorage(i) {
+  const st = S.settings.storages[i]; if (!st || !isAdmin()) return;
+  if (i === S.settings.storageIdx) return toast('사용 중인 저장소는 뺄 수 없습니다 · 다른 저장소를 먼저 사용으로 바꾸세요');
+  const s0 = S, cur = S.settings.storages[S.settings.storageIdx];
+  S.settings.storages.splice(i, 1); S.settings.storageIdx = S.settings.storages.indexOf(cur); render();
+  toast(`"${st.name}" 저장소를 목록에서 뺐습니다`, { label: '되돌리기', fn: () => { if (S !== s0) return; const c = S.settings.storages[S.settings.storageIdx]; S.settings.storages.splice(Math.min(i, S.settings.storages.length), 0, st); S.settings.storageIdx = S.settings.storages.indexOf(c); render(); } });
+}
+
+/** 시스템 설정 › 저장소 위치 목록 HTML (사용 중 표시 · 빼기 · 맨 아래 추가 줄). */
+function storageListHtml(adm) {
+  const { storages: list, storageIdx: on } = S.settings;
+  const rows = list.map((s, i) => `<div class="st-row ${i === on ? 'on' : ''}" role="listitem">
+      <button class="st-pick" ${adm ? '' : 'disabled'} onclick="useStorage(${i})" aria-pressed="${i === on}" title="${i === on ? '사용 중인 저장소' : '이 저장소를 사용'}"><b>${esc(s.name)}</b><span class="st-path">${esc(s.path)}</span></button>
+      <span class="pill">${osOfPath(s.path)}</span>${i === on ? '<span class="pill st-on">사용 중</span>' : ''}
+      ${adm && i !== on ? `<button class="icon-btn" onclick="removeStorage(${i})" aria-label="${esc(s.name)} 저장소 빼기" title="목록에서 빼기">${ic('x')}</button>` : ''}</div>`).join('');
+  const add = !adm ? '' : U.stAdd
+    ? `<div class="st-form" role="listitem"><input class="inp" id="stName" placeholder="저장소 이름 (예: 라인 B 보관)" maxlength="30" aria-label="저장소 이름" onkeydown="if(event.key==='Enter')document.getElementById('stNew').focus();if(event.key==='Escape')stAddOpen(false)">
+        <input class="inp" id="stNew" placeholder="경로 (예: ${esc(FS_DEFAULT.Linux)})" spellcheck="false" aria-label="저장소 경로" onkeydown="if(event.key==='Enter')addStorage(stName.value,this.value);if(event.key==='Escape')stAddOpen(false)">
+        <div class="st-err" id="stErr" role="alert">${esc(U.stErr || '')}</div>
+        <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn sm outline" onclick="stAddOpen(false)">취소</button><button class="btn sm primary" onclick="addStorage(stName.value,stNew.value)">추가</button></div></div>`
+    : `<button class="st-add" onclick="stAddOpen(true)">${ic('plus')}저장소 위치 추가</button>`;
+  return `<div class="st-list" role="list" aria-label="등록한 저장소 위치">${rows}${add}</div>`;
 }
 
 /** 가상 저장소 트리(최초 1회 생성). 폴더 {n,d,c} · 이미지 {n,f,sz,t} · 그 밖의 파일 {n,sz,t,other} */
@@ -2452,8 +2514,7 @@ function viewSettings() {
       <div class="card"><div class="card-title">${ic('db', 'lg')}저장소</div>
         <div class="row between small"><span class="muted">검사 이미지 · 결과</span><b>${bytes.toFixed(1)} GB / 100 GB</b></div><div class="usage" style="margin:8px 0 12px"><i style="width:${bytes}%"></i></div>
         <div class="field"><label>이미지 보관 기간</label><select class="inp" ${adm ? '' : 'disabled'} onchange="setSetting('retention',this.value)">${opt(['30일', '90일', '180일', '1년', '무제한'], S.settings.retention)}</select>${S.settings.retention === '무제한' ? '<div class="note" style="margin-top:8px">무제한은 이미지를 자동 삭제하지 않습니다. 저장 용량(100 GB)이 가득 차면 새 이미지를 저장할 수 없으니 용량을 확인하세요.</div>' : ''}</div>
-        <div class="field"><label>서버 운영체제</label><select class="inp" ${adm ? '' : 'disabled'} onchange="setServerOs(this.value)">${opt(['Linux', 'Windows'], S.settings.serverOs)}</select></div>
-        <div class="field"><label>저장소 경로 (검사 이미지 보관 위치)</label><input class="inp" id="stPath" ${adm ? '' : 'disabled'} value="${esc(S.settings.storagePath)}" onchange="setStoragePath(this.value)" spellcheck="false" placeholder="${esc(defaultStoragePath(S.settings.serverOs))}"><div class="small muted mt4">${S.settings.serverOs === 'Linux' ? '예: <code>/srv/circuiteye/storage</code> · 대소문자를 구분합니다' : '예: <code>D:\\circuiteye\\storage</code> 또는 <code>\\\\NAS\\pcb</code> · 대소문자를 구분하지 않습니다'}</div></div>
+        <div class="field"><label>저장소 위치 (검사 이미지 보관 위치)</label>${storageListHtml(adm)}<div class="small muted mt4 st-field-hint">누르면 그 저장소를 사용합니다. 서버 OS는 경로로 판별합니다(<code>/…</code> Linux · 대소문자 구분, <code>D:\\…</code> · <code>\\\\서버\\공유</code> Windows · 구분 안 함).${adm ? '' : ' 저장소 등록 · 변경은 관리자만 할 수 있습니다.'}</div></div>
         <div class="field"><label>데이터베이스</label><select class="inp" ${adm ? '' : 'disabled'} onchange="setSetting('dbKind',this.value)">${opt(['PostgreSQL', 'SQLite'], S.settings.dbKind)}</select><div class="small muted mt4">두 종류 모두 Linux · Windows에서 동작합니다. DB에는 파일 경로를 <b>저장소 기준 상대 경로(/로 통일)</b>로 저장해 서버를 옮겨도 그대로 쓸 수 있습니다.</div></div>
         <div class="muted small">현재 저장 위치: <code>${esc(S.settings.storagePath)}</code></div></div></div>
     <div class="card"><div class="card-title">${ic('lock', 'lg')}사용자 관리<span class="sp"></span>${adm ? `<button class="btn sm primary" onclick="openUserForm()">${ic('plus')}사용자 추가</button>` : '<span class="pill">조회 전용</span>'}</div>
